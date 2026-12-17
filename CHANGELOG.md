@@ -1,34 +1,39 @@
 # Changelog
 
-## [1.4.0-dev] — Security Update (en développement, non publiée)
+## [1.4.0] — Security Update
 
-**Base stable :** v1.3.2. **Destination des travaux :** branche `v1.4.0`.
+**Version précédente :** V1.3.2 — **Branche :** `v1.4.0` — **Type :** Security Update.
 
-### Sécurité et administration
-- DEV1–DEV3 : durcissement système, initialisation du premier Administrateur par CLI et installation autonome.
-- DEV4–DEV6 : règles des mots de passe, protection de la connexion, inactivité configurable.
-- DEV7 : MFA/TOTP, codes de récupération et vérification au login.
-- DEV8 : MFA par e-mail **reportée**, e-mail toujours BETA.
-- DEV9–DEV9.4 : console TFMC et interface root locale.
-- DEV10 : gestionnaire des mises à jour, sauvegardes, validation d'archives (**automatisation des migrations et restauration complète non encore validées**).
-- DEV11 : présence temporaire des intervenants sur les tickets.
-- DEV12 : audit prérelease, inventaire et recette.
+### Sécurité et authentification
+- Renforcement du serveur Apache/MariaDB et de la procédure d'installation.
+- Initialisation du premier Administrateur depuis la CLI, sans `setup.php?token`.
+- Politique des mots de passe : minimum 12 caractères, complexité activée par défaut et configurable dans Services.
+- Limitation des tentatives de connexion, session à expiration configurable et renouvellement administrable des mots de passe.
+- **MFA/TOTP** : QR code, codes de récupération et vérification au login.
+- Politiques MFA globales et par rôle contrôlées côté serveur.
+- MFA par e-mail **reportée**, le système e-mail restant BETA.
 
-### FIX1–FIX8 — UI, sécurité et ergonomie
-- Refonte `login.php` et `mfa-challenge.php` (panneaux, vague, responsive et barre supérieure).
-- Page **Services** : session, MFA globale/par rôle, renouvellement et complexité des mots de passe, options entreprise.
-- Sidebar et menus de sélection Statut/Importance, journal d'audit (filtres, pagination, export).
-- Harmonisation des pages Dashboard, À propos et Paramètres, assistance aux accès et codes d'erreur.
-- `app.css` reste la feuille de style principale ; `v013.css` et `v110.css` ont été abandonnées.
+### Administration
+- **TicketFlow Management Console (TFMC)** pour les opérations locales privilégiées.
+- Diagnostic, sauvegardes et outils liés aux mises à jour.
+- Nouvelle section **Services** consacrée aux politiques d'entreprise.
+- Présence en direct sur les tickets, avec contrôle d'accès.
+- Journal d'audit enrichi : filtres, pagination et export CSV.
 
-### Bloquants avant version stable
-- [ ] Installation vierge depuis GitHub et migration V1.3.2 → V1.4.0.
-- [ ] Restauration réelle SQL + fichiers, migrations vérifiées, intégrité des archives.
-- [ ] Tests MFA, mots de passe, sessions, rôles, audit, présence et TFMC.
-- [ ] Audit final sans FAIL et cohérence de la documentation FR/EN.
-- [ ] Harmoniser `VERSION` vers `1.4.0` seulement lors de la release stable.
+### Interface et ergonomie
+- Refonte des pages Connexion, Vérification MFA et Assistance aux accès.
+- Réorganisation responsive de la sidebar et des menus Statut/Importance.
+- Harmonisation des pages Dashboard, À propos et Paramètres.
+- Ajout de codes d'erreur et d'informations de diagnostic.
+- Consolidation de l'interface autour de `public/assets/css/app.css`.
 
-Ne pas publier de tag stable ni fusionner `main` avant ces validations.
+### Installation et compatibilité
+- Nouvelle installation sur Debian/Ubuntu prééquipé avec Apache, MariaDB et PHP 8.4+.
+- Migration depuis V1.3.2 avec sauvegarde préalable des données et configuration.
+- Migrations additives des composants MFA et Ticket Presence.
+- Tester l'installation vierge, la montée de version et la restauration sur machine de recette avant tout déploiement.
+
+**Version :** 1.4.0 — **Statut du code :** branche de version V1.4.0.
 
 ---
 
