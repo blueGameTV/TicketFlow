@@ -96,8 +96,9 @@ run_quiet "Composants système installés" apt-get install -y -qq \
 for cmd in php git mysql openssl apache2ctl systemctl; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
 done
-php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' \
-  || fail "PHP 8.4+ et ses modules essentiels sont requis."
+if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' >>"$LOG_FILE" 2>&1; then
+  fail "PHP 8.4+ et ses modules essentiels sont requis."
+fi
 run_quiet "Serveur Apache démarré" systemctl enable --now apache2
 run_quiet "Base MariaDB démarrée" systemctl enable --now mariadb
 mysql --protocol=socket -uroot -N -B -e "SELECT 1" >>"$LOG_FILE" 2>&1 \
