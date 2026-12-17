@@ -3,6 +3,7 @@ set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 BACKUP_ROOT="${TICKETFLOW_BACKUP_DIR:-/var/backups/ticketflow}"
+umask 077
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
 UPDATER_BUILD="1.4.0-dev"
 
@@ -17,7 +18,7 @@ fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
 [[ -f "$APP_DIR/config/config.php" ]] || fail "config/config.php est introuvable."
 [[ -f "$APP_DIR/VERSION" ]] || fail "Le fichier VERSION est introuvable."
 
-for cmd in git php mysqldump tar; do
+for cmd in git php mysql mysqldump tar; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Commande requise absente : $cmd"
 done
 
@@ -73,6 +74,7 @@ printf '%s\n' "$OLD_COMMIT" > "$BACKUP_DIR/git-commit.txt"
 
 if [[ -d "$APP_DIR/storage/uploads" ]]; then
   tar -C "$APP_DIR/storage" -czf "$BACKUP_DIR/uploads.tar.gz" uploads
+  chmod 600 "$BACKUP_DIR/uploads.tar.gz"
 fi
 
 mapfile -t DB_VALUES < <(php -r '

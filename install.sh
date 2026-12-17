@@ -25,6 +25,14 @@ if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM informati
   fail "La base ticketflow existe déjà ; installation vierge refusée. Utilisez une VM de test propre."
 fi
 if [[ -f /etc/apache2/sites-enabled/ticketflow.conf ]]; then fail "VirtualHost TicketFlow déjà actif."; fi
+# VM dédiée uniquement : ne pas désactiver les sites Apache d'autres applications.
+for site in /etc/apache2/sites-enabled/*; do
+  [[ -e "$site" ]] || continue
+  case "$(basename "$site")" in
+    000-default.conf) ;;
+    *) fail "Un autre site Apache est actif ($(basename "$site")). Installation DEV refusée." ;;
+  esac
+done
 
 say "Vérification des prérequis déjà installés"
 printf 'Installateur      : %s\n' "$INSTALLER_BUILD"
@@ -188,7 +196,7 @@ chmod 644 /etc/cron.d/ticketflow
 ok "Cron TicketFlow activé toutes les 5 minutes."
 
 say "Vérification finale"
-php "$APP_DIR/scripts/healthcheck.php" || true
+php "$APP_DIR/scripts/healthcheck.php" || fail "Healthcheck échoué : installation NON validée."
 
 printf '\n\033[1;32m============================================================\033[0m\n'
 printf '\033[1;32m TicketFlow est installé.\033[0m\n'
