@@ -1,49 +1,75 @@
-<p align="center"><img src="docs/image/ticketflow-banner.svg" alt="TicketFlow" width="100%"></p>
+<p align="center"><img src="docs/image/ticketflow-banner.svg" alt="TicketFlow v1.4.0" width="100%"></p>
 
-# TicketFlow V1.4.0 — Security Update (développement)
+<p align="center"><strong>TicketFlow v1.4.0 — Security Update</strong><br>Une plateforme de gestion des demandes et incidents informatiques pour les entreprises.</p>
 
-> **Version de développement / non destinée à la production.** La dernière version stable publiée reste **V1.3.2** sur [`main`](https://github.com/blueGameTV/TicketFlow/tree/main). Les tests d'installation, de migration, de restauration et de sécurité de V1.4.0 ne sont pas encore tous validés.
+<p align="center">
+<img alt="Version" src="https://img.shields.io/badge/version-1.4.0-3156d9">
+<img alt="PHP" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4">
+<img alt="Apache" src="https://img.shields.io/badge/Apache-2.4%2B-D22128">
+<img alt="MariaDB" src="https://img.shields.io/badge/MariaDB-compatible-003545">
+</p>
 
-TicketFlow est une application web de gestion des demandes et incidents informatiques pour les entreprises : collaborateurs, Support IT, Manageurs et Administrateurs.
+---
 
-**Langues :** [Français](docs/v1.4.0/README.fr.md) · [English](docs/v1.4.0/README.en.md)
+# Présentation
 
-## Fonctionnalités
+TicketFlow centralise les demandes informatiques de votre organisation, de leur création à leur validation et résolution.
 
-- Tickets, pièces jointes, conversations, notifications, workflow et validation Manager à deux niveaux.
-- Tableaux de bord, statistiques, exports Excel, SLA, alertes et maintenance.
-- Droits par rôle, paramètres utilisateur, interface adaptative en français et anglais.
-- **V1.4.0 en développement :** politique des mots de passe et sessions configurables, prévention des tentatives abusives, MFA/TOTP et codes de récupération, page d'administration **Services**, présence sur les tickets, journal d'audit enrichi, et console locale **TFMC**.
-- Refonte des écrans de connexion/MFA, de la sidebar et des menus déroulants.
+| Rôle | Fonctions |
+| --- | --- |
+| **Administrateur** | Configuration, sécurité, comptes, groupes, Services, statistiques et maintenance |
+| **Support IT** | Gestion, affectation, suivi, conversations et résolution des tickets |
+| **Manager** | Création de tickets et validation de demandes |
+| **Collaborateur** | Création et suivi de ses demandes et confirmation des résolutions |
 
-## Nouveautés V1.4.0
+Le rôle technique `IT` désigne le Support IT dans le code.
 
-| Phase | Évolution | État |
-| --- | --- | --- |
-| DEV1–DEV3 | Durcissement serveur, préparation, configuration et premier Administrateur par CLI | En recette |
-| DEV4–DEV6 | Mots de passe, limitation des connexions, durée de session | En recette |
-| DEV7 | MFA/TOTP et codes de récupération | En recette |
-| DEV8 | MFA par e-mail | **Reportée** (e-mail BETA) |
-| DEV9–DEV9.4 | TicketFlow Management Console (TFMC) | En recette |
-| DEV10 | Update Manager, sauvegardes, gestion d'archives | **Migrations et restauration à valider** |
-| DEV11 | Présence temporaire sur les tickets | En recette |
-| DEV12 + FIX1–FIX8 | Prévalidation, corrections UI, Services, audit et sécurité | En cours |
+# Fonctionnalités
 
-Pour le détail, consulter [CHANGELOG.md](CHANGELOG.md) et [l'inventaire DEV/FIX](docs/v1.4.0/INVENTAIRE.md).
+- Tickets, catégories, priorités, statuts, pièces jointes et conversations.
+- Affectation au Support IT, workflow de validation Manager et notifications en direct.
+- Présence en temps réel sur les tickets, tableaux de bord et statistiques.
+- SLA, exports Excel, alertes globales et maintenances.
+- Rôles, groupes, comptes, journal d'audit enrichi, filtres, export CSV et pagination.
+- Thèmes clair/sombre et prise en charge du français et de l'anglais.
 
-## Installation et mise à jour
+## V1.4.0 — Security Update
 
-**Ne lancez pas la branche V1.4.0 sur un serveur de production.** Elle est destinée à une machine Debian/Ubuntu de recette isolée. Les scripts de cette branche nécessitent une autorisation explicite de développement et refusent de remplacer une instance existante sans sauvegarde et contrôles.
+- **MFA/TOTP** avec configuration par QR code, codes de récupération et vérification supplémentaire à la connexion.
+- **Services** : politiques d'entreprise pour la MFA globale/par rôle, les sessions et les mots de passe.
+- Politique des mots de passe : **12 caractères minimum**, complexité activée par défaut, durée d'inactivité administrable et protections contre les tentatives répétées.
+- **Installation CLI sécurisée** : premier Administrateur créé en ligne de commande, sans `setup.php?token`.
+- **TFMC** : console locale d'administration système et outils de diagnostic.
+- Contrôles de sauvegarde et mise à jour, fonctionnalités de présence des tickets.
+- Refonte des pages connexion, MFA, assistance aux accès et de l'interface responsive.
 
-- [Installation V1.4.0 en environnement de test](docs/installation.md)
-- [Migration V1.3.2 → V1.4.0 et sauvegardes](docs/upgrade.md)
-- [Guide de validation de la release](docs/v1.4.0/RELEASE-GATES.fr.md)
+La **MFA par e-mail** n'est pas comprise dans la V1.4.0 (le système e-mail reste BETA). Consultez le [CHANGELOG complet](CHANGELOG.md).
 
-Pour une **installation stable V1.3.2**, consultez [la branche main](https://github.com/blueGameTV/TicketFlow/tree/main).
+# Installation
 
-## Premier Administrateur
+## Prérequis
 
-La création du premier Administrateur de V1.4.0 doit se faire **localement en CLI** :
+Serveur Debian/Ubuntu, Apache 2.4+, MariaDB/MySQL, Git, OpenSSL, PHP **8.4+**, extensions `pdo_mysql`, `mbstring`, `sodium`, `xml`, `zip` et `curl`. Les services Apache et MariaDB doivent être installés et actifs avant de lancer `install.sh`. Le script n'exécute pas `apt`.
+
+```bash
+sudo apt update
+sudo apt install apache2 mariadb-server git openssl php php-mysql php-mbstring php-xml php-zip php-curl
+sudo systemctl enable --now apache2 mariadb
+```
+
+Selon la distribution, Sodium est fourni directement par PHP. Vérifiez avec `php -m`.
+
+## Nouvelle installation
+
+```bash
+git clone --branch v1.4.0 --single-branch https://github.com/blueGameTV/TicketFlow.git /root/ticketflow-installer
+cd /root/ticketflow-installer
+sudo bash install.sh
+```
+
+L'installateur refuse de remplacer une installation TicketFlow existante et prépare la configuration locale, le schéma, les migrations et le VirtualHost Apache sur une machine dédiée.
+
+### Premier Administrateur
 
 ```bash
 cd /var/www/ticketflow
@@ -51,21 +77,52 @@ sudo php scripts/setup-status.php
 sudo php scripts/setup-admin.php
 ```
 
-**L'ancien `setup.php?token` n'est plus disponible.** Ne partagez jamais les secrets locaux.
+Connectez-vous ensuite via `http://IP_DU_SERVEUR/login.php`, ou via votre URL HTTPS après configuration du certificat. L'ancien lien `setup.php?token` n'est plus utilisé.
 
-## Sécurité
+[Guide complet d'installation](docs/installation.md)
 
-- Déployer sous HTTPS pour les tests réseau et la production future.
-- Protéger `config/config.php`, `config/mfa.key` et les sauvegardes.
-- Vérifier les politiques MFA/mots de passe côté serveur, les contrôles d'accès, les migrations et le rollback.
-- Ne pas considérer le succès de `php -l` comme une validation de sécurité.
+# Mettre TicketFlow à jour
 
-Voir [SECURITY.md](SECURITY.md).
+**Ne relancez pas l'installateur** sur une instance déjà utilisée. Effectuez une sauvegarde et testez d'abord la migration sur une machine de recette.
 
-## Documentation
+```bash
+cd /var/www/ticketflow
+sudo TICKETFLOW_BRANCH=v1.4.0 bash update.sh
+```
 
-[Documentation générale](docs/README.md) · [Guide V1.4 FR](docs/v1.4.0/README.fr.md) · [Guide V1.4 EN](docs/v1.4.0/README.en.md) · [Contribuer](CONTRIBUTING.md)
+L'outil crée des sauvegardes des données et de la configuration avant de mettre à jour le code et d'appliquer les migrations. Il refuse les modifications Git suivies qui risqueraient d'être écrasées.
 
-## Statut de publication
+[Guide de mise à jour](docs/upgrade.md)
 
-`v1.4.0` est une branche de développement. **Aucune fusion vers `main` ni release stable n'est annoncée.** Des tests sur installation vierge, montée de version, intégrité des sauvegardes et récupération sont encore nécessaires.
+# Sécurité
+
+- Ne publiez pas `config/config.php`, `config/mfa.key`, les sauvegardes, dumps SQL, journaux ou fichiers clients.
+- Servez **uniquement** le répertoire `public/` avec Apache.
+- Configurez HTTPS, appliquez les mises à jour de sécurité et testez une restauration.
+- Vérifiez les règles MFA, les permissions et les politiques de mot de passe avant tout déploiement.
+
+[Politique de sécurité](SECURITY.md)
+
+# Vérifier l'installation
+
+```bash
+cd /var/www/ticketflow
+php scripts/healthcheck.php
+php scripts/route_check.php
+php scripts/security_audit.php
+php scripts/release_check.php
+```
+
+Ces contrôles ne remplacent pas les tests fonctionnels d'installation, de migration et de restauration.
+
+# Documentation et contribution
+
+[Documentation](docs/README.md) · [Installation](docs/installation.md) · [Mise à jour](docs/upgrade.md) · [Guide V1.4.0 FR](docs/v1.4.0/README.fr.md) · [English](docs/v1.4.0/README.en.md) · [Contribuer](CONTRIBUTING.md)
+
+# Branches et publication
+
+La branche [`v1.4.0`](https://github.com/blueGameTV/TicketFlow/tree/v1.4.0) contient le développement de la **Security Update**. La branche `main` reste la référence stable précédente jusqu'à la validation et la publication officielle de cette version.
+
+---
+
+<p align="center"><strong>TicketFlow v1.4.0 — Security Update</strong><br>Centraliser les demandes IT et simplifier la collaboration.</p>
