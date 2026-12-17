@@ -1,92 +1,34 @@
-# Mise à jour de TicketFlow
+# TicketFlow V1.4.0 — Migration depuis V1.3.2 (développement)
 
-> **Attention v1.3.0 :** le script `update.sh` de la branche examinée traite explicitement les migrations jusqu'à v1.2.0, mais pas la nouvelle table `password_recovery_requests`. De plus, `VERSION` indique encore `1.2.0`. Ne pas utiliser ces instructions comme preuve d'une mise à niveau v1.3.0 entièrement prise en charge tant que les scripts et les tests n'ont pas été finalisés.
+> **Ne pas exécuter sur une installation de production.** La migration V1.3.2 → V1.4.0 est encore en validation. `main` reste la référence stable.
 
-Pour les nouveautés et les prérequis, voir [Notes de version v1.3.0](release-notes-v130.md).
+## Avant toute migration
 
-## Commande officielle
+1. Créer un snapshot restaurable de la VM de recette.
+2. Sauvegarder la base MariaDB, `config/config.php`, `config/mfa.key` si présent, les pièces jointes, avatars et code.
+3. Vérifier que les fichiers suivis par Git ne comportent aucune modification locale non sauvegardée.
+4. Vérifier les extensions PHP, la version de MariaDB et les migrations requises.
+5. Contrôler que la procédure de retour arrière est opérationnelle.
 
-Pour une installation existante en **v1.0.0**, **v1.1.0** ou une préversion v1.2 :
+## Mise à jour en environnement de test
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/update.sh | sudo bash
-```
-
-Il n'est pas nécessaire de réinstaller Apache, PHP ou MariaDB.
-
-## Données conservées
-
-La mise à jour conserve :
-
-- `config/config.php` ;
-- la base MariaDB/MySQL ;
-- les utilisateurs ;
-- les groupes ;
-- les tickets et leur historique ;
-- les paramètres et préférences ;
-- les pièces jointes et avatars.
-
-## Sauvegarde automatique
-
-Avant toute migration, `update.sh` crée une sauvegarde dans :
-
-```text
-/var/backups/ticketflow/
-```
-
-Elle contient notamment :
-
-```text
-config.php
-database.sql
-uploads.tar.gz
-VERSION
-git-commit.txt
-```
-
-## Chemins de migration (documentés pour v1.2.0)
-
-### v1.0.0 → v1.2.0
-
-1. sauvegarde ;
-2. récupération du code v1.2.0 ;
-3. migration v1.1.0 ;
-4. migration v1.2.0 ;
-5. permissions et contrôles.
-
-### v1.1.0 → v1.2.0
-
-1. sauvegarde ;
-2. récupération du code v1.2.0 ;
-3. migration v1.2.0 ;
-4. permissions et contrôles.
-
-### Préversion v1.2 → v1.2.0
-
-La migration v1.2 est conçue pour compléter les éléments manquants sans réinitialiser les données.
-
-## Fichiers locaux modifiés
-
-Si de vrais fichiers applicatifs suivis par Git ont été modifiés localement, la mise à jour s'arrête afin d'éviter de les écraser.
-
-Les anciens changements de permissions sur les fichiers `storage/**/.gitkeep` sont corrigés automatiquement.
-
-## Contrôles après mise à jour
-
-Le script exécute notamment :
+La commande doit explicitement cibler la branche `v1.4.0` ; le script `update.sh` doit refuser tout basculement involontaire vers `main`.
 
 ```bash
-php scripts/healthcheck.php
-php scripts/route_check.php
-apache2ctl configtest
+cd /var/www/ticketflow
+sudo TICKETFLOW_ALLOW_DEV=1 TICKETFLOW_BRANCH=v1.4.0 bash update.sh
 ```
 
-Apache est ensuite rechargé lorsqu'il est actif.
+La commande ne doit pas être lancée avant sauvegarde complète. Ne pas confondre le `update.sh` historique de V1.3.2, l'outil DEV10 et cette procédure de validation.
 
-## Nouvelle installation
+## Tests de post-migration
 
-Pour une nouvelle VM, utilisez `install.sh` et non `update.sh` :
+- Préserver comptes, rôles, tickets, pièces jointes, préférences et configuration.
+- Vérifier les tables MFA/TOTP et la présence sur tickets.
+- Vérifier le premier compte Administrateur, les politiques Services et l'absence de `setup.php?token`.
+- Exécuter `healthcheck.php`, `route_check.php`, `security_audit.php`, `apache2ctl configtest`.
+- Tester un rollback réel sur snapshot si un contrôle échoue.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | sudo bash
-```
+## Historique
+
+La version stable est V1.3.2. La V1.4.0 reste non publiée : ne pas l'annoncer comme compatible production sans validation de [la checklist](v1.4.0/RELEASE-GATES.fr.md).

@@ -1,200 +1,49 @@
-> **⚠️ BRANCHE DE DÉVELOPPEMENT — TicketFlow V1.4.0 (Security Update)**
-> Cette branche n'est **pas une version stable**. Les modifications DEV1–DEV12 et FIX1–FIX8 ont été testées sur une machine Debian de développement ; le code final de cette machine doit être synchronisé et validé avant toute installation depuis GitHub. **Ne pas utiliser cette branche en production.** La branche `main` reste la référence stable V1.3.2.
->
-> Documentation : [Guide V1.4.0 (FR)](docs/v1.4.0/README.fr.md) · [V1.4.0 Guide (EN)](docs/v1.4.0/README.en.md) · [Checklist](docs/v1.4.0/RELEASE-GATES.fr.md)
+# Politique de sécurité — TicketFlow
 
-# Sécurité de TicketFlow
+## Versions prises en charge
 
-Ce document explique simplement quelles versions utiliser, comment protéger une installation et quoi faire si vous découvrez un problème de sécurité.
+| Version | Statut | Recommandation |
+| --- | --- | --- |
+| **1.4.0-dev** (`v1.4.0`) | Préversion de développement | **Tests isolés seulement — pas de production** |
+| **1.3.2** (`main`) | Dernière version stable | **Stable recommandée** |
+| 1.3.1 / 1.3.0 | Versions stables antérieures | Migration vers 1.3.2 conseillée |
+| 1.2.x et antérieures | Anciennes versions | Migration recommandée |
+| Builds expérimentales | Non prises en charge en production | Ne pas déployer |
 
-# Quelle version utiliser ?
+## Signaler une vulnérabilité
 
-| Version | Recommandation |
-| --- | --- |
-| **1.3.2** | ✅ Dernière version stable recommandée |
-| 1.3.1 | 🟡 Version stable précédente : migration vers 1.3.2 recommandée |
-| 1.3.0 | ⚠️ Ancienne version stable — mise à jour vers 1.3.2 recommandée |
-| 1.2.x | ⚠️ Ancienne version stable : migration vers 1.3.2 recommandée |
-| 1.1.x | ⚠️ Ancienne version : migration vers 1.3.2 recommandée |
-| 1.0.x | ⚠️ Ancienne version : migration vers 1.3.2 fortement recommandée |
-| 0.x / versions de test | ❌ À ne pas utiliser en production |
+**N'ouvrez pas d'Issue publique contenant une preuve d'exploitation ou un secret.** Privilégiez le [signalement privé GitHub](https://github.com/blueGameTV/TicketFlow/security/advisories/new) si activé ; sinon contactez le mainteneur par un canal privé. Indiquez la version, le contexte, les étapes de reproduction et l'impact, en masquant les données personnelles.
 
-Si votre installation utilise une ancienne version, vous pouvez normalement la mettre à jour avec :
+## Protections prévues en V1.4.0
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/update.sh | sudo bash
-```
+- Hachage des mots de passe PHP et règles configurables (12 caractères minimum ; complexité active par défaut).
+- Durée d'inactivité administrable, validation des sessions, protections contre les tentatives de connexion excessives.
+- MFA/TOTP avec second facteur et codes de récupération ; possibilité d'imposition par rôle ou globalement via Services.
+- Contrôles de droits côté serveur, CSRF, audit, stockage des pièces jointes hors de `public/`.
+- Premier administrateur via **CLI locale** ; l'ancien setup HTTP est désactivé.
+- TFMC réservé à root ; mises à jour et sauvegardes avec contrôles de version et de contenu.
 
-Le script `update.sh` inclut la migration liée à la récupération assistée du mot de passe et effectue une sauvegarde avant modification. Faites d'abord un essai sur une instance de test et conservez une sauvegarde restaurable.
+**Attention :** ces mécanismes exigent encore une validation d'ensemble avant d'être considérés comme supportés en production. La MFA e-mail (DEV8) est reportée.
 
-# J'ai trouvé une faille de sécurité
+## Secrets à ne jamais publier
 
-Si vous pensez avoir découvert une faille :
+`config/config.php`, `config/mfa.key`, `.env`, identifiants SQL/SMTP, jetons, sessions, dumps de base, `storage/uploads/`, journaux de production et sauvegardes.
 
-**ne publiez pas immédiatement les détails techniques dans une Issue GitHub publique.**
-
-Pourquoi ?
-
-Parce qu'une personne malveillante pourrait lire l'Issue et utiliser la faille avant qu'elle soit corrigée.
-
-Utilisez de préférence le [signalement privé des vulnérabilités sur GitHub](https://github.com/blueGameTV/TicketFlow/security/advisories/new), si cette option est activée pour le dépôt. Sinon, contactez le mainteneur par un canal privé ; ne divulguez pas les détails exploitables dans une Issue publique.
-
-Dans votre signalement, indiquez si possible :
-
-- la version de TicketFlow ;
-- la page ou fonction concernée ;
-- comment reproduire le problème ;
-- ce qu'un attaquant pourrait éventuellement faire ;
-- si un compte particulier est nécessaire ;
-- les éventuels messages d'erreur.
-
-N'envoyez pas de vraies données personnelles, mots de passe ou secrets.
-
-# Informations à ne jamais publier
-
-Certaines données doivent toujours rester privées.
-
-Ne publiez jamais :
-
-- `config/config.php` ;
-- les fichiers `.env` contenant des secrets ;
-- les mots de passe MariaDB/MySQL ;
-- les mots de passe SMTP ;
-- les clés API ;
-- les jetons d'accès ;
-- les cookies de session ;
-- les sauvegardes de production ;
-- les dumps SQL réels ;
-- les pièces jointes réelles des utilisateurs ;
-- les logs contenant des informations sensibles.
-
-# Pourquoi config/config.php est sensible ?
-
-Ce fichier peut contenir les informations permettant à TicketFlow de se connecter à la base de données ou à un serveur e-mail.
-
-Il doit donc rester uniquement sur le serveur TicketFlow.
-
-Permissions recommandées :
+Permissions recommandées, à adapter à la configuration réelle :
 
 ```bash
 chown root:www-data /var/www/ticketflow/config/config.php
 chmod 640 /var/www/ticketflow/config/config.php
 ```
 
-Cela signifie simplement que le fichier n'est pas accessible librement à tous les utilisateurs du serveur.
+Ne pas copier en Git les fichiers de configuration secrets ni commiter un fichier généré contenant une clé TOTP.
 
-# HTTPS est recommandé
+## Recommandations de déploiement
 
-Si TicketFlow est utilisé en production, utilisez **HTTPS**.
+HTTPS obligatoire pour un déploiement réel ; maintenir PHP, Apache, MariaDB et le système à jour. Effectuer et **tester la restauration** des sauvegardes. Déployer uniquement la racine web `public/`. Désactiver l'indexation des répertoires et limiter les privilèges SQL.
 
-Avec HTTP simple, les communications ne bénéficient pas du chiffrement fourni par HTTPS.
+## Mise à jour V1.4.0
 
-Cela concerne notamment :
+Les scripts de la branche DEV ne doivent pas être considérés comme une procédure de mise à jour stable. Une sauvegarde SQL/fichiers et un scénario de restauration sur snapshot sont requis avant toute migration V1.3.2 → V1.4.0.
 
-- les identifiants ;
-- les cookies de session ;
-- les messages ;
-- certaines informations de ticket.
-
-# Sauvegardes
-
-Sauvegardez régulièrement :
-
-- la base de données ;
-- `config/config.php` ;
-- `storage/uploads/`.
-
-Une sauvegarde n'est utile que si elle peut réellement être restaurée.
-
-Il est donc recommandé de tester occasionnellement une restauration sur une machine de test.
-
-Le script `update.sh` crée également automatiquement une sauvegarde avant une mise à jour.
-
-# Maintenir le serveur à jour
-
-Le serveur qui héberge TicketFlow fait partie de la sécurité de TicketFlow.
-
-Maintenez notamment à jour :
-
-- Debian / Ubuntu ;
-- Apache ;
-- PHP ;
-- MariaDB / MySQL.
-
-Exemple :
-
-```bash
-apt update
-apt upgrade
-```
-
-Avant une grosse mise à jour système sur un serveur de production, réalisez une sauvegarde.
-
-# Compte Administrateur
-
-Un compte Administrateur peut effectuer des actions importantes.
-
-Quelques bonnes pratiques :
-
-- utilisez un mot de passe unique ;
-- ne partagez pas le même compte Administrateur entre plusieurs personnes ;
-- désactivez les comptes qui ne sont plus utilisés ;
-- ne donnez le rôle Administrateur qu'aux personnes qui en ont réellement besoin.
-
-# Mots de passe
-
-TicketFlow impose une politique minimale de mot de passe.
-
-Les mots de passe sont stockés sous forme de hash grâce aux fonctions sécurisées de PHP et ne doivent jamais être enregistrés en clair.
-
-Un Administrateur peut également forcer un utilisateur à changer son mot de passe lors de sa prochaine connexion.
-
-# Protection intégrée à TicketFlow
-
-TicketFlow utilise plusieurs mécanismes de sécurité, notamment :
-
-- hachage des mots de passe ;
-- protection CSRF sur les actions sensibles ;
-- contrôle des rôles côté serveur ;
-- contrôle de l'accès aux tickets ;
-- pièces jointes stockées hors du dossier public ;
-- sessions renforcées ;
-- limitation des tentatives de connexion ;
-- journal d'audit ;
-- en-têtes HTTP de sécurité ;
-- changement forcé du mot de passe ;
-- assistant d'installation protégé par un jeton puis verrouillé ;
-- récupération assistée de mot de passe avec code à usage limité, contrôles d'autorisation et journalisation des demandes.
-
-La présence de ces mécanismes ne constitue pas une garantie d'absence de vulnérabilités. La version v1.4.0 prévoit un renforcement supplémentaire de la configuration serveur et de l'installation.
-
-Ces protections ne remplacent pas une bonne configuration du serveur.
-
-# Pièces jointes
-
-Les fichiers envoyés dans les tickets peuvent contenir des informations internes.
-
-Le dossier `storage/uploads/` ne doit pas être exposé directement comme un dossier web public.
-
-Les téléchargements doivent passer par TicketFlow afin que les permissions soient vérifiées.
-
-# Vérifier une installation
-
-Pour un Administrateur système :
-
-```bash
-cd /var/www/ticketflow
-
-php scripts/healthcheck.php
-php scripts/security_audit.php
-php scripts/route_check.php
-php scripts/release_check.php
-```
-
-Ces commandes permettent notamment de repérer certains problèmes de configuration.
-
-# En cas de doute
-
-Si vous ne savez pas si une information peut être publiée, considérez-la comme privée jusqu'à vérification.
-
-En particulier, ne copiez jamais publiquement un fichier de configuration complet ou un extrait contenant un mot de passe, un jeton ou une clé.
+Voir [guide de sécurité V1.4.0](docs/v1.4.0/SECURITE.fr.md), [plan de test](docs/v1.4.0/TESTS.fr.md) et [critères de publication](docs/v1.4.0/RELEASE-GATES.fr.md).

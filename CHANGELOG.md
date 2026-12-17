@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.4.0-dev] — Security Update (en développement, non publiée)
+
+**Base stable :** v1.3.2. **Destination des travaux :** branche `v1.4.0`.
+
+### Sécurité et administration
+- DEV1–DEV3 : durcissement système, initialisation du premier Administrateur par CLI et installation autonome.
+- DEV4–DEV6 : règles des mots de passe, protection de la connexion, inactivité configurable.
+- DEV7 : MFA/TOTP, codes de récupération et vérification au login.
+- DEV8 : MFA par e-mail **reportée**, e-mail toujours BETA.
+- DEV9–DEV9.4 : console TFMC et interface root locale.
+- DEV10 : gestionnaire des mises à jour, sauvegardes, validation d'archives (**automatisation des migrations et restauration complète non encore validées**).
+- DEV11 : présence temporaire des intervenants sur les tickets.
+- DEV12 : audit prérelease, inventaire et recette.
+
+### FIX1–FIX8 — UI, sécurité et ergonomie
+- Refonte `login.php` et `mfa-challenge.php` (panneaux, vague, responsive et barre supérieure).
+- Page **Services** : session, MFA globale/par rôle, renouvellement et complexité des mots de passe, options entreprise.
+- Sidebar et menus de sélection Statut/Importance, journal d'audit (filtres, pagination, export).
+- Harmonisation des pages Dashboard, À propos et Paramètres, assistance aux accès et codes d'erreur.
+- `app.css` reste la feuille de style principale ; `v013.css` et `v110.css` ont été abandonnées.
+
+### Bloquants avant version stable
+- [ ] Installation vierge depuis GitHub et migration V1.3.2 → V1.4.0.
+- [ ] Restauration réelle SQL + fichiers, migrations vérifiées, intégrité des archives.
+- [ ] Tests MFA, mots de passe, sessions, rôles, audit, présence et TFMC.
+- [ ] Audit final sans FAIL et cohérence de la documentation FR/EN.
+- [ ] Harmoniser `VERSION` vers `1.4.0` seulement lors de la release stable.
+
+Ne pas publier de tag stable ni fusionner `main` avant ces validations.
+
+---
+
 ## v1.3.2 — Stable
 
 **TicketFlow v1.3.2 — Bug Fixes & UI Update**

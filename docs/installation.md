@@ -1,79 +1,40 @@
-# Installation de TicketFlow
+# TicketFlow V1.4.0 — Installation de développement (Debian / Ubuntu)
 
-Ce guide concerne une **nouvelle installation** de TicketFlow sur Debian / Ubuntu. Pour la v1.3.0, consulter aussi les [points de vérification](release-notes-v130.md).
+**Préversion exclusivement destinée aux tests**, pas à la production. Pour installer la version stable V1.3.2, utiliser `main`.
 
-Pour mettre à jour une installation existante, utilisez [upgrade.md](upgrade.md).
+## Pré-requis
 
-## 1. Préparer le serveur
+Instance Debian/Ubuntu de test dédiée, accès root/sudo, Apache 2.4+, MariaDB/MySQL, PHP 8.4+ et extensions `pdo_mysql`, `mbstring`, `xml`, `zip`, `curl`, plus `git`, `openssl` et `mysql`. Préparer les paquets avec le gestionnaire système avant l'installation ; **l'installateur V1.4.0 n'ajoute pas les paquets automatiquement**.
 
-```bash
-apt update
-apt install apache2 mariadb-server php php-mysql php-mbstring php-zip php-xml php-curl curl sudo
-```
+## Installation DEV
 
-## 2. Installation automatique recommandée
+Le script `install.sh` de la branche V1.4.0 nécessite une confirmation explicite de développement, vérifie que le répertoire cible est vierge et initialise la base de données. Lire le script avant utilisation.
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | sudo bash
+git clone --branch v1.4.0 --single-branch https://github.com/blueGameTV/TicketFlow.git /root/ticketflow-v140-src
+cd /root/ticketflow-v140-src
+sudo TICKETFLOW_ALLOW_DEV=1 bash install.sh
 ```
 
-L'installateur configure automatiquement :
+Ce script prépare l'application, les permissions, le schéma et la configuration serveur dans **une VM dédiée**. Il ne faut pas l'exécuter sur un serveur disposant déjà de TicketFlow ou d'un autre site Apache non sauvegardé.
 
-- Apache ;
-- MariaDB ;
-- PHP ;
-- la base de données TicketFlow ;
-- le compte SQL applicatif ;
-- `config/config.php` ;
-- le VirtualHost Apache ;
-- les permissions ;
-- les limites PHP utiles aux pièces jointes ;
-- le cron TicketFlow ;
-- l'assistant sécurisé du premier Administrateur.
+## Premier Administrateur
 
-**Point de contrôle v1.3.0 :** vérifier sur une machine vierge que la table `password_recovery_requests` est créée avant d'activer la récupération assistée. Le simple fait de cloner la branche ne démontre pas que toutes les migrations sont exécutées.
-
-## 3. Premier Administrateur
-
-À la fin de l'installation, une URL unique est affichée :
-
-```text
-http://IP_DU_SERVEUR/setup.php?token=...
+```bash
+cd /var/www/ticketflow
+sudo php scripts/setup-status.php
+sudo php scripts/setup-admin.php
 ```
 
-Ouvrez cette adresse depuis votre navigateur, complétez l'assistant puis créez le premier compte Administrateur.
+L'ancien lien `setup.php?token=...` est supprimé. Après création du premier compte, ouvrir `login.php`.
 
-Après validation :
-
-- le jeton d'installation est invalidé ;
-- `storage/installed.lock` est créé ;
-- l'assistant ne peut plus être utilisé comme lors d'une première installation.
-
-## 4. Connexion
-
-```text
-http://IP_DU_SERVEUR/login.php
-```
-
-## 5. Vérifications
+## Vérification
 
 ```bash
 cd /var/www/ticketflow
 php scripts/healthcheck.php
-php scripts/security_audit.php
 php scripts/route_check.php
-php scripts/release_check.php
+php scripts/security_audit.php
 ```
 
-## 6. Installation manuelle
-
-L'installation manuelle reste possible mais n'est pas recommandée pour un déploiement standard. Elle nécessite au minimum :
-
-1. création de la base MariaDB/MySQL ;
-2. import de `database/schema.sql` ;
-3. création de `config/config.php` à partir de `config/config.example.php` ;
-4. permissions sur `storage/` ;
-5. VirtualHost Apache pointant vers `public/` ;
-6. mise en place du cron.
-
-Utilisez de préférence `install.sh` afin d'éviter une divergence de configuration avec les installations supportées.
+MFA/TOTP, TFMC et Ticket Presence nécessitent des tests supplémentaires. Voir [plan de recette](v1.4.0/TESTS.fr.md) et [sécurité](../SECURITY.md).

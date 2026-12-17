@@ -1,4 +1,23 @@
-# Contribuer à TicketFlow
+> **Contribution à TicketFlow V1.4.0 — Security Update (branche `v1.4.0`)**
+>
+> La branche `main` correspond à la dernière version stable V1.3.2. Les correctifs V1.4.0 sont en recette : ne pas les présenter comme des fonctionnalités validées ni fusionner sans approbation.
+>
+> Voir [documentation DEV](docs/v1.4.0/README.fr.md) et [plan de test](docs/v1.4.0/TESTS.fr.md).
+
+## Travailler sur V1.4.0
+
+1. Partir de la branche `v1.4.0`, ou créer une branche dédiée à la correction.
+2. Ne pas remplacer des fichiers DEV plus récents par des versions provenant de `main`.
+3. Fournir des fichiers complets et conserver les politiques MFA, Services, session et les APIs de présence.
+4. Ajouter des migrations SQL **non destructives** lorsque le schéma évolue ; documenter leur exécution et leur rollback.
+5. Tester avec Administrateur, IT, Manager et Collaborateur, en français et anglais, à 1920×1080 et sur mobile.
+6. Vérifier `php -l`, les diagnostics et une installation ou migration de recette ; noter les résultats.
+7. Éviter les secrets, dumps, logs, sauvegardes et `config/mfa.key` dans les commits.
+8. Utiliser une Pull Request vers `v1.4.0` ; ne pas fusionner vers `main` sans validation de release.
+
+---
+
+# Guide de contribution — historique et bonnes pratiques
 
 Merci de vouloir aider à améliorer **TicketFlow**.
 
