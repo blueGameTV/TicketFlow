@@ -1,3 +1,8 @@
+> **⚠️ BRANCHE DE DÉVELOPPEMENT — TicketFlow V1.4.0 (Security Update)**
+> Cette branche n'est **pas une version stable**. Les modifications DEV1–DEV12 et FIX1–FIX8 ont été testées sur une machine Debian de développement ; le code final de cette machine doit être synchronisé et validé avant toute installation depuis GitHub. **Ne pas utiliser cette branche en production.** La branche `main` reste la référence stable V1.3.2.
+>
+> Documentation : [Guide V1.4.0 (FR)](docs/v1.4.0/README.fr.md) · [V1.4.0 Guide (EN)](docs/v1.4.0/README.en.md) · [Checklist](docs/v1.4.0/RELEASE-GATES.fr.md)
+
 # Sécurité de TicketFlow
 
 Ce document explique simplement quelles versions utiliser, comment protéger une installation et quoi faire si vous découvrez un problème de sécurité.
