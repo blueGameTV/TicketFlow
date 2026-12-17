@@ -1,34 +1,41 @@
-# TicketFlow V1.4.0 — Migration depuis V1.3.2 (développement)
+# Mettre TicketFlow à jour vers V1.4.0
 
-> **Ne pas exécuter sur une installation de production.** La migration V1.3.2 → V1.4.0 est encore en validation. `main` reste la référence stable.
+Cette procédure concerne une installation existante sous Git. Elle ne remplace pas l'installation sur un serveur vierge.
 
-## Avant toute migration
+## Avant de commencer
 
-1. Créer un snapshot restaurable de la VM de recette.
-2. Sauvegarder la base MariaDB, `config/config.php`, `config/mfa.key` si présent, les pièces jointes, avatars et code.
-3. Vérifier que les fichiers suivis par Git ne comportent aucune modification locale non sauvegardée.
-4. Vérifier les extensions PHP, la version de MariaDB et les migrations requises.
-5. Contrôler que la procédure de retour arrière est opérationnelle.
+1. Créez un snapshot de VM restaurable.
+2. Sauvegardez la base MariaDB, les pièces jointes, `config/config.php` et `config/mfa.key` si existant.
+3. Vérifiez PHP 8.4+ et les extensions requises.
+4. Vérifiez `git status` : la mise à jour refusera les modifications locales de fichiers suivis susceptibles d'être écrasées.
+5. Testez d'abord la procédure sur une machine de recette.
 
-## Mise à jour en environnement de test
-
-La commande doit explicitement cibler la branche `v1.4.0` ; le script `update.sh` doit refuser tout basculement involontaire vers `main`.
+## Mise à jour
 
 ```bash
 cd /var/www/ticketflow
-sudo TICKETFLOW_ALLOW_DEV=1 TICKETFLOW_BRANCH=v1.4.0 bash update.sh
+sudo TICKETFLOW_BRANCH=v1.4.0 bash update.sh
 ```
 
-La commande ne doit pas être lancée avant sauvegarde complète. Ne pas confondre le `update.sh` historique de V1.3.2, l'outil DEV10 et cette procédure de validation.
+Le script crée une sauvegarde dans `/var/backups/ticketflow/` (ou dans le chemin configuré), récupère explicitement la **branche** `v1.4.0`, applique les changements en fast-forward et exécute les migrations nécessaires à la MFA et à Ticket Presence.
 
-## Tests de post-migration
+Une branche et un tag peuvent porter le même nom : les commandes internes utilisent des références Git explicites pour éviter toute ambiguïté. N'utilisez pas `git reset --hard` ou `git push --force` pour contourner une erreur de synchronisation.
 
-- Préserver comptes, rôles, tickets, pièces jointes, préférences et configuration.
-- Vérifier les tables MFA/TOTP et la présence sur tickets.
-- Vérifier le premier compte Administrateur, les politiques Services et l'absence de `setup.php?token`.
-- Exécuter `healthcheck.php`, `route_check.php`, `security_audit.php`, `apache2ctl configtest`.
-- Tester un rollback réel sur snapshot si un contrôle échoue.
+## Vérification après mise à jour
 
-## Historique
+```bash
+cd /var/www/ticketflow
+php scripts/healthcheck.php
+php scripts/route_check.php
+php scripts/security_audit.php
+php scripts/release_check.php
+apache2ctl configtest
+```
 
-La version stable est V1.3.2. La V1.4.0 reste non publiée : ne pas l'annoncer comme compatible production sans validation de [la checklist](v1.4.0/RELEASE-GATES.fr.md).
+Confirmez la présence des comptes, tickets, pièces jointes, rôles, paramètres, secrets MFA et données précédentes. Testez l'authentification, les politiques Services, TFMC et le journal d'audit.
+
+## Si la migration échoue
+
+Conservez le rapport d'erreur et le chemin de sauvegarde. Ne supprimez aucune table et ne rejouez pas aveuglément les migrations. Restaurez le snapshot ou effectuez une restauration contrôlée de la base et des fichiers avec le commit d'origine.
+
+[Politique de sécurité](../SECURITY.md) · [Plan de tests](v1.4.0/TESTS.fr.md)
