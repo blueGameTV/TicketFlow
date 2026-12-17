@@ -9,37 +9,105 @@ DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
 INSTALLER_BUILD="1.4.0"
 
-say() { printf '\n\033[1;34m[TicketFlow]\033[0m %s\n' "$*"; }
-ok()  { printf '\033[1;32m[OK]\033[0m %s\n' "$*"; }
-fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
+# Assistant TicketFlow v1.4.0 — journal technique séparé de l'écran utilisateur.
+export DEBIAN_FRONTEND=noninteractive
+umask 077
+LOG_DIR="/var/log/ticketflow"
+LOG_FILE="$LOG_DIR/install-$(date +%Y%m%d-%H%M%S).log"
+PHASE=0
+TOTAL_PHASES=8
+COLOR=false
+[[ -t 1 && -z "${NO_COLOR:-}" ]] && COLOR=true
 
-[[ ${EUID:-$(id -u)} -eq 0 ]] || fail "L'installateur doit être exécuté avec sudo/root."
-[[ "$BRANCH" == "v1.4.0" ]] || fail "Cet installateur cible la branche v1.4.0."
-[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Installation existante : arrêt sans modification."
-command -v apt-get >/dev/null 2>&1 || fail "Cet installateur cible Debian/Ubuntu."
-for c in php git mysql openssl apache2ctl systemctl; do command -v "$c" >/dev/null || fail "Prérequis absent : $c"; done
-php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' || fail "PHP 8.4+ avec pdo_mysql, mbstring et sodium requis."
-mysql --protocol=socket -uroot -N -B -e "SELECT 1" >/dev/null || fail "MariaDB root via socket indisponible."
-if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
-  fail "La base ticketflow existe déjà ; installation vierge refusée. Utilisez une VM de test propre."
-fi
-if [[ -f /etc/apache2/sites-enabled/ticketflow.conf ]]; then fail "VirtualHost TicketFlow déjà actif."; fi
-# VM dédiée uniquement : ne pas désactiver les sites Apache d'autres applications.
+paint() {
+  local color="$1"; shift
+  if "$COLOR"; then printf '\033[%sm%s\033[0m' "$color" "$*"; else printf '%s' "$*"; fi
+}
+say() {
+  PHASE=$((PHASE+1))
+  printf '\n'
+  paint '1;36' "[$PHASE/$TOTAL_PHASES] "
+  printf '%s\n' "$*"
+}
+ok()   { paint '1;32' '   ✓ '; printf '%s\n' "$*"; }
+warn() { paint '1;33' '   ! '; printf '%s\n' "$*"; }
+fail() {
+  printf '\n' >&2
+  paint '1;31' 'INSTALLATION INTERROMPUE' >&2
+  printf '\n%s\n' "$*" >&2
+  [[ -f "$LOG_FILE" ]] && printf 'Journal : %s\n' "$LOG_FILE" >&2
+  exit 1
+}
+run_quiet() {
+  local label="$1"; shift
+  printf '\n=== %s ===\n' "$label" >> "$LOG_FILE"
+  if "$@" >>"$LOG_FILE" 2>&1; then ok "$label"; else fail "$label : voir le journal pour le diagnostic."; fi
+}
+on_failure() {
+  local line="$1" code="$2"
+  trap - ERR
+  printf 'Erreur ligne %s, code %s\n' "$line" "$code" >> "$LOG_FILE" 2>/dev/null || true
+  fail "Une étape n'a pas pu se terminer."
+}
+trap 'on_failure "$LINENO" "$?"' ERR
+
+[[ "$EUID" -eq 0 ]] || { printf 'Utilisez sudo bash install.sh\n' >&2; exit 1; }
+mkdir -p "$LOG_DIR"
+chmod 700 "$LOG_DIR"
+touch "$LOG_FILE"
+chmod 600 "$LOG_FILE"
+
+printf '\n'
+paint '1;36' '  T I C K E T F L O W'
+printf '\n'
+printf '  Installation de TicketFlow · Security Update v%s\n' "$INSTALLER_BUILD"
+printf '  ─────────────────────────────────────────────────────────\n'
+printf '  Assistant de configuration pour Debian / Ubuntu\n'
+printf '  Une installation existante ne sera jamais remplacée.\n'
+
+say "Vérification de la machine"
+[[ "$BRANCH" == "v1.4.0" ]] || fail "Seule la branche v1.4.0 est prise en charge."
+[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Une installation existe déjà dans $APP_DIR. Utilisez update.sh."
+command -v apt-get >/dev/null 2>&1 || fail "Debian ou Ubuntu avec apt-get est requis."
+command -v systemctl >/dev/null 2>&1 || fail "Le système doit utiliser systemd."
+[[ -f /etc/os-release ]] || fail "Distribution Linux non identifiée."
+. /etc/os-release
+case "$ID" in debian|ubuntu) ;; *) fail "Distribution non prise en charge : $ID." ;; esac
+[[ ! -e /etc/apache2/sites-enabled/ticketflow.conf ]] || fail "Un site TicketFlow existe déjà."
 for site in /etc/apache2/sites-enabled/*; do
   [[ -e "$site" ]] || continue
   case "$(basename "$site")" in
     000-default.conf) ;;
-    *) fail "Un autre site Apache est actif ($(basename "$site")). Installation DEV refusée." ;;
+    *) fail "Site Apache détecté : $(basename "$site"). Installation arrêtée pour ne pas le modifier." ;;
   esac
 done
+ok "Machine compatible, aucun TicketFlow préexistant détecté."
+if [[ -t 0 && -t 1 ]]; then
+  printf '\n  L'assistant prépare automatiquement Apache, MariaDB et PHP.\n'
+  read -r -p '  Démarrer l’installation ? [O/n] ' answer
+  [[ "$answer" != 'n' && "$answer" != 'N' && "$answer" != 'non' ]] || { printf 'Installation annulée.\n'; exit 0; }
+fi
 
-say "Vérification des prérequis déjà installés"
-printf 'Installateur      : %s\n' "$INSTALLER_BUILD"
-systemctl is-active --quiet mariadb || fail "MariaDB doit être démarré."
-systemctl is-active --quiet apache2 || fail "Apache doit être démarré."
-ok "Pré-requis présents. Aucun paquet ajouté ou mis à jour."
+say "Préparation des composants nécessaires"
+run_quiet "Informations des paquets actualisées" apt-get update -qq
+run_quiet "Composants système installés" apt-get install -y -qq \
+  apache2 mariadb-server mariadb-client git openssl ca-certificates \
+  php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
+for cmd in php git mysql openssl apache2ctl systemctl; do
+  command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
+done
+php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' \
+  || fail "PHP 8.4+ et ses modules essentiels sont requis."
+run_quiet "Serveur Apache démarré" systemctl enable --now apache2
+run_quiet "Base MariaDB démarrée" systemctl enable --now mariadb
+mysql --protocol=socket -uroot -N -B -e "SELECT 1" >>"$LOG_FILE" 2>&1 \
+  || fail "Connexion administrative locale à MariaDB indisponible."
+if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
+  fail "La base TicketFlow existe déjà ; aucune donnée existante ne sera remplacée."
+fi
+ok "Apache, MariaDB et PHP sont disponibles."
 
-say "Récupération de TicketFlow (branche $BRANCH)"
+say "Téléchargement de TicketFlow"
 # L'installation initiale ne doit jamais écraser une instance existante.
 if [[ -d "$APP_DIR/.git" ]]; then
   fail "$APP_DIR contient déjà TicketFlow. Utilisez update.sh (ou sauvegardez et réinstallez sur une VM vierge)."
@@ -51,7 +119,7 @@ fi
 git ls-remote --exit-code --heads "$REPO_URL" "refs/heads/$BRANCH" >/dev/null \
   || fail "Branche $BRANCH introuvable dans $REPO_URL."
 mkdir -p "$(dirname "$APP_DIR")"
-git clone --branch "$BRANCH" --single-branch "$REPO_URL" "$APP_DIR"
+run_quiet "Fichiers applicatifs téléchargés" git clone --quiet --branch "$BRANCH" --single-branch "$REPO_URL" "$APP_DIR"
 INSTALLED_BRANCH="$(git -C "$APP_DIR" branch --show-current)"
 [[ "$INSTALLED_BRANCH" == "$BRANCH" ]] || fail "Mauvaise branche clonée : $INSTALLED_BRANCH (attendu : $BRANCH)."
 [[ -f "$APP_DIR/VERSION" ]] || fail "VERSION manquant après clonage."
@@ -64,7 +132,7 @@ SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 BASE_URL="http://$SERVER_IP"
 
 say "Création de la base de données"
-mysql --protocol=socket -uroot <<SQL
+mysql --protocol=socket -uroot >>"$LOG_FILE" 2>&1 <<SQL
 CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 ALTER USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
@@ -73,14 +141,14 @@ FLUSH PRIVILEGES;
 SQL
 
 if ! mysql -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='roles'" | grep -qx '1'; then
-  mysql --protocol=socket -uroot "$DB_NAME" < "$APP_DIR/database/schema.sql"
+  mysql --protocol=socket -uroot "$DB_NAME" < "$APP_DIR/database/schema.sql" >>"$LOG_FILE" 2>&1
 fi
 # Le schéma initial ne contient pas encore la table de récupération ajoutée en v1.3.0
 # La migration est idempotente (CREATE TABLE IF NOT EXISTS).
 MIGRATION_FILE="$APP_DIR/database/migrations/v130_dev6_password_recovery.sql"
 if [[ -s "$MIGRATION_FILE" ]]; then
   [[ -s "$MIGRATION_FILE" ]] || fail "Fichier de migration v1.3.1 absent ou vide : $MIGRATION_FILE"
-  mysql --protocol=socket -uroot "$DB_NAME" < "$MIGRATION_FILE" \
+  mysql --protocol=socket -uroot "$DB_NAME" < "$MIGRATION_FILE" >>"$LOG_FILE" 2>&1 \
     || fail "Impossible d'appliquer la migration v1.3.1."
   TABLE_PRESENT="$(mysql -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='password_recovery_requests'")"
   [[ "$TABLE_PRESENT" == "1" ]] || fail "Table password_recovery_requests absente après migration."
@@ -88,7 +156,7 @@ if [[ -s "$MIGRATION_FILE" ]]; then
 fi
 ok "Base de données initialisée."
 
-say "Génération de la configuration"
+say "Configuration sécurisée de TicketFlow"
 cat > "$APP_DIR/config/config.php" <<PHP
 <?php
 return [
@@ -138,14 +206,14 @@ chown root:www-data "$APP_DIR/config/mfa.key"
 chmod 640 "$APP_DIR/config/mfa.key"
 ok "Configuration locale et clé MFA créées."
 
-say "Migrations V1.4.0"
-php "$APP_DIR/scripts/mfa-migrate.php" || fail "Création des tables TOTP impossible."
+say "Activation des fonctionnalités de sécurité"
+php "$APP_DIR/scripts/mfa-migrate.php" >>"$LOG_FILE" 2>&1 || fail "Création des tables TOTP impossible."
 PRESENCE_SQL="$APP_DIR/database/migrations/v140_dev11_ticket_presence.sql"
 [[ -s "$PRESENCE_SQL" ]] || fail "Migration de présence manquante."
-mysql --protocol=socket -uroot "$DB_NAME" < "$PRESENCE_SQL" || fail "Migration Ticket Presence impossible."
+mysql --protocol=socket -uroot "$DB_NAME" < "$PRESENCE_SQL" >>"$LOG_FILE" 2>&1 || fail "Migration Ticket Presence impossible."
 ok "Migrations MFA et Ticket Presence appliquées."
 
-say "Configuration PHP"
+say "Configuration du serveur web"
 PHP_VERSION_SHORT="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 PHP_TICKETFLOW_INI_CONTENT=$'upload_max_filesize = 10M\npost_max_size = 64M\nmax_file_uploads = 10\nmemory_limit = 256M\n'
 for PHP_SAPI_DIR in apache2 cli; do
@@ -156,7 +224,7 @@ for PHP_SAPI_DIR in apache2 cli; do
 done
 ok "Limites PHP configurées pour TicketFlow."
 
-say "Configuration d'Apache"
+printf "\n  Préparation d’Apache…\n"
 cat > "/etc/apache2/sites-available/$APACHE_SITE" <<APACHE
 <VirtualHost *:80>
     ServerName ${SERVER_IP}
@@ -183,25 +251,38 @@ a2enconf ticketflow-servername >/dev/null 2>&1 || true
 a2dissite 000-default >/dev/null 2>&1 || true
 a2ensite "$APACHE_SITE" >/dev/null
 # Ne pas supprimer ni modifier /var/www/html ou les fichiers d'autres sites.
-apache2ctl configtest
-systemctl restart apache2
+run_quiet "Configuration Apache vérifiée" apache2ctl configtest
+run_quiet "Serveur web actualisé" systemctl restart apache2
 ok "Apache pointe maintenant vers TicketFlow."
 
-say "Activation des tâches automatiques"
+say "Activation des services automatiques"
 cat > /etc/cron.d/ticketflow <<CRON
 */5 * * * * www-data /usr/bin/php ${APP_DIR}/scripts/cron/run.php >> ${APP_DIR}/storage/logs/cron.log 2>&1
 CRON
 chmod 644 /etc/cron.d/ticketflow
 ok "Cron TicketFlow activé toutes les 5 minutes."
 
-say "Vérification finale"
-php "$APP_DIR/scripts/healthcheck.php" || fail "Healthcheck échoué : installation NON validée."
+say "Contrôles de fonctionnement"
+php "$APP_DIR/scripts/healthcheck.php" >>"$LOG_FILE" 2>&1 || fail "Healthcheck échoué : installation NON validée."
 
-printf '\n\033[1;32m============================================================\033[0m\n'
-printf '\033[1;32m TicketFlow est installé.\033[0m\n'
-printf '\033[1;32m============================================================\033[0m\n\n'
-printf 'Créer le premier Administrateur localement sur la VM :\n\n'
-printf '  sudo php %s/scripts/setup-status.php\n' "$APP_DIR"
-printf '  sudo php %s/scripts/setup-admin.php\n\n' "$APP_DIR"
-printf 'Puis ouvrir %s/login.php dans votre navigateur.\n' "$BASE_URL"
-printf 'La page Web setup.php?token n\x27est plus utilisée.\n'
+
+say "Création du compte Administrateur"
+printf '  Définissez le premier compte de votre entreprise.\n'
+if [[ -r /dev/tty ]]; then
+  php "$APP_DIR/scripts/setup-admin.php" || fail "Le compte n'a pas été créé. Réessayez avec : sudo php $APP_DIR/scripts/setup-admin.php"
+else
+  warn "Terminal interactif absent : créez le compte depuis la console locale."
+  warn "Commande : sudo php $APP_DIR/scripts/setup-admin.php"
+fi
+
+printf '\n'
+paint '1;32' '  ✓ INSTALLATION DE TICKETFLOW TERMINÉE'
+printf '\n'
+printf '  ─────────────────────────────────────────────────────────\n'
+printf '  Version      : %s\n' "$(cat "$APP_DIR/VERSION")"
+printf '  Application  : %s/login.php\n' "$BASE_URL"
+printf '  Journal      : %s\n' "$LOG_FILE"
+printf '\n'
+printf '  Configurez HTTPS avant toute exposition sur Internet.\n'
+printf '  Console système : sudo php %s/scripts/tfmc.php\n' "$APP_DIR"
+printf '  ─────────────────────────────────────────────────────────\n\n'
