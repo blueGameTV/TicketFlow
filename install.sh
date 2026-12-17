@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
-REPO_URL="${TICKETFLOW_REPO:-https://github.com/blueGameTV/TicketFlow.git}"
+ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/v1.4.0"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
@@ -91,13 +91,13 @@ fi
 say "Préparation des composants nécessaires"
 run_quiet "Informations des paquets actualisées" apt-get update -qq
 run_quiet "Composants système installés" apt-get install -y -qq \
-  apache2 mariadb-server mariadb-client git openssl ca-certificates \
+  apache2 mariadb-server mariadb-client curl tar openssl ca-certificates \
   php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
-for cmd in php git mysql openssl apache2ctl systemctl; do
+for cmd in php curl tar mysql openssl apache2ctl systemctl; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
 done
 if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' >>"$LOG_FILE" 2>&1; then
-  fail "PHP 8.4+ et ses modules essentiels sont requis."
+  fail "PHP 8.4+ indisponible sur ce système. Utilisez Debian 13 (Trixie) ou une distribution avec PHP 8.4 et les extensions pdo_mysql, mbstring et sodium."
 fi
 run_quiet "Serveur Apache démarré" systemctl enable --now apache2
 run_quiet "Base MariaDB démarrée" systemctl enable --now mariadb
@@ -109,22 +109,30 @@ fi
 ok "Apache, MariaDB et PHP sont disponibles."
 
 say "Téléchargement de TicketFlow"
-# L'installation initiale ne doit jamais écraser une instance existante.
-if [[ -d "$APP_DIR/.git" ]]; then
-  fail "$APP_DIR contient déjà TicketFlow. Utilisez update.sh (ou sauvegardez et réinstallez sur une VM vierge)."
-elif [[ -e "$APP_DIR" && -n "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]]; then
-  fail "$APP_DIR existe déjà et n'est pas vide. Installation arrêtée sans supprimer son contenu."
-fi
-
-# La branche téléchargée pour install.sh doit aussi être celle du dépôt installé.
-git ls-remote --exit-code --heads "$REPO_URL" "refs/heads/$BRANCH" >>"$LOG_FILE" 2>&1 \
-  || fail "Branche $BRANCH introuvable dans $REPO_URL."
-mkdir -p "$(dirname "$APP_DIR")"
-run_quiet "Fichiers applicatifs téléchargés" git clone --quiet --branch "$BRANCH" --single-branch "$REPO_URL" "$APP_DIR"
-INSTALLED_BRANCH="$(git -C "$APP_DIR" branch --show-current)"
-[[ "$INSTALLED_BRANCH" == "$BRANCH" ]] || fail "Mauvaise branche clonée : $INSTALLED_BRANCH (attendu : $BRANCH)."
-[[ -f "$APP_DIR/VERSION" ]] || fail "VERSION manquant après clonage."
-ok "Code installé depuis $BRANCH dans $APP_DIR (version $(cat "$APP_DIR/VERSION"))."
+# Téléchargement HTTPS d'une archive de branche (pas de client Git).
+# Le nom de branche est explicite : un tag v1.4.0 peut aussi exister.
+[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] \
+  || fail "Installation existante détectée. Aucune donnée ne sera remplacée."
+TMP_DIR="$(mktemp -d /tmp/ticketflow-setup.XXXXXXXX)"
+chmod 700 "$TMP_DIR"
+ARCHIVE_FILE="$TMP_DIR/ticketflow.tar.gz"
+run_quiet "Archive officielle téléchargée" \
+  curl --proto '=https' --tlsv1.2 --fail --location --silent --show-error --retry 2 \
+       --output "$ARCHIVE_FILE" "$ARCHIVE_URL"
+tar -tzf "$ARCHIVE_FILE" >>"$LOG_FILE" 2>&1 || fail "L'archive téléchargée est endommagée."
+mkdir -p "$APP_DIR"
+tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_FILE" \
+    --strip-components=1 -C "$APP_DIR" >>"$LOG_FILE" 2>&1 \
+  || fail "Impossible d'extraire les fichiers de TicketFlow."
+[[ -f "$APP_DIR/VERSION" && -f "$APP_DIR/database/schema.sql" \
+   && -f "$APP_DIR/scripts/setup-admin.php" ]] \
+  || fail "L'archive ne contient pas les fichiers attendus."
+[[ "$(tr -d '[:space:]' < "$APP_DIR/VERSION")" == "1.4.0" ]] \
+  || fail "La version téléchargée ne correspond pas à V1.4.0."
+printf 'archive=github-codeload\nbranch=v1.4.0\n' > "$APP_DIR/.ticketflow-source"
+chmod 600 "$APP_DIR/.ticketflow-source"
+rm -rf -- "$TMP_DIR"
+ok "TicketFlow v1.4.0 a été récupéré sans Git."
 
 DB_PASSWORD="$(openssl rand -hex 24)"
 
