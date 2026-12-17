@@ -80,7 +80,9 @@ try {
         return rtrim($line, "\r\n");
     };
 
-    echo "TicketFlow DEV2 - création du premier administrateur (local uniquement)\n";
+    echo "\n  COMPTE ADMINISTRATEUR — TICKETFLOW V1.4.0\n";
+    echo "  ───────────────────────────────────────────\n";
+    echo "  Le mot de passe n’apparaîtra pas à l’écran.\n\n";
     $first = $ask('Prénom : ');
     $last = $ask('Nom : ');
     $username = strtolower($ask('Identifiant : '));
@@ -137,7 +139,7 @@ try {
         chmod($lockFile, 0660);
     }
     @unlink($root . '/storage/install-token');
-    echo "[OK] Premier administrateur créé. L'installation Web reste désactivée.\n";
+    echo "\n  [OK] Compte Administrateur créé avec succès.\n";
 } catch (Throwable $e) {
     fwrite(STDERR, '[ERREUR] ' . $e->getMessage() . "\n");
     exit(1);
