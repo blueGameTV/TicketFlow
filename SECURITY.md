@@ -1,49 +1,69 @@
 # Politique de sécurité — TicketFlow
 
+TicketFlow traite des informations internes à l'entreprise : la protection des comptes, tickets, pièces jointes et données de configuration est essentielle.
+
 ## Versions prises en charge
 
-| Version | Statut | Recommandation |
+| Version | Situation | Recommandation |
 | --- | --- | --- |
-| **1.4.0-dev** (`v1.4.0`) | Préversion de développement | **Tests isolés seulement — pas de production** |
-| **1.3.2** (`main`) | Dernière version stable | **Stable recommandée** |
-| 1.3.1 / 1.3.0 | Versions stables antérieures | Migration vers 1.3.2 conseillée |
+| **1.4.0** (`v1.4.0`) | Security Update — branche de version | Vérifier installation, migration et sauvegardes avant tout déploiement réel |
+| **1.3.2** (`main`) | Version stable précédente | Référence stable tant que V1.4.0 n'est pas officiellement publiée |
+| 1.3.1 / 1.3.0 | Versions antérieures | Mise à jour recommandée |
 | 1.2.x et antérieures | Anciennes versions | Migration recommandée |
-| Builds expérimentales | Non prises en charge en production | Ne pas déployer |
+| Builds expérimentales | Non prises en charge | Ne pas déployer en production |
+
+La présence du code sur une branche GitHub ne signifie pas automatiquement qu'une release de production a été validée.
 
 ## Signaler une vulnérabilité
 
-**N'ouvrez pas d'Issue publique contenant une preuve d'exploitation ou un secret.** Privilégiez le [signalement privé GitHub](https://github.com/blueGameTV/TicketFlow/security/advisories/new) si activé ; sinon contactez le mainteneur par un canal privé. Indiquez la version, le contexte, les étapes de reproduction et l'impact, en masquant les données personnelles.
+**N'ouvrez pas d'Issue publique contenant une preuve d'exploitation ou des secrets.** Privilégiez le [signalement privé GitHub](https://github.com/blueGameTV/TicketFlow/security/advisories/new) si activé, ou contactez le mainteneur par un canal privé. Indiquez la version, l'impact, les conditions de reproduction et les composants concernés sans partager de données personnelles.
 
-## Protections prévues en V1.4.0
+## Protections dans TicketFlow V1.4.0
 
-- Hachage des mots de passe PHP et règles configurables (12 caractères minimum ; complexité active par défaut).
-- Durée d'inactivité administrable, validation des sessions, protections contre les tentatives de connexion excessives.
-- MFA/TOTP avec second facteur et codes de récupération ; possibilité d'imposition par rôle ou globalement via Services.
-- Contrôles de droits côté serveur, CSRF, audit, stockage des pièces jointes hors de `public/`.
-- Premier administrateur via **CLI locale** ; l'ancien setup HTTP est désactivé.
-- TFMC réservé à root ; mises à jour et sauvegardes avec contrôles de version et de contenu.
+- Hachage des mots de passe avec les fonctions sécurisées de PHP.
+- Mot de passe de 12 caractères minimum, complexité activée par défaut et politique configurable.
+- Durée d'inactivité administrable, contrôle des sessions et protection contre les tentatives répétées.
+- **MFA/TOTP** avec codes de récupération et contrôles globaux ou par rôle dans Services.
+- Contrôles d'autorisation côté serveur, protection CSRF et journal d'audit.
+- Premier Administrateur configuré par CLI locale ; l'ancien `setup.php?token` est abandonné.
+- Console TFMC pour les opérations locales privilégiées.
+- Sauvegardes et migrations nécessitant des tests réels de restauration.
 
-**Attention :** ces mécanismes exigent encore une validation d'ensemble avant d'être considérés comme supportés en production. La MFA e-mail (DEV8) est reportée.
+La MFA par e-mail ne fait pas partie de cette version (système e-mail BETA).
 
-## Secrets à ne jamais publier
+## Informations à ne jamais publier
 
-`config/config.php`, `config/mfa.key`, `.env`, identifiants SQL/SMTP, jetons, sessions, dumps de base, `storage/uploads/`, journaux de production et sauvegardes.
+- `config/config.php` et `config/mfa.key`.
+- Fichiers `.env`, mots de passe SQL et SMTP, clés privées, jetons et cookies de session.
+- Sauvegardes, dumps de production, journaux sensibles et pièces jointes des utilisateurs.
 
-Permissions recommandées, à adapter à la configuration réelle :
+Permissions locales recommandées (à adapter au serveur) :
 
 ```bash
-chown root:www-data /var/www/ticketflow/config/config.php
-chmod 640 /var/www/ticketflow/config/config.php
+sudo chown root:www-data /var/www/ticketflow/config/config.php
+sudo chmod 640 /var/www/ticketflow/config/config.php
+sudo chown root:www-data /var/www/ticketflow/config/mfa.key
+sudo chmod 640 /var/www/ticketflow/config/mfa.key
 ```
 
-Ne pas copier en Git les fichiers de configuration secrets ni commiter un fichier généré contenant une clé TOTP.
+## Déploiement sécurisé
 
-## Recommandations de déploiement
+- Maintenir Debian/Ubuntu, Apache, PHP et MariaDB à jour.
+- Exposer uniquement `public/` dans le VirtualHost et conserver les données hors de la racine web.
+- Utiliser HTTPS et une politique de cookies de session adaptée.
+- Sauvegarder la base, la configuration, les clés MFA et les fichiers avant les mises à jour.
+- Tester la restauration sur une instance isolée et vérifier les droits d'accès.
 
-HTTPS obligatoire pour un déploiement réel ; maintenir PHP, Apache, MariaDB et le système à jour. Effectuer et **tester la restauration** des sauvegardes. Déployer uniquement la racine web `public/`. Désactiver l'indexation des répertoires et limiter les privilèges SQL.
+## Contrôles
 
-## Mise à jour V1.4.0
+```bash
+cd /var/www/ticketflow
+php scripts/healthcheck.php
+php scripts/security_audit.php
+php scripts/route_check.php
+php scripts/release_check.php
+```
 
-Les scripts de la branche DEV ne doivent pas être considérés comme une procédure de mise à jour stable. Une sauvegarde SQL/fichiers et un scénario de restauration sur snapshot sont requis avant toute migration V1.3.2 → V1.4.0.
+Complétez ces contrôles par les tests du MFA, des rôles, de Services, de TFMC et de la migration depuis V1.3.2.
 
-Voir [guide de sécurité V1.4.0](docs/v1.4.0/SECURITE.fr.md), [plan de test](docs/v1.4.0/TESTS.fr.md) et [critères de publication](docs/v1.4.0/RELEASE-GATES.fr.md).
+Guides : [Sécurité V1.4.0](docs/v1.4.0/SECURITE.fr.md) · [Plan de tests](docs/v1.4.0/TESTS.fr.md).
