@@ -83,7 +83,7 @@ for site in /etc/apache2/sites-enabled/*; do
 done
 ok "Machine compatible, aucun TicketFlow préexistant détecté."
 if [[ -t 0 && -t 1 ]]; then
-  printf '\n  L'assistant prépare automatiquement Apache, MariaDB et PHP.\n'
+  printf "\n  L'assistant prépare automatiquement Apache, MariaDB et PHP.\n"
   read -r -p '  Démarrer l’installation ? [O/n] ' answer
   [[ "$answer" != 'n' && "$answer" != 'N' && "$answer" != 'non' ]] || { printf 'Installation annulée.\n'; exit 0; }
 fi
