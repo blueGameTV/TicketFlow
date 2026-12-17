@@ -44,6 +44,9 @@ if ($translator->locale() === 'en' && empty($GLOBALS['ticketflow_i18n_buffer_sta
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="assets/css/app.css?v=1.3.2-responsive-1">
 
+    <link rel="stylesheet" href="assets/css/security-refresh.css?v=1.4.0"> <!-- TF_V140_SERVICES_UI_FIX1 -->
+    <link rel="stylesheet" href="assets/css/enterprise-refresh.css?v=1.4.0-fix6"> <!-- TF_V140_FIX6 -->
+    <link rel="stylesheet" href="assets/css/fix8.css?v=1.4.0-fix8">
 </head>
 <body class="app-body<?= !empty($user['must_change_password']) ? ' tf-forced-password-lock' : '' ?> role-<?= htmlspecialchars(strtolower(str_replace(['é','è','ê','à','ù','ç',' '], ['e','e','e','a','u','c','-'], $role))) ?> sidebar-<?= htmlspecialchars((string) $uiPreferences['sidebar_mode']) ?>">
 <div class="app-shell">
@@ -73,7 +76,7 @@ if ($translator->locale() === 'en' && empty($GLOBALS['ticketflow_i18n_buffer_sta
                         <a class="nav-item" href="it-tickets.php?scope=archive"><i class="fa-solid fa-box-archive"></i><span><?= htmlspecialchars(t('nav.archives')) ?></span></a>
                 <a class="nav-item<?= $isActive(['support-recovery.php']) ?>" href="support-recovery.php">
                     <i class="fa-solid fa-key"></i>
-                    <span><?= htmlspecialchars(t('nav.recovery_requests')) ?></span>
+                    <span><?= htmlspecialchars($translator->locale() === 'en' ? 'Access assistance' : 'Assistance aux accès') ?></span>
                 </a>
 
                 
@@ -92,7 +95,7 @@ if ($translator->locale() === 'en' && empty($GLOBALS['ticketflow_i18n_buffer_sta
                     </div>
                 </details>
 
-                <details class="sidebar-group" data-sidebar-group="configuration" <?= $isActive(['admin-configuration.php']) ? 'open' : '' ?>>
+                <details class="sidebar-group" data-sidebar-group="configuration" <?= in_array($currentPage, ['admin-configuration.php', 'admin-services.php'], true) ? 'open' : '' ?>>
                     <summary class="sidebar-group-toggle">
                         <i class="fa-solid fa-gears"></i>
                         <span class="sidebar-group-title"><?= htmlspecialchars(t('nav.configuration_section')) ?></span>
@@ -103,6 +106,10 @@ if ($translator->locale() === 'en' && empty($GLOBALS['ticketflow_i18n_buffer_sta
                             <i class="fa-solid fa-envelope-circle-check"></i>
                             <span><?= htmlspecialchars(t('nav.email_system')) ?></span>
                             <span class="email-config-beta">BETA</span>
+                        </a>
+                        <a class="nav-item<?= $isActive(['admin-services.php']) ?>" href="admin-services.php">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Services</span>
                         </a>
                     </div>
                 </details>
@@ -135,7 +142,7 @@ t('nav.help')) ?></span>
                 <a class="nav-item" href="it-tickets.php?scope=archive"><i class="fa-solid fa-box-archive"></i><span><?= htmlspecialchars(t('nav.archives')) ?></span></a>
                 <a class="nav-item<?= $isActive(['support-recovery.php']) ?>" href="support-recovery.php">
                     <i class="fa-solid fa-key"></i>
-                    <span><?= htmlspecialchars(t('nav.recovery_requests')) ?></span>
+                    <span><?= htmlspecialchars($translator->locale() === 'en' ? 'Access assistance' : 'Assistance aux accès') ?></span>
                 </a>
 
                 

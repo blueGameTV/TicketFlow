@@ -30,6 +30,7 @@
       upper: /[A-Z]/.test(value),
       lower: /[a-z]/.test(value),
       digit: /\d/.test(value),
+      symbol: /[^A-Za-z0-9]/.test(value),
       match: value.length > 0 && confirmValue.length > 0 && value === confirmValue,
     };
 
@@ -37,14 +38,13 @@
     setRule('upper', checks.upper, value.length === 0);
     setRule('lower', checks.lower, value.length === 0);
     setRule('digit', checks.digit, value.length === 0);
+    setRule('symbol', checks.symbol, value.length === 0);
     setRule('match', checks.match, confirmValue.length === 0);
 
     let score = 0;
     if (value.length) {
-      score = [checks.length, checks.upper, checks.lower, checks.digit].filter(Boolean).length;
-      if (score === 4 && (value.length >= 16 || /[^A-Za-z0-9]/.test(value))) score = 4;
-      else if (score === 4) score = 3;
-      else score = Math.max(1, score);
+      score = [checks.length, checks.upper, checks.lower, checks.digit, checks.symbol].filter(Boolean).length;
+      score = Math.max(1, Math.min(4, score === 5 ? 4 : score - 1));
     }
 
     box.dataset.strength = String(score);

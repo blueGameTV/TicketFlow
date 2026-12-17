@@ -74,5 +74,7 @@ document.querySelectorAll('[data-force-password-toggle]').forEach(function(butto
 <script src="assets/js/forced-password.js?v=1.2.0" defer></script>
 <?php endif; ?>
 
+<!-- TICKETFLOW_FIX7_SELECT_LOADER -->
+<script src="assets/js/tf-select-fix7.js?v=1.4.0-fix7" defer></script>
 </body>
 </html>

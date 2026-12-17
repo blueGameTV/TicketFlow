@@ -51,8 +51,6 @@ if (!$apiFiles) {
 
 $criticalAssets = [
     'assets/css/app.css',
-    'assets/css/v013.css',
-    'assets/css/v110.css',
     'assets/js/ui.js',
     'assets/js/live-ticket.js',
     'assets/js/live-system-state.js',

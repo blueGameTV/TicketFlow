@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
 if($auth->check()){header('Location: dashboard.php');exit;}
 $appName=$config['app']['name'] ?? 'TicketFlow'; $v=$_SESSION['password_recovery_verified'] ?? null;
 if(!is_array($v)||empty($v['user_id'])||empty($v['request_id'])||(int)($v['expires_at']??0)<time()){unset($_SESSION['password_recovery_verified']);header('Location: forgot-password.php?method=support');exit;}
@@ -10,8 +11,7 @@ $q->execute(['id'=>$rid,'uid'=>$uid]);if(!$q->fetchColumn()){unset($_SESSION['pa
 if($_SERVER['REQUEST_METHOD']==='POST'){
  $p=(string)($_POST['password']??'');$c=(string)($_POST['password_confirm']??'');
  if(!$csrf->validate($_POST['csrf_token']??null))$error=t('recovery.error_expired');
- elseif(strlen($p)<12)$error=t('password.error_length');
- elseif(!preg_match('/[A-Z]/',$p)||!preg_match('/[a-z]/',$p)||!preg_match('/\d/',$p))$error=t('password.error_complexity');
+ elseif(!\App\Security\PasswordPolicy::valid($p))$error=\App\Security\PasswordPolicy::error();
  elseif($p!==$c)$error=t('password.error_match');
  else{
   $pdo->beginTransaction();try{
@@ -31,5 +31,5 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <form method="post" class="auth-form-v013"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>"><div class="tf-recovery-password-grid">
 <div class="field-v013"><label for="password"><?= htmlspecialchars(t('password.new')) ?></label><div class="input-icon password-input-wrap"><i class="fa-solid fa-lock"></i><input id="password" name="password" type="password" minlength="12" required autocomplete="new-password"><button class="password-toggle" type="button" data-password-toggle="password"><i class="fa-regular fa-eye"></i></button></div></div>
 <div class="field-v013"><label for="password_confirm"><?= htmlspecialchars(t('password.confirm')) ?></label><div class="input-icon password-input-wrap"><i class="fa-solid fa-lock"></i><input id="password_confirm" name="password_confirm" type="password" minlength="12" required autocomplete="new-password"><button class="password-toggle" type="button" data-password-toggle="password_confirm"><i class="fa-regular fa-eye"></i></button></div></div></div>
-<div class="tf-password-rules"><span>✓ <?= htmlspecialchars(t('password.rule_length')) ?></span><span>✓ <?= htmlspecialchars(t('password.rule_upper')) ?></span><span>✓ <?= htmlspecialchars(t('password.rule_lower')) ?></span><span>✓ <?= htmlspecialchars(t('password.rule_digit')) ?></span></div>
+<div class="tf-password-rules"><span>✓ <?= htmlspecialchars(t('password.rule_length')) ?></span><span>✓ <?= htmlspecialchars(t('password.rule_upper')) ?></span><span>✓ <?= htmlspecialchars(t('password.rule_lower')) ?></span><span>✓ <?= htmlspecialchars(t('password.rule_digit')) ?></span><span>✓ Symbole obligatoire</span></div>
 <button class="btn primary full" type="submit"><i class="fa-solid fa-check"></i> <?= htmlspecialchars(t('recovery.save_password')) ?></button></form></section></main><script src="assets/js/ui.js?v=1.3.0-dev.6-rework" defer></script></body></html>

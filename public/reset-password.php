@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
 
 $appName = $config['app']['name'] ?? 'TicketFlow';
 $token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
@@ -24,10 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $validToken) {
 
     if (!$csrf->validate($_POST['csrf_token'] ?? null)) {
         $error = 'La session du formulaire a expiré.';
-    } elseif (strlen($password) < 12) {
-        $error = 'Le mot de passe doit contenir au moins 12 caractères.';
-    } elseif (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/\d/', $password)) {
-        $error = 'Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre.';
+    } elseif (!\App\Security\PasswordPolicy::valid($password)) {
+        $error = \App\Security\PasswordPolicy::error();
     } elseif ($password !== $confirm) {
         $error = 'Les deux mots de passe ne correspondent pas.';
     } else {

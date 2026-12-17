@@ -25,7 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         usleep(250000);
         $error = $auth->lastError() ?? t('login.error_invalid');
     } else {
-        header('Location: dashboard.php');
+        header('Location: ' . (!empty($_SESSION['tf_mfa_pending']) ? 'mfa-challenge.php' : 'dashboard.php'));
         exit;
     }
 }
@@ -49,14 +49,17 @@ if (!in_array($theme, ['light', 'dark'], true)) {
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
     <link rel="stylesheet" href="assets/css/app.css?v=1.3.0-dev.8-fix20">
+    <link rel="stylesheet" href="assets/css/security-refresh.css?v=1.4.0"> <!-- TF_V140_SERVICES_UI_FIX1 -->
+    <link rel="stylesheet" href="assets/css/enterprise-refresh.css?v=1.4.0-fix6"> <!-- TF_V140_FIX6 -->
+    <link rel="stylesheet" href="assets/css/fix8.css?v=1.4.0-fix8">
 </head>
 
 <body class="tf-login17-page">
 
-<main class="tf-login17-stage">
-    <section class="tf-login17-card">
+<main class="tf-login17-stage tf-login17-stage-v140fix2">
+    <section class="tf-login17-card tf-login17-card-v140fix2">
 
-        <aside class="tf-login17-brand-panel">
+        <aside class="tf-login17-brand-panel tf-login17-brand-panel-v140fix2">
             <div class="tf-login17-brand">
                 <span class="tf-login17-logo">
                     <i class="fa-solid fa-ticket"></i>
@@ -93,7 +96,7 @@ if (!in_array($theme, ['light', 'dark'], true)) {
             </div>
 </aside>
 
-        <section class="tf-login17-auth-panel">
+        <section class="tf-login17-auth-panel tf-login17-auth-panel-v140fix2">
             <header class="tf-login17-toolbar">
                 <div class="tf-login17-language" data-language-menu>
                     <button
@@ -133,7 +136,7 @@ if (!in_array($theme, ['light', 'dark'], true)) {
                 </button>
             </header>
 
-            <div class="tf-login17-auth-content">
+            <div class="tf-login17-auth-content tf-login17-form-shell">
                 <div class="tf-login17-heading">
                     <span class="tf-login17-kicker"><?= htmlspecialchars($appName) ?></span>
                     <h2><?= htmlspecialchars(t('login.title')) ?></h2>
@@ -199,6 +202,22 @@ if (!in_array($theme, ['light', 'dark'], true)) {
                         <span><?= htmlspecialchars(t('login.submit')) ?></span>
                     </button>
                 </form>
+    <?php
+    // TF_V140_FIX6 — informations de support définies dans Services.
+    require_once __DIR__ . '/../src/Security/ServiceSecurityPolicy.php';
+    $tfCompanySupport = \App\Security\ServiceSecurityPolicy::class;
+    $tfSupportName = $tfCompanySupport::get($pdo, 'company_support_name', '');
+    $tfSupportEmail = $tfCompanySupport::get($pdo, 'company_support_email', '');
+    $tfSupportNotice = $tfCompanySupport::get($pdo, 'company_support_notice', '');
+    ?>
+    <?php if ($tfSupportName !== '' || $tfSupportNotice !== '' || $tfSupportEmail !== ''): ?>
+    <div class="tf-login-enterprise-support" style="font-size:.8rem;margin-top:18px;color:inherit;opacity:.82;line-height:1.55">
+        <?php if ($tfSupportName !== ''): ?><strong><?= htmlspecialchars($tfSupportName, ENT_QUOTES, 'UTF-8') ?></strong><?php endif; ?>
+        <?php if ($tfSupportNotice !== ''): ?><p><?= nl2br(htmlspecialchars($tfSupportNotice, ENT_QUOTES, 'UTF-8')) ?></p><?php endif; ?>
+        <?php if ($tfSupportEmail !== ''): ?><a href="mailto:<?= htmlspecialchars($tfSupportEmail, ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($tfSupportEmail, ENT_QUOTES, 'UTF-8') ?></a><?php endif; ?>
+    </div>
+    <?php endif; ?>
+
             </div>
         </section>
 

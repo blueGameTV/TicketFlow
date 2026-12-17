@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+require_once __DIR__ . '/../Security/PasswordPolicy.php';
+
 use DateTimeImmutable;
 use PDO;
 use RuntimeException;
@@ -149,8 +151,8 @@ final class UserImportService
                 $mustChange = true;
             }
 
-            if ($password !== '' && mb_strlen($password) < 12) {
-                $errors[] = 'Le mot de passe fourni doit contenir au moins 12 caractères.';
+            if ($password !== '' && !\App\Security\PasswordPolicy::valid($password)) {
+                $errors[] = \App\Security\PasswordPolicy::error();
             }
 
             if ($username !== '') {

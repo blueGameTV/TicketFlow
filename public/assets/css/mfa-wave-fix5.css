@@ -1,0 +1,181 @@
+/* TicketFlow V1.4.0 - MFA / UI FIX5
+   Mirrors the login's brand-left / form-right composition.
+   Standalone CSS applied last, no authentication logic changed. */
+body.tf-mfa-page {
+  margin: 0;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: #f3f4f6;
+}
+body.tf-mfa-page .tf-mfa-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-areas: "brand auth" !important;
+  min-height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+}
+body.tf-mfa-page .tf-mfa-right {
+  grid-area: brand;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-width: 0;
+  padding: clamp(36px, 5vw, 88px);
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(circle at 16% 18%, rgba(255,255,255,.10), transparent 28%),
+    radial-gradient(circle at 81% 75%, rgba(58,157,255,.14), transparent 32%),
+    linear-gradient(155deg, #102d56 0%, #164276 50%, #155a96 100%);
+  isolation: isolate;
+}
+body.tf-mfa-page .tf-mfa-right::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255,255,255,.045), transparent 45%);
+}
+/* Organic, multi-curve edge (same SVG path used in login FIX4). */
+body.tf-mfa-page .tf-mfa-right::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: -2px;
+  width: clamp(90px, 11vw, 190px);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='1000' viewBox='0 0 180 1000' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f4f6' d='M104 0 C56 85 155 150 102 242 C38 352 139 415 85 528 C30 640 139 700 91 805 C58 881 123 937 100 1000 L180 1000 L180 0 Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+body.tf-mfa-page .tf-mfa-right > * {
+  position: relative;
+  z-index: 1;
+}
+body.tf-mfa-page .tf-mfa-right .tf-mfa-illustration {
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  margin: 0 0 32px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 18px;
+  background: rgba(255,255,255,.10);
+  color: #fff;
+  font-size: 2rem;
+}
+body.tf-mfa-page .tf-mfa-right h2 {
+  font-size: clamp(2.35rem, 3.8vw, 3.8rem);
+  letter-spacing: -.045em;
+  line-height: 1.08;
+  max-width: 610px;
+  margin: 0 0 20px;
+  color: #fff;
+}
+body.tf-mfa-page .tf-mfa-right p,
+body.tf-mfa-page .tf-mfa-right li {
+  color: #e1edfc;
+}
+body.tf-mfa-page .tf-mfa-right ul {
+  padding-left: 22px;
+  margin-top: 26px;
+}
+body.tf-mfa-page .tf-mfa-form-side {
+  grid-area: auth;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 100dvh;
+  padding: 100px clamp(25px, 5vw, 80px) 65px;
+  color: #18243a;
+  background: linear-gradient(180deg, #f3f4f6 0%, #eff1f5 100%);
+}
+body.tf-mfa-page .tf-mfa-content {
+  position: relative;
+  width: min(100%, 470px);
+  max-width: 470px;
+  margin: auto;
+  padding: clamp(24px, 3vw, 38px);
+  border: 1px solid rgba(29,56,95,.10);
+  border-radius: 24px;
+  background: rgba(255,255,255,.94);
+  box-shadow: 0 20px 55px rgba(20,40,70,.10);
+}
+body.tf-mfa-page .tf-mfa-mark { margin-bottom: 12px; }
+body.tf-mfa-page .tf-mfa-kicker { margin-top: 26px; }
+body.tf-mfa-page .tf-mfa-content h1 { font-size: clamp(2rem, 2.4vw, 2.7rem); }
+body.tf-mfa-page .tf-mfa-input input { min-width: 0; max-width: 100%; }
+body.tf-mfa-page .tf-mfa-submit { box-shadow: 0 10px 24px rgba(27,81,170,.16); }
+/* Right-aligned top action in the authentication panel. */
+body.tf-mfa-page .tf-mfa-topbar {
+  position: absolute;
+  top: 32px;
+  right: 38px;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+}
+body.tf-mfa-page .tf-mfa-topbar a {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 15px;
+  border: 1px solid rgba(32,57,90,.12);
+  border-radius: 12px;
+  color: #26456f;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(20,40,70,.06);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 650;
+}
+body.tf-mfa-page .tf-mfa-topbar a:hover { border-color: #3a73c9; }
+body.tf-mfa-page[data-theme="dark"] .tf-mfa-form-side {
+  color: #eef4ff;
+  background: linear-gradient(180deg, #131c2c, #1a2535);
+}
+body.tf-mfa-page[data-theme="dark"] .tf-mfa-content {
+  background: #1b2940;
+  color: #eef4ff;
+  border-color: rgba(255,255,255,.1);
+}
+body.tf-mfa-page[data-theme="dark"] .tf-mfa-right::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='1000' viewBox='0 0 180 1000' preserveAspectRatio='none'%3E%3Cpath fill='%23131c2c' d='M104 0 C56 85 155 150 102 242 C38 352 139 415 85 528 C30 640 139 700 91 805 C58 881 123 937 100 1000 L180 1000 L180 0 Z'/%3E%3C/svg%3E");
+}
+@media (max-width: 900px) {
+  body.tf-mfa-page .tf-mfa-layout {
+    grid-template-columns: minmax(0,1fr) !important;
+    grid-template-areas: "brand" "auth" !important;
+  }
+  body.tf-mfa-page .tf-mfa-right {
+    min-height: 320px;
+    padding: 44px 28px 90px;
+  }
+  body.tf-mfa-page .tf-mfa-right::after {
+    top: auto;
+    bottom: -2px;
+    right: 0;
+    left: 0;
+    width: 100%;
+    height: 75px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f4f6' d='M0 56 C115 13 190 93 305 51 C436 3 510 92 635 51 C772 8 878 84 1000 49 L1000 100 L0 100 Z'/%3E%3C/svg%3E");
+  }
+  body.tf-mfa-page .tf-mfa-form-side { min-height: 70dvh; padding: 95px 20px 45px; }
+  body.tf-mfa-page .tf-mfa-topbar { top: 24px; right: 24px; }
+  body.tf-mfa-page[data-theme="dark"] .tf-mfa-right::after {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%23131c2c' d='M0 56 C115 13 190 93 305 51 C436 3 510 92 635 51 C772 8 878 84 1000 49 L1000 100 L0 100 Z'/%3E%3C/svg%3E");
+  }
+}
+@media (max-width: 480px) {
+  body.tf-mfa-page .tf-mfa-content { padding: 24px 20px; }
+  body.tf-mfa-page .tf-mfa-right h2 { font-size: 2.2rem; }
+}

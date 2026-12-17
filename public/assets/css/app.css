@@ -5521,7 +5521,7 @@ html[data-theme="dark"] .sidebar-profile .logout-form button:hover{
 /* === TicketFlow v1.3.0-dev.5 fix-1 user-form END === */
 
 /* === TicketFlow v1.3.0-dev.6 rework — recovery workflow START === */
-.tf-recovery-layout{min-height:100vh;display:grid;place-items:center;padding:32px;background:var(--tf-page-bg,#f3f6fb)}
+.tf-recovery-layout{min-height:100vh;display:grid;place-items:center;padding:32px}
 .tf-recovery-card{width:min(820px,100%);background:var(--tf-surface,#fff);border:1px solid var(--tf-border,#dbe3ef);border-radius:20px;padding:30px;box-shadow:0 20px 60px rgba(15,23,42,.10)}
 .tf-recovery-heading{display:flex;gap:16px;align-items:flex-start;margin:24px 0}.tf-recovery-heading h1{margin:3px 0 8px;font-size:clamp(1.8rem,4vw,2.5rem)}.tf-recovery-heading p{margin:0;color:var(--tf-muted,#667085)}
 .tf-recovery-icon{width:50px;height:50px;display:grid;place-items:center;border-radius:14px;background:rgba(49,87,213,.11);color:#3157d5;flex:0 0 auto}
@@ -9120,3 +9120,308 @@ html[data-theme="dark"] .tf-login17-password-toggle:hover{
     min-width: 0;
   }
 }
+
+/* TF_V140_SERVICES_UI_FIX1 : CSS sécurité et authentification chargé séparément. */
+
+/* TF V1.4.0 UI FIX2 START */
+.tf-login17-page,
+.tf-mfa-page {
+    min-height: 100vh;
+    background:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,.55), transparent 30%),
+        radial-gradient(circle at 82% 78%, rgba(255,255,255,.08), transparent 26%),
+        linear-gradient(180deg, #f7f7f8 0%, #efeff2 100%);
+}
+
+.tf-login17-stage,
+.tf-mfa-stage {
+    min-height: 100vh;
+    padding: 0;
+}
+
+.tf-login17-card,
+.tf-mfa-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(470px, 1.02fr) minmax(430px, .98fr);
+    grid-template-areas: "brand auth";
+    min-height: 100vh;
+    border-radius: 0;
+    overflow: hidden;
+}
+
+.tf-login17-brand-panel,
+.tf-mfa-brand-panel {
+    grid-area: brand;
+    position: relative;
+    overflow: hidden;
+    padding: 72px 64px;
+    background:
+        radial-gradient(circle at 18% 20%, rgba(255,255,255,.12), transparent 23%),
+        radial-gradient(circle at 78% 70%, rgba(255,255,255,.07), transparent 28%),
+        linear-gradient(160deg, #0b2f67 0%, #0d3f88 55%, #1155b4 100%);
+}
+
+.tf-login17-brand-panel::before,
+.tf-mfa-brand-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(120deg, rgba(255,255,255,.06) 0%, transparent 28%),
+        linear-gradient(0deg, rgba(255,255,255,.04), rgba(255,255,255,0));
+    pointer-events: none;
+}
+
+.tf-login17-brand-panel::after,
+.tf-mfa-brand-panel::after {
+    content: "";
+    position: absolute;
+    top: -2%;
+    right: -1px;
+    width: 120px;
+    height: 104%;
+    background: #f3f4f6;
+    border-radius: 60% 0 0 60% / 50% 0 0 50%;
+    box-shadow: -10px 0 30px rgba(7, 20, 44, .08);
+}
+
+.tf-login17-auth-panel,
+.tf-mfa-auth-panel {
+    grid-area: auth;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 88px 52px 52px;
+    background: linear-gradient(180deg, #f4f4f5 0%, #efeff1 100%);
+}
+
+.tf-login17-toolbar,
+.tf-mfa-toolbar {
+    position: absolute;
+    top: 34px;
+    right: 40px;
+    left: auto;
+    z-index: 6;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+}
+
+.tf-login17-auth-content,
+.tf-mfa-auth-content,
+.tf-mfa-challenge-card,
+.tf-login17-form-shell {
+    width: min(100%, 420px);
+    background: rgba(255,255,255,.72);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(18, 36, 78, .09);
+    border-radius: 24px;
+    box-shadow: 0 18px 50px rgba(20, 30, 58, .10);
+    padding: 28px 28px 24px;
+}
+
+.tf-login17-heading,
+.tf-mfa-heading {
+    margin-bottom: 18px;
+}
+
+.tf-login17-auth-content .tf-login17-heading p,
+.tf-mfa-auth-content .tf-mfa-heading p {
+    color: #667085;
+}
+
+.tf-login17-brand,
+.tf-mfa-brand,
+.tf-login17-brand-copy,
+.tf-mfa-brand-copy,
+.tf-login17-feature-list,
+.tf-mfa-feature-list {
+    position: relative;
+    z-index: 2;
+}
+
+.tf-login17-brand-copy h1,
+.tf-mfa-brand-copy h1 {
+    font-size: clamp(2.4rem, 4vw, 4rem);
+    line-height: 1.02;
+    letter-spacing: -.04em;
+    max-width: 680px;
+}
+
+.tf-login17-brand-copy p,
+.tf-mfa-brand-copy p {
+    max-width: 620px;
+    color: rgba(255,255,255,.83);
+}
+
+.tf-login17-feature-list,
+.tf-mfa-feature-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 28px;
+    max-width: 760px;
+}
+
+.tf-login17-feature-list > div,
+.tf-mfa-feature-list > div {
+    border: 1px solid rgba(255,255,255,.10);
+    background: rgba(255,255,255,.07);
+    border-radius: 14px;
+    padding: 14px 16px;
+    color: #fff;
+}
+
+.tf-login17-input,
+.tf-mfa-code-input,
+.tf-mfa-recovery-input {
+    border-radius: 14px;
+}
+
+.tf-login17-submit,
+.tf-mfa-submit {
+    border-radius: 14px;
+}
+
+.tf-login17-language-trigger,
+.tf-login17-theme,
+.tf-mfa-language-trigger,
+.tf-mfa-theme {
+    border-radius: 12px;
+    background: rgba(255,255,255,.85);
+    box-shadow: 0 10px 22px rgba(16, 24, 40, .08);
+}
+
+.tf-recovery-layout {
+    background: none !important;
+    background-image: none !important;
+}
+
+@media (max-width: 1180px) {
+    .tf-login17-card,
+    .tf-mfa-card {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "brand"
+            "auth";
+    }
+
+    .tf-login17-brand-panel::after,
+    .tf-mfa-brand-panel::after {
+        top: auto;
+        right: auto;
+        bottom: -1px;
+        left: 0;
+        width: 100%;
+        height: 90px;
+        border-radius: 0 0 50% 50% / 0 0 100% 100%;
+    }
+
+    .tf-login17-auth-panel,
+    .tf-mfa-auth-panel {
+        padding-top: 110px;
+    }
+}
+
+@media (max-width: 720px) {
+    .tf-login17-brand-panel,
+    .tf-mfa-brand-panel,
+    .tf-login17-auth-panel,
+    .tf-mfa-auth-panel {
+        padding-left: 22px;
+        padding-right: 22px;
+    }
+
+    .tf-login17-toolbar,
+    .tf-mfa-toolbar {
+        top: 18px;
+        right: 18px;
+    }
+
+    .tf-login17-feature-list,
+    .tf-mfa-feature-list {
+        grid-template-columns: 1fr;
+    }
+}
+/* TF V1.4.0 UI FIX2 END */
+
+/* TF V1.4.0 UI FIX4 WAVE START */
+/* Separation organique entre la presentation et la connexion.
+   SVG vectoriel non repetitif, sans requete reseau ou dependance JS. */
+.tf-login17-brand-panel::after,
+.tf-mfa-brand-panel::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    right: -2px;
+    bottom: auto;
+    left: auto;
+    width: clamp(90px, 11vw, 190px);
+    height: 100%;
+    border-radius: 0;
+    box-shadow: none;
+    background-color: transparent;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='1000' viewBox='0 0 180 1000' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f4f6' d='M104 0 C56 85 155 150 102 242 C38 352 139 415 85 528 C30 640 139 700 91 805 C58 881 123 937 100 1000 L180 1000 L180 0 Z'/%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    pointer-events: none;
+}
+
+@media (max-width: 1180px) {
+    .tf-login17-brand-panel::after,
+    .tf-mfa-brand-panel::after {
+        top: auto;
+        bottom: -2px;
+        right: 0;
+        left: 0;
+        width: 100%;
+        height: 74px;
+        border-radius: 0;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%23f3f4f6' d='M0 56 C115 13 190 93 305 51 C436 3 510 92 635 51 C772 8 878 84 1000 49 L1000 100 L0 100 Z'/%3E%3C/svg%3E");
+    }
+}
+/* TF V1.4.0 UI FIX4 WAVE END */
+
+
+/* TICKETFLOW_FIX7_START — compact navigation, selectable dropdowns, audit */
+@media (min-width: 901px) and (max-height: 1100px) {
+  .sidebar .sidebar-brand { min-height: 50px !important; padding-block: 7px !important; }
+  .sidebar .sidebar-nav { min-height: 0 !important; flex: 1 1 auto !important; overflow-y: auto !important; overflow-x: hidden !important; padding-block: 5px !important; scrollbar-width: none; }
+  .sidebar .sidebar-nav::-webkit-scrollbar { display: none; }
+  .sidebar .sidebar-group { margin-block: 1px !important; }
+  .sidebar .sidebar-group-toggle { min-height: 37px !important; padding-block: 6px !important; font-size: .79rem !important; }
+  .sidebar .sidebar-group-links { gap: 0 !important; padding-block: 1px 3px !important; }
+  .sidebar .sidebar-group-links .nav-item { min-height: 33px !important; margin-block: 0 !important; font-size: .77rem !important; line-height: 1.15 !important; padding-block: 4px !important; }
+  .sidebar .sidebar-nav > .nav-item { min-height: 35px !important; margin-block: 1px !important; font-size: .78rem !important; }
+  .sidebar .sidebar-footer { flex: 0 0 auto !important; padding-block: 5px !important; }
+  .sidebar .sidebar-footer > .nav-item { min-height: 34px !important; margin-block: 0 !important; font-size: .78rem !important; }
+  .sidebar .sidebar-profile { margin-top: 3px !important; padding-block: 5px !important; min-height: 48px !important; }
+}
+.tf-select.is-open { z-index: 12000 !important; }
+.tf-select.is-open > .tf-select-menu {
+  position: fixed !important;
+  z-index: 12001 !important;
+  right: auto !important;
+  overflow: auto !important;
+  max-height: min(320px, 55vh) !important;
+  overscroll-behavior: contain;
+  pointer-events: auto !important;
+}
+.tf-select-menu .tf-select-option { white-space: normal; line-height: 1.35; min-height: 38px; }
+.tf-select-menu .tf-select-option:focus-visible { outline: 2px solid var(--tf-primary, #3156d9); outline-offset: -2px; }
+.tf-fix7-audit-tools { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-top: 14px; }
+.tf-fix7-audit-tools label { display: flex; flex-direction: column; gap: 5px; font-size: .82rem; font-weight: 650; }
+.tf-fix7-audit-tools input[type=date] { min-height: 38px; border: 1px solid var(--tf-border,#d7dee8); border-radius: 9px; padding: 6px 10px; background: var(--tf-surface,#fff); color: var(--tf-text,#172033); }
+.tf-fix7-audit-pages { display: flex; gap: 10px; align-items: center; justify-content: flex-end; padding: 18px 4px; flex-wrap: wrap; }
+.tf-fix7-audit-pages .btn { min-width: 84px; text-align:center; }
+.audit-event-card { min-width: 0; }
+.audit-event-details { overflow-wrap: anywhere; }
+@media (max-width: 1250px) { .audit-event-card { grid-template-columns: 38px minmax(140px,1fr) minmax(100px,.6fr) minmax(90px,.5fr) !important; } .audit-event-card .audit-event-details { grid-column: 2/-1; } }
+@media (max-width: 700px) { .audit-event-card { grid-template-columns: 38px minmax(0,1fr) !important; } .audit-event-card > :not(.audit-event-icon) { grid-column: 2/-1; } }
+/* TICKETFLOW_FIX7_END */
+

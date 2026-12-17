@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
 
 $auth->requireRole('Administrateur');
 $user = $auth->user();
@@ -185,8 +186,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form['arrival_date'] = null;
     }
 
-    if (!$isEdit && mb_strlen($password) < 12) $errors[] = 'Le mot de passe doit contenir au minimum 12 caractères.';
-    if ($password !== '' && mb_strlen($password) < 12) $errors[] = 'Le nouveau mot de passe doit contenir au minimum 12 caractères.';
+    if (!$isEdit && $password === '') $errors[] = 'Le mot de passe est obligatoire.';
+    if ($password !== '' && !\App\Security\PasswordPolicy::valid($password)) $errors[] = \App\Security\PasswordPolicy::error();
     if ($password !== $passwordConfirm) $errors[] = 'Les deux mots de passe ne correspondent pas.';
 
     $emailCheck = $pdo->prepare('SELECT id FROM users WHERE email = :email AND id <> :id LIMIT 1');
@@ -272,7 +273,7 @@ require __DIR__ . '/../templates/shared/header.php';
     <section class="panel user-form-section">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-shield-halved"></i></span><div><h2><?= htmlspecialchars(t('user_form.security')) ?></h2><p><?= htmlspecialchars(t('user_form.security_help')) ?></p></div></div>
         <div class="form-grid user-form-grid">
-            <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum.' ?></small></div>
+            <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum, majuscule, minuscule, chiffre et symbole.' ?></small></div>
             <div class="field"><label for="password_confirm">Confirmation<?= $isEdit ? '' : ' *' ?></label><input id="password_confirm" name="password_confirm" type="password" minlength="12" <?=$isEdit?'':'required'?>></div>
             <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="must_change_password" value="1" <?=!empty($form['must_change_password'])?'checked':''?>><span class="switch-copy"><strong>Forcer le changement de mot de passe</strong><small>L’utilisateur devra définir un nouveau mot de passe à sa prochaine connexion.</small></span></label></div>
         </div>

@@ -22,6 +22,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
+
+// TICKETFLOW_FIX7_AUDIT_START
+$tf7From = trim((string) ($_GET['from'] ?? ''));
+$tf7To = trim((string) ($_GET['to'] ?? ''));
+$tf7ValidDate = static function (string $value): bool {
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+    return $date !== false && $date->format('Y-m-d') === $value;
+};
+if (!$tf7ValidDate($tf7From)) $tf7From = '';
+if (!$tf7ValidDate($tf7To)) $tf7To = '';
+$tf7Page = max(1, min(100000, (int) ($_GET['page'] ?? 1)));
+$tf7PerPage = 30;
+// TICKETFLOW_FIX7_AUDIT_END
+
 $q = trim((string) ($_GET['q'] ?? ''));
 $action = trim((string) ($_GET['action'] ?? ''));
 $sql = 'SELECT a.*, CONCAT(u.firstname," ",u.lastname) user_name,u.email FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE 1=1';
@@ -39,7 +53,15 @@ if ($action !== '') {
     $sql .= ' AND a.action=:action';
     $params['action'] = $action;
 }
-$sql .= ' ORDER BY a.created_at DESC,a.id DESC LIMIT 300';
+if ($tf7From !== '') { $sql .= ' AND a.created_at >= :tf7_from'; $params['tf7_from'] = $tf7From . ' 00:00:00'; }
+if ($tf7To !== '') { $sql .= ' AND a.created_at < DATE_ADD(:tf7_to, INTERVAL 1 DAY)'; $params['tf7_to'] = $tf7To; }
+$tf7CountSql = 'SELECT COUNT(*) FROM (' . str_replace('SELECT a.*, CONCAT(u.firstname," ",u.lastname) user_name,u.email', 'SELECT a.id', $sql) . ') tf7_count';
+$tf7CountStmt = $pdo->prepare($tf7CountSql);
+$tf7CountStmt->execute($params);
+$tf7Total = (int) $tf7CountStmt->fetchColumn();
+$tf7Pages = max(1, (int) ceil($tf7Total / $tf7PerPage));
+$tf7Page = min($tf7Page, $tf7Pages);
+$sql .= ' ORDER BY a.created_at DESC,a.id DESC LIMIT ' . $tf7PerPage . ' OFFSET ' . (($tf7Page - 1) * $tf7PerPage);
 $st = $pdo->prepare($sql);
 $st->execute($params);
 $logs = $st->fetchAll();
@@ -60,8 +82,22 @@ require __DIR__ . '/../templates/shared/header.php';
     <div class="panel-heading-inline queue-filter-heading"><div><h2><i class="fa-solid fa-filter"></i> <?= htmlspecialchars(t('audit.filters')) ?></h2><p><?= htmlspecialchars(t('audit.filters_help')) ?></p></div><form method="post" onsubmit="return confirm('<?= htmlspecialchars(addslashes(t('audit.clear_confirm'))) ?>');"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>"><input type="hidden" name="action" value="clear_audit"><button class="btn danger" type="submit"><i class="fa-solid fa-trash-can"></i> <?= htmlspecialchars(t('audit.clear')) ?></button></form></div>
     <form method="get" class="filter-bar ticket-it-filter"><label class="search-field"><i class="fa-solid fa-magnifying-glass"></i><input name="q" value="<?= htmlspecialchars($q) ?>" placeholder="<?= htmlspecialchars(t('audit.search_placeholder')) ?>"></label><select name="action"><option value=""><?= htmlspecialchars(t('audit.all_actions')) ?></option><?php foreach ($actions as $a): ?><option <?= $a === $action ? 'selected' : '' ?> value="<?= htmlspecialchars($a) ?>"><?= htmlspecialchars($a) ?></option><?php endforeach; ?></select><button class="btn primary" type="submit"><i class="fa-solid fa-filter"></i> <?= htmlspecialchars(t('common.filter')) ?></button><a class="btn ghost" href="admin-audit.php"><i class="fa-solid fa-rotate-left"></i> <?= htmlspecialchars(t('common.reset')) ?></a></form>
 </section>
+<section class="panel tf-fix7-audit-tools-panel">
+  <div class="tf-fix7-audit-tools">
+    <form method="get" class="tf-fix7-audit-tools">
+      <input type="hidden" name="q" value="<?= htmlspecialchars($q, ENT_QUOTES, 'UTF-8') ?>">
+      <input type="hidden" name="action" value="<?= htmlspecialchars($action, ENT_QUOTES, 'UTF-8') ?>">
+      <label>Depuis <input type="date" name="from" value="<?= htmlspecialchars($tf7From, ENT_QUOTES, 'UTF-8') ?>"></label>
+      <label>Jusqu'au <input type="date" name="to" value="<?= htmlspecialchars($tf7To, ENT_QUOTES, 'UTF-8') ?>"></label>
+      <button class="btn primary" type="submit">Appliquer les dates</button>
+    </form>
+    <a class="btn secondary" href="admin-audit-export.php?<?= htmlspecialchars(http_build_query(['q'=>$q,'action'=>$action,'from'=>$tf7From,'to'=>$tf7To]), ENT_QUOTES, 'UTF-8') ?>">Exporter CSV (10 000 max)</a>
+    <span class="muted"><?= $tf7Total ?> événement(s) trouvés · Page <?= $tf7Page ?>/<?= $tf7Pages ?></span>
+  </div>
+</section>
+
 <section class="panel audit-list-panel-v0135">
-    <div class="table-header"><div><h2><?= htmlspecialchars(t('audit.recent')) ?></h2><p class="muted"><?= htmlspecialchars(t('audit.trace')) ?></p></div><span class="queue-page-chip"><i class="fa-solid fa-shield"></i> 300 max.</span></div>
+    <div class="table-header"><div><h2><?= htmlspecialchars(t('audit.recent')) ?></h2><p class="muted"><?= htmlspecialchars(t('audit.trace')) ?></p></div><span class="queue-page-chip"><i class="fa-solid fa-shield"></i> 30 par page</span></div>
     <?php if (!$logs): ?><div class="empty-state queue-empty"><i class="fa-solid fa-shield-circle-check"></i><strong><?= htmlspecialchars(t('audit.empty')) ?></strong><span><?= htmlspecialchars(t('audit.empty_help')) ?></span></div><?php else: ?>
     <div class="audit-event-list">
         <?php foreach ($logs as $l): ?>
@@ -77,4 +113,9 @@ require __DIR__ . '/../templates/shared/header.php';
         <?php endforeach; ?>
     </div><?php endif; ?>
 </section>
+<nav class="tf-fix7-audit-pages" aria-label="Pagination du journal d'audit">
+<?php if ($tf7Page > 1): ?><a class="btn secondary" href="admin-audit.php?<?= htmlspecialchars(http_build_query(['q'=>$q,'action'=>$action,'from'=>$tf7From,'to'=>$tf7To,'page'=>$tf7Page-1]), ENT_QUOTES, 'UTF-8') ?>">Précédent</a><?php endif; ?>
+<span><?= $tf7Page ?> / <?= $tf7Pages ?></span>
+<?php if ($tf7Page < $tf7Pages): ?><a class="btn secondary" href="admin-audit.php?<?= htmlspecialchars(http_build_query(['q'=>$q,'action'=>$action,'from'=>$tf7From,'to'=>$tf7To,'page'=>$tf7Page+1]), ENT_QUOTES, 'UTF-8') ?>">Suivant</a><?php endif; ?>
+</nav>
 <?php require __DIR__ . '/../templates/shared/footer.php'; ?>
