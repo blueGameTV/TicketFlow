@@ -31,7 +31,11 @@ jobs:
       - name: Ensure local secrets are not tracked
         run: |
           set -euo pipefail
-          if git ls-files | grep -E '(^|/)(config\.php|mfa\.key|\.env|database\.sql|.*\.pem|.*\.p12)$|^storage/(uploads|sessions|logs)/[^.].*'; then
+          if git ls-files | grep -E '(^|/)(config\.php|mfa\.key|\.env|database\.sql|.*\.pem|.*\.p12)$|^storage/(uploads|sessions|logs)/' | grep -v -E '(^|/)\.gitkeep
+            echo "Potential local credentials or runtime data are tracked." >&2
+            exit 1
+          fi
+; then
             echo "Potential local credentials or runtime data are tracked." >&2
             exit 1
           fi
