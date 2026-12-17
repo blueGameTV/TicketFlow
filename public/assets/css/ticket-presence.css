@@ -1,0 +1,9 @@
+/* TicketFlow v1.4.0 DEV11 — Ticket Presence */
+.tf-ticket-presence { margin: 0 0 16px; padding: 14px 18px; }
+.tf-ticket-presence-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.tf-ticket-presence-head h2 { font-size: .96rem; font-weight: 750; margin: 0; }
+.tf-ticket-presence-list { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
+.tf-presence-person { display:inline-flex; align-items:center; gap:7px; border:1px solid var(--border-color, #dce5ef); border-radius:999px; padding:6px 10px; font-size:.84rem; background:var(--surface-2, transparent); }
+.tf-presence-dot { display:inline-block; width:7px; height:7px; background:#22a06b; border-radius:50%; }
+.tf-presence-role, .tf-presence-muted { color:var(--text-muted, #8491a6); font-size:.82rem; }
+.tf-presence-person strong { font-weight:650; }
