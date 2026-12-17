@@ -3,27 +3,34 @@ set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 REPO_URL="${TICKETFLOW_REPO:-https://github.com/blueGameTV/TicketFlow.git}"
-BRANCH="${TICKETFLOW_BRANCH:-main}"
+BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.3.2"
+INSTALLER_BUILD="1.4.0-dev"
 
 say() { printf '\n\033[1;34m[TicketFlow]\033[0m %s\n' "$*"; }
 ok()  { printf '\033[1;32m[OK]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ ${EUID:-$(id -u)} -eq 0 ]] || fail "L'installateur doit être exécuté avec sudo/root."
-command -v apt-get >/dev/null 2>&1 || fail "Cette installation automatique cible Debian/Ubuntu (apt)."
+[[ "${TICKETFLOW_ALLOW_DEV:-0}" == "1" ]] || fail "V1.4.0-dev : ajoutez TICKETFLOW_ALLOW_DEV=1 sur une VM de test dédiée."
+[[ "$BRANCH" == "v1.4.0" ]] || fail "Cet installateur de développement cible uniquement la branche v1.4.0."
+[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Installation existante : arrêt sans modification."
+command -v apt-get >/dev/null 2>&1 || fail "Cet installateur cible Debian/Ubuntu."
+for c in php git mysql openssl apache2ctl systemctl; do command -v "$c" >/dev/null || fail "Prérequis absent : $c"; done
+php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' || fail "PHP 8.4+ avec pdo_mysql, mbstring et sodium requis."
+mysql --protocol=socket -uroot -N -B -e "SELECT 1" >/dev/null || fail "MariaDB root via socket indisponible."
+if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
+  fail "La base ticketflow existe déjà ; installation vierge refusée. Utilisez une VM de test propre."
+fi
+if [[ -f /etc/apache2/sites-enabled/ticketflow.conf ]]; then fail "VirtualHost TicketFlow déjà actif."; fi
 
-say "Installation des prérequis"
+say "Vérification des prérequis déjà installés"
 printf 'Installateur      : %s\n' "$INSTALLER_BUILD"
-export DEBIAN_FRONTEND=noninteractive
-apt-get update -y
-apt-get install -y apache2 mariadb-server git curl openssl \
-  php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-curl php-zip
-systemctl enable --now apache2 mariadb
-ok "Apache, MariaDB et PHP sont prêts."
+systemctl is-active --quiet mariadb || fail "MariaDB doit être démarré."
+systemctl is-active --quiet apache2 || fail "Apache doit être démarré."
+ok "Pré-requis présents. Aucun paquet ajouté ou mis à jour."
 
 say "Récupération de TicketFlow (branche $BRANCH)"
 # L'installation initiale ne doit jamais écraser une instance existante.
@@ -44,7 +51,7 @@ INSTALLED_BRANCH="$(git -C "$APP_DIR" branch --show-current)"
 ok "Code installé depuis $BRANCH dans $APP_DIR (version $(cat "$APP_DIR/VERSION"))."
 
 DB_PASSWORD="$(openssl rand -hex 24)"
-SETUP_TOKEN="$(openssl rand -hex 24)"
+
 SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 [[ -n "$SERVER_IP" ]] || SERVER_IP="127.0.0.1"
 BASE_URL="http://$SERVER_IP"
@@ -111,13 +118,25 @@ return [
 PHP
 
 mkdir -p "$APP_DIR/storage/logs" "$APP_DIR/storage/uploads" "$APP_DIR/storage/cache" "$APP_DIR/storage/sessions"
-printf '%s\n' "$SETUP_TOKEN" > "$APP_DIR/storage/install-token"
+# Aucun setup Web ni jeton d'installation : initialisation administrative locale par CLI.
 chown -R www-data:www-data "$APP_DIR/storage"
 find "$APP_DIR/storage" -type d -exec chmod 770 {} +
 find "$APP_DIR/storage" -type f -exec chmod 660 {} +
 chown root:www-data "$APP_DIR/config/config.php"
 chmod 640 "$APP_DIR/config/config.php"
-ok "Configuration locale créée."
+# Clé de chiffrement MFA par instance, hors du suivi Git.
+umask 077
+php -r 'echo base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), PHP_EOL;' > "$APP_DIR/config/mfa.key"
+chown root:www-data "$APP_DIR/config/mfa.key"
+chmod 640 "$APP_DIR/config/mfa.key"
+ok "Configuration locale et clé MFA créées."
+
+say "Migrations V1.4.0"
+php "$APP_DIR/scripts/mfa-migrate.php" || fail "Création des tables TOTP impossible."
+PRESENCE_SQL="$APP_DIR/database/migrations/v140_dev11_ticket_presence.sql"
+[[ -s "$PRESENCE_SQL" ]] || fail "Migration de présence manquante."
+mysql --protocol=socket -uroot "$DB_NAME" < "$PRESENCE_SQL" || fail "Migration Ticket Presence impossible."
+ok "Migrations MFA et Ticket Presence appliquées."
 
 say "Configuration PHP"
 PHP_VERSION_SHORT="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
@@ -156,7 +175,7 @@ a2enmod rewrite headers >/dev/null
 a2enconf ticketflow-servername >/dev/null 2>&1 || true
 a2dissite 000-default >/dev/null 2>&1 || true
 a2ensite "$APACHE_SITE" >/dev/null
-rm -f /var/www/html/index.html
+# Ne pas supprimer ni modifier /var/www/html ou les fichiers d'autres sites.
 apache2ctl configtest
 systemctl restart apache2
 ok "Apache pointe maintenant vers TicketFlow."
@@ -174,6 +193,8 @@ php "$APP_DIR/scripts/healthcheck.php" || true
 printf '\n\033[1;32m============================================================\033[0m\n'
 printf '\033[1;32m TicketFlow est installé.\033[0m\n'
 printf '\033[1;32m============================================================\033[0m\n\n'
-printf 'Ouvrez cette adresse dans votre navigateur pour créer le premier administrateur :\n\n'
-printf '  \033[1;36m%s/setup.php?token=%s\033[0m\n\n' "$BASE_URL" "$SETUP_TOKEN"
-printf 'Après la création du compte, l\x27assistant sera automatiquement verrouillé.\n'
+printf 'Créer le premier Administrateur localement sur la VM :\n\n'
+printf '  sudo php %s/scripts/setup-status.php\n' "$APP_DIR"
+printf '  sudo php %s/scripts/setup-admin.php\n\n' "$APP_DIR"
+printf 'Puis ouvrir %s/login.php dans votre navigateur.\n' "$BASE_URL"
+printf 'La page Web setup.php?token n\x27est plus utilisée.\n'

@@ -3,8 +3,8 @@ set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 BACKUP_ROOT="${TICKETFLOW_BACKUP_DIR:-/var/backups/ticketflow}"
-BRANCH="${TICKETFLOW_BRANCH:-main}"
-UPDATER_BUILD="1.3.2"
+BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
+UPDATER_BUILD="1.4.0-dev"
 
 say() { printf '\n\033[1;34m[TicketFlow]\033[0m %s\n' "$*"; }
 ok()  { printf '\033[1;32m[OK]\033[0m %s\n' "$*"; }
@@ -12,6 +12,7 @@ warn(){ printf '\033[1;33m[WARN]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ ${EUID:-$(id -u)} -eq 0 ]] || fail "La mise à jour doit être exécutée avec sudo/root."
+[[ "${TICKETFLOW_ALLOW_DEV:-0}" == "1" && "$BRANCH" == "v1.4.0" ]] || fail "V1.4.0-dev : autorisation explicite TICKETFLOW_ALLOW_DEV=1 et branche v1.4.0 requises."
 [[ -d "$APP_DIR/.git" ]] || fail "$APP_DIR n'est pas une installation Git de TicketFlow."
 [[ -f "$APP_DIR/config/config.php" ]] || fail "config/config.php est introuvable."
 [[ -f "$APP_DIR/VERSION" ]] || fail "Le fichier VERSION est introuvable."
@@ -59,6 +60,14 @@ mkdir -p "$BACKUP_DIR"
 
 say "Sauvegarde avant mise à jour"
 cp -a "$APP_DIR/config/config.php" "$BACKUP_DIR/config.php"
+if [[ -s "$APP_DIR/config/mfa.key" ]]; then
+  cp -a "$APP_DIR/config/mfa.key" "$BACKUP_DIR/mfa.key"
+  chmod 600 "$BACKUP_DIR/mfa.key"
+fi
+if [[ -d "$APP_DIR/storage" ]]; then
+  tar -C "$APP_DIR" -czf "$BACKUP_DIR/storage.tar.gz" storage
+  chmod 600 "$BACKUP_DIR/storage.tar.gz"
+fi
 printf '%s\n' "$OLD_VERSION" > "$BACKUP_DIR/VERSION"
 printf '%s\n' "$OLD_COMMIT" > "$BACKUP_DIR/git-commit.txt"
 
@@ -92,10 +101,18 @@ MYSQL_PWD="$DB_PASS" mysqldump \
 chmod 600 "$BACKUP_DIR/config.php" "$BACKUP_DIR/database.sql"
 ok "Sauvegarde créée : $BACKUP_DIR"
 
-say "Récupération de la branche stable ($BRANCH)"
-git -C "$APP_DIR" fetch origin "$BRANCH"
-git -C "$APP_DIR" checkout "$BRANCH"
-git -C "$APP_DIR" pull --ff-only origin "$BRANCH"
+say "Récupération de la branche de développement ($BRANCH)"
+# Références explicites : il peut exister un tag v1.4.0 et une branche v1.4.0.
+git -C "$APP_DIR" fetch origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
+CURRENT_BRANCH="$(git -C "$APP_DIR" symbolic-ref --quiet --short HEAD || true)"
+if [[ "$CURRENT_BRANCH" != "$BRANCH" ]]; then
+  if git -C "$APP_DIR" show-ref --verify --quiet "refs/heads/$BRANCH"; then
+    git -C "$APP_DIR" switch "$BRANCH"
+  else
+    git -C "$APP_DIR" switch -c "$BRANCH" --track "origin/$BRANCH"
+  fi
+fi
+git -C "$APP_DIR" merge --ff-only "refs/remotes/origin/$BRANCH"
 
 NEW_VERSION="$(tr -d '[:space:]' < "$APP_DIR/VERSION")"
 ok "Code mis à jour : v$OLD_VERSION → v$NEW_VERSION"
@@ -146,6 +163,21 @@ $pdo->exec($sql);
   ok "Migration v1.3.1 appliquée."
 fi
 
+# Migrations additives V1.4.0. Les scripts ne réinitialisent aucun compte.
+if [[ -f "$APP_DIR/scripts/mfa-migrate.php" ]]; then
+  php "$APP_DIR/scripts/mfa-migrate.php" || fail "Migration MFA échouée. Sauvegarde : $BACKUP_DIR"
+fi
+PRESENCE_SQL="$APP_DIR/database/migrations/v140_dev11_ticket_presence.sql"
+if [[ -s "$PRESENCE_SQL" ]]; then
+  MYSQL_PWD="$DB_PASS" mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "$DB_NAME" < "$PRESENCE_SQL" \
+    || fail "Migration présence échouée. Sauvegarde : $BACKUP_DIR"
+fi
+if [[ ! -s "$APP_DIR/config/mfa.key" ]]; then
+  # Nouvelle installation du MFA uniquement ; ne jamais remplacer une clé existante.
+  umask 077
+  php -r 'echo base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), PHP_EOL;' > "$APP_DIR/config/mfa.key"
+fi
+
 say "Permissions"
 mkdir -p "$APP_DIR/storage/logs" "$APP_DIR/storage/uploads" "$APP_DIR/storage/uploads/avatars" "$APP_DIR/storage/cache" "$APP_DIR/storage/sessions"
 chown -R www-data:www-data "$APP_DIR/storage"
@@ -153,6 +185,10 @@ find "$APP_DIR/storage" -type d -exec chmod 770 {} +
 find "$APP_DIR/storage" -type f -exec chmod 660 {} +
 chown root:www-data "$APP_DIR/config/config.php"
 chmod 640 "$APP_DIR/config/config.php"
+if [[ -s "$APP_DIR/config/mfa.key" ]]; then
+  chown root:www-data "$APP_DIR/config/mfa.key"
+  chmod 640 "$APP_DIR/config/mfa.key"
+fi
 ok "Permissions vérifiées."
 
 say "Contrôles après mise à jour"
