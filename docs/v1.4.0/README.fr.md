@@ -1,40 +1,28 @@
 # TicketFlow V1.4.0 — Documentation de développement
 
-**Statut : développement et recette, pas de release stable.** Dernière version stable connue de ce projet : V1.3.2 sur `main`. Les travaux DEV1 à DEV12 et les correctifs UI/Security FIX1 à FIX8 ont été réalisés sur une instance Debian de développement.
+> **Security Update — Préversion non stable.** Dernière version stable : V1.3.2 (`main`).
 
-## Objectifs du cycle
+La branche `v1.4.0` accueille le code importé depuis la machine Debian DEV et les adaptations de documentation/installation en cours de recette. **La présence des fichiers dans GitHub ne prouve pas qu'une installation vierge ou une migration soit validée.**
 
-- **DEV1** : renforcement Apache/MariaDB, sauvegarde et diagnostic.
-- **DEV2–DEV3** : initialisation administrative sécurisée par CLI et installateur autonome.
-- **DEV4–DEV6** : exigences des mots de passe, limitation des connexions et durée d'inactivité administrable.
-- **DEV7** : MFA/TOTP, QR, codes de récupération et deuxième étape de connexion.
-- **DEV8** : MFA par e-mail reportée (système e-mail en BETA).
-- **DEV9 et DEV9.1–DEV9.4** : TFMC, console administrateur root, logo, informations système et accès terminal.
-- **DEV10** : gestionnaire de mises à jour et sauvegardes. Installation par archives et migrations automatisées à revalider.
-- **DEV11** : présence des intervenants sur les tickets, rafraîchissement et contrôle des accès.
-- **DEV12** : audit de prévalidation et documentation de recette.
-- **FIX1–FIX8** : Services (politiques d'entreprise), login et MFA responsive, sidebar, menus, audit, codes d'erreur, changement et récupération de mots de passe.
+## Évolutions
 
-## État du dépôt
+- DEV1–DEV3 : durcissement, prérequis, création Administrateur en CLI.
+- DEV4–DEV6 : complexité des mots de passe, limitation des tentatives, sessions configurables.
+- DEV7 : MFA TOTP et codes de récupération ; DEV8 : MFA par e-mail reportée.
+- DEV9–DEV9.4 : TFMC ; DEV10 : gestionnaire de mises à jour en développement.
+- DEV11 : présence sur les tickets ; DEV12 : audit de prévalidation.
+- FIX1–FIX8 : Services et politiques entreprise, interfaces, sidebar, menus, audit, codes d'erreur, assistance.
 
-Les opérations réalisées sur une machine Debian de développement **ne sont pas automatiquement répliquées dans GitHub**. La synchronisation doit prendre comme source les fichiers finaux de cette machine, et non reconstituer le résultat à partir de `main` au risque de supprimer des correctifs. Voir [Synchronisation](SYNCHRONISATION.fr.md).
+## Guides FR / EN
 
-Le dépôt peut contenir des éléments préparatoires avant que l'ensemble des sources de développement soit réconcilié : vérifier la présence des fichiers et ne pas supposer qu'une fonction documentée est déjà publiable.
-
-## Sécurité
-
-- Aucun secret (notamment `config/config.php`, `config/mfa.key`), dump SQL, données client, session ou journal sensible ne doit entrer dans Git.
-- Réaliser sauvegarde **et restauration réelle** sur machine de recette avant les migrations.
-- Exécuter `php scripts/healthcheck.php`, `php scripts/route_check.php`, les tests sécurité et PHP lint.
-- Vérifier les droits Administrateur, IT, Manager et Collaborateur, MFA obligatoire et récupération de compte.
-- Vérifier le chargement de `public/assets/css/app.css` (les anciennes feuilles `v013.css` et `v110.css` ne sont plus utilisées).
-
-## Guides
-
-- [Guide de synchronisation](SYNCHRONISATION.fr.md)
-- [Sécurité et politiques](SECURITE.fr.md)
-- [Plan de test](TESTS.fr.md)
+- [Notes de développement](RELEASE-NOTES.fr.md) · [English release notes](RELEASE-NOTES.en.md)
+- [Installation Debian](../installation.md) · [Installation (EN)](INSTALLATION.en.md)
+- [Migration V1.3.2 → V1.4.0](../upgrade.md) · [Upgrade (EN)](MIGRATION.en.md)
+- [Sécurité](SECURITE.fr.md) · [Security (EN)](SECURITE.en.md)
+- [Tests de recette](TESTS.fr.md) · [Tests (EN)](TESTS.en.md)
+- [Synchronisation](SYNCHRONISATION.fr.md) · [Sync (EN)](SYNCHRONISATION.en.md)
 - [Conditions de publication](RELEASE-GATES.fr.md)
-- [Version anglaise](README.en.md)
 
-**Aucune publication stable ni fusion dans `main` n'est autorisée à ce stade.**
+## Validation
+
+Ne pas publier de tag stable ni fusionner dans `main` avant installation vierge, migration sauvegardée/restaurée, audit sans FAIL, tests des rôles et du MFA, validation du design responsive et vérification des données sensibles.
