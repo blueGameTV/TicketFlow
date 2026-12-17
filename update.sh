@@ -13,7 +13,8 @@ warn(){ printf '\033[1;33m[WARN]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ ${EUID:-$(id -u)} -eq 0 ]] || fail "La mise à jour doit être exécutée avec sudo/root."
-[[ "$BRANCH" == "v1.4.0" ]] || fail "La mise à jour V1.4.0 cible uniquement v1.4.0."\n[[ -d "$APP_DIR/.git" ]] || fail "$APP_DIR n'est pas une installation Git de TicketFlow."
+[[ "$BRANCH" == "v1.4.0" ]] || fail "La mise à jour V1.4.0 cible uniquement v1.4.0."
+[[ -d "$APP_DIR/.git" ]] || fail "$APP_DIR n'est pas une installation Git de TicketFlow."
 [[ -f "$APP_DIR/config/config.php" ]] || fail "config/config.php est introuvable."
 [[ -f "$APP_DIR/VERSION" ]] || fail "Le fichier VERSION est introuvable."
 
