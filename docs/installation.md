@@ -14,7 +14,7 @@ php -v
 php -m
 ```
 
-Selon la distribution, Sodium est fourni directement par PHP. L'installateur V1.4.0 **n'installe ni ne met à jour les paquets système** : il vérifie qu'ils sont présents.
+Selon la distribution, Sodium est fourni directement par PHP. L'assistant V1.4.0 peut installer automatiquement les paquets système requis avec `apt`. Les commandes de préparation ci-dessus sont facultatives sur une machine Debian/Ubuntu compatible. Les détails d'installation sont enregistrés dans `/var/log/ticketflow/` (accès root).
 
 ## Installation
 
@@ -24,19 +24,19 @@ cd /root/ticketflow-installer
 sudo bash install.sh
 ```
 
-Le script configure TicketFlow dans `/var/www/ticketflow`, prépare MariaDB et le VirtualHost Apache, initialise les tables et les migrations, et protège les secrets locaux.
+Le script affiche un assistant de **dix étapes** (vérification, dépendances, récupération des fichiers, base de données, sécurité, serveur web, tâches automatiques, vérifications et création du compte). Les sorties techniques sont enregistrées dans un journal réservé à root. Le script configure TicketFlow dans `/var/www/ticketflow`, prépare MariaDB et le VirtualHost Apache, initialise les tables et les migrations, et protège les secrets locaux.
 
 **Attention :** il refuse d'écraser une base TicketFlow existante, un répertoire non vide ou un serveur Apache accueillant d'autres sites actifs.
 
 ## Premier Administrateur
 
+Le formulaire de création du premier Administrateur se lance **automatiquement à la fin de `install.sh`** lorsque le terminal est interactif. Les champs demandés sont le prénom, le nom, l'identifiant, l'adresse e-mail et le mot de passe (masqué). Si cette étape a été interrompue, reprenez-la avec :
+
 ```bash
-cd /var/www/ticketflow
-sudo php scripts/setup-status.php
-sudo php scripts/setup-admin.php
+sudo php /var/www/ticketflow/scripts/setup-admin.php
 ```
 
-La création du premier Administrateur est **locale** et utilise la CLI : aucun `setup.php?token` n'est nécessaire. Une fois le compte créé, configurez l'accès HTTPS, puis ouvrez `login.php`.
+Le compte est créé **localement en CLI** : aucun `setup.php?token` n'est nécessaire. Une fois le compte créé, configurez l'accès HTTPS, puis ouvrez `login.php`.
 
 ## Contrôles
 
