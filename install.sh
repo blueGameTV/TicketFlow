@@ -7,15 +7,14 @@ BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.0-dev"
+INSTALLER_BUILD="1.4.0"
 
 say() { printf '\n\033[1;34m[TicketFlow]\033[0m %s\n' "$*"; }
 ok()  { printf '\033[1;32m[OK]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ ${EUID:-$(id -u)} -eq 0 ]] || fail "L'installateur doit être exécuté avec sudo/root."
-[[ "${TICKETFLOW_ALLOW_DEV:-0}" == "1" ]] || fail "V1.4.0-dev : ajoutez TICKETFLOW_ALLOW_DEV=1 sur une VM de test dédiée."
-[[ "$BRANCH" == "v1.4.0" ]] || fail "Cet installateur de développement cible uniquement la branche v1.4.0."
+[[ "$BRANCH" == "v1.4.0" ]] || fail "Cet installateur cible la branche v1.4.0."
 [[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Installation existante : arrêt sans modification."
 command -v apt-get >/dev/null 2>&1 || fail "Cet installateur cible Debian/Ubuntu."
 for c in php git mysql openssl apache2ctl systemctl; do command -v "$c" >/dev/null || fail "Prérequis absent : $c"; done
