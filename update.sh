@@ -5,7 +5,7 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 BACKUP_ROOT="${TICKETFLOW_BACKUP_DIR:-/var/backups/ticketflow}"
 umask 077
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
-UPDATER_BUILD="1.4.0-dev"
+UPDATER_BUILD="1.4.0"
 
 say() { printf '\n\033[1;34m[TicketFlow]\033[0m %s\n' "$*"; }
 ok()  { printf '\033[1;32m[OK]\033[0m %s\n' "$*"; }
@@ -13,8 +13,7 @@ warn(){ printf '\033[1;33m[WARN]\033[0m %s\n' "$*"; }
 fail(){ printf '\033[1;31m[ERREUR]\033[0m %s\n' "$*" >&2; exit 1; }
 
 [[ ${EUID:-$(id -u)} -eq 0 ]] || fail "La mise à jour doit être exécutée avec sudo/root."
-[[ "${TICKETFLOW_ALLOW_DEV:-0}" == "1" && "$BRANCH" == "v1.4.0" ]] || fail "V1.4.0-dev : autorisation explicite TICKETFLOW_ALLOW_DEV=1 et branche v1.4.0 requises."
-[[ -d "$APP_DIR/.git" ]] || fail "$APP_DIR n'est pas une installation Git de TicketFlow."
+[[ "$BRANCH" == "v1.4.0" ]] || fail "La mise à jour V1.4.0 cible uniquement v1.4.0."\n[[ -d "$APP_DIR/.git" ]] || fail "$APP_DIR n'est pas une installation Git de TicketFlow."
 [[ -f "$APP_DIR/config/config.php" ]] || fail "config/config.php est introuvable."
 [[ -f "$APP_DIR/VERSION" ]] || fail "Le fichier VERSION est introuvable."
 
@@ -103,7 +102,7 @@ MYSQL_PWD="$DB_PASS" mysqldump \
 chmod 600 "$BACKUP_DIR/config.php" "$BACKUP_DIR/database.sql"
 ok "Sauvegarde créée : $BACKUP_DIR"
 
-say "Récupération de la branche de développement ($BRANCH)"
+say "Récupération de la branche ($BRANCH)"
 # Références explicites : il peut exister un tag v1.4.0 et une branche v1.4.0.
 git -C "$APP_DIR" fetch origin "refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"
 CURRENT_BRANCH="$(git -C "$APP_DIR" symbolic-ref --quiet --short HEAD || true)"
