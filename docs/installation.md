@@ -1,22 +1,32 @@
-# TicketFlow V1.4.0 — Installation de développement (Debian / Ubuntu)
+# Installer TicketFlow V1.4.0
 
-**Préversion exclusivement destinée aux tests**, pas à la production. Pour installer la version stable V1.3.2, utiliser `main`.
+Ce guide présente la nouvelle installation de TicketFlow sur un serveur Debian ou Ubuntu. Pour une instance existante, consultez le [guide de mise à jour](upgrade.md).
 
-## Pré-requis
+## Préparation
 
-Instance Debian/Ubuntu de test dédiée, accès root/sudo, Apache 2.4+, MariaDB/MySQL, PHP 8.4+ et extensions `pdo_mysql`, `mbstring`, `xml`, `zip`, `curl`, plus `git`, `openssl` et `mysql`. Préparer les paquets avec le gestionnaire système avant l'installation ; **l'installateur V1.4.0 n'ajoute pas les paquets automatiquement**.
-
-## Installation DEV
-
-Le script `install.sh` de la branche V1.4.0 nécessite une confirmation explicite de développement, vérifie que le répertoire cible est vierge et initialise la base de données. Lire le script avant utilisation.
+Utilisez un serveur ou une VM dédié(e) avec accès root, Apache 2.4+, MariaDB/MySQL, Git, OpenSSL, PHP **8.4+** et les extensions `pdo_mysql`, `mbstring`, `sodium`, `xml`, `zip` et `curl`.
 
 ```bash
-git clone --branch v1.4.0 --single-branch https://github.com/blueGameTV/TicketFlow.git /root/ticketflow-v140-src
-cd /root/ticketflow-v140-src
-sudo TICKETFLOW_ALLOW_DEV=1 bash install.sh
+sudo apt update
+sudo apt install apache2 mariadb-server git openssl php php-mysql php-mbstring php-xml php-zip php-curl
+sudo systemctl enable --now apache2 mariadb
+php -v
+php -m
 ```
 
-Ce script prépare l'application, les permissions, le schéma et la configuration serveur dans **une VM dédiée**. Il ne faut pas l'exécuter sur un serveur disposant déjà de TicketFlow ou d'un autre site Apache non sauvegardé.
+Selon la distribution, Sodium est fourni directement par PHP. L'installateur V1.4.0 **n'installe ni ne met à jour les paquets système** : il vérifie qu'ils sont présents.
+
+## Installation
+
+```bash
+git clone --branch v1.4.0 --single-branch https://github.com/blueGameTV/TicketFlow.git /root/ticketflow-installer
+cd /root/ticketflow-installer
+sudo bash install.sh
+```
+
+Le script configure TicketFlow dans `/var/www/ticketflow`, prépare MariaDB et le VirtualHost Apache, initialise les tables et les migrations, et protège les secrets locaux.
+
+**Attention :** il refuse d'écraser une base TicketFlow existante, un répertoire non vide ou un serveur Apache accueillant d'autres sites actifs.
 
 ## Premier Administrateur
 
@@ -26,15 +36,18 @@ sudo php scripts/setup-status.php
 sudo php scripts/setup-admin.php
 ```
 
-L'ancien lien `setup.php?token=...` est supprimé. Après création du premier compte, ouvrir `login.php`.
+La création du premier Administrateur est **locale** et utilise la CLI : aucun `setup.php?token` n'est nécessaire. Une fois le compte créé, configurez l'accès HTTPS, puis ouvrez `login.php`.
 
-## Vérification
+## Contrôles
 
 ```bash
 cd /var/www/ticketflow
 php scripts/healthcheck.php
 php scripts/route_check.php
 php scripts/security_audit.php
+php scripts/release_check.php
 ```
 
-MFA/TOTP, TFMC et Ticket Presence nécessitent des tests supplémentaires. Voir [plan de recette](v1.4.0/TESTS.fr.md) et [sécurité](../SECURITY.md).
+Testez également les rôles, la MFA, les options Services, TFMC, les tickets et les sauvegardes. Une installation neuve doit être validée sur une VM de test avant production.
+
+[Politique de sécurité](../SECURITY.md) · [Plan de tests V1.4.0](v1.4.0/TESTS.fr.md)
