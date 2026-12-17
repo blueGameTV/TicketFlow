@@ -12,14 +12,21 @@ Cette procédure concerne une installation existante sous Git. Elle ne remplace 
 
 ## Mise à jour
 
+Une seule commande suffit à lancer la procédure :
+
 ```bash
-cd /var/www/ticketflow
-sudo TICKETFLOW_BRANCH=v1.4.0 bash update.sh
+sudo bash /var/www/ticketflow/update.sh
 ```
+
+TicketFlow choisit automatiquement la méthode correspondant à l'installation :
+- **Installation depuis une archive (V1.4.0)** : récupération d'une nouvelle archive HTTPS, sans Git.
+- **Installation historique utilisant Git** : synchronisation de la branche `v1.4.0` avec des références explicites.
+
+Il n'est pas nécessaire de connaître Git pour mettre à jour une installation par archive.
 
 Le script crée une sauvegarde dans `/var/backups/ticketflow/` (ou dans le chemin configuré), récupère explicitement la **branche** `v1.4.0`, applique les changements en fast-forward et exécute les migrations nécessaires à la MFA et à Ticket Presence.
 
-Une branche et un tag peuvent porter le même nom : les commandes internes utilisent des références Git explicites pour éviter toute ambiguïté. N'utilisez pas `git reset --hard` ou `git push --force` pour contourner une erreur de synchronisation.
+Ne forcez jamais une mise à jour lorsque l'assistant affiche une erreur. Consultez le journal et conservez la sauvegarde créée avant toute nouvelle tentative.
 
 ## Vérification après mise à jour
 
