@@ -49,7 +49,7 @@ La **MFA par e-mail** n'est pas comprise dans la V1.4.0 (le système e-mail rest
 
 ## Prérequis
 
-Serveur Debian/Ubuntu, Apache 2.4+, MariaDB/MySQL, Git, OpenSSL, PHP **8.4+**, extensions `pdo_mysql`, `mbstring`, `sodium`, `xml`, `zip` et `curl`. Les services Apache et MariaDB doivent être installés et actifs avant de lancer `install.sh`. Le script n'exécute pas `apt`.
+Serveur Debian/Ubuntu, Apache 2.4+, MariaDB/MySQL, Git, OpenSSL, PHP **8.4+**, extensions `pdo_mysql`, `mbstring`, `sodium`, `xml`, `zip` et `curl`. L'assistant `install.sh` installe automatiquement les composants système manquants via `apt` sur Debian/Ubuntu et configure Apache, MariaDB et PHP 8.4+. Il conserve un journal technique dans `/var/log/ticketflow/`.
 
 ```bash
 sudo apt update
@@ -67,14 +67,16 @@ cd /root/ticketflow-installer
 sudo bash install.sh
 ```
 
-L'installateur refuse de remplacer une installation TicketFlow existante et prépare la configuration locale, le schéma, les migrations et le VirtualHost Apache sur une machine dédiée.
+L'assistant d'installation présente dix étapes simples, masque les sorties techniques des commandes et prépare automatiquement les dépendances, la base, la configuration, les migrations et Apache. Il refuse de remplacer une installation existante ou un autre site Apache. Après les vérifications, il lance directement la création du premier Administrateur sur le terminal.
 
 ### Premier Administrateur
 
+L'assistant vous demande automatiquement les informations du premier Administrateur (prénom, nom, identifiant, e-mail et mot de passe masqué). Aucune commande supplémentaire n'est nécessaire lorsque l'installation est lancée depuis un terminal interactif.
+
+En cas d'interruption ou d'installation non interactive, vous pouvez terminer cette étape localement :
+
 ```bash
-cd /var/www/ticketflow
-sudo php scripts/setup-status.php
-sudo php scripts/setup-admin.php
+sudo php /var/www/ticketflow/scripts/setup-admin.php
 ```
 
 Connectez-vous ensuite via `http://IP_DU_SERVEUR/login.php`, ou via votre URL HTTPS après configuration du certificat. L'ancien lien `setup.php?token` n'est plus utilisé.
