@@ -15,9 +15,9 @@ umask 077
 LOG_DIR="/var/log/ticketflow"
 LOG_FILE="$LOG_DIR/install-$(date +%Y%m%d-%H%M%S).log"
 PHASE=0
-TOTAL_PHASES=8
+TOTAL_PHASES=10
 COLOR=false
-[[ -t 1 && -z "${NO_COLOR:-}" ]] && COLOR=true
+if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then COLOR=true; fi
 
 paint() {
   local color="$1"; shift
@@ -116,7 +116,7 @@ elif [[ -e "$APP_DIR" && -n "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]]; then
 fi
 
 # La branche téléchargée pour install.sh doit aussi être celle du dépôt installé.
-git ls-remote --exit-code --heads "$REPO_URL" "refs/heads/$BRANCH" >/dev/null \
+git ls-remote --exit-code --heads "$REPO_URL" "refs/heads/$BRANCH" >>"$LOG_FILE" 2>&1 \
   || fail "Branche $BRANCH introuvable dans $REPO_URL."
 mkdir -p "$(dirname "$APP_DIR")"
 run_quiet "Fichiers applicatifs téléchargés" git clone --quiet --branch "$BRANCH" --single-branch "$REPO_URL" "$APP_DIR"
@@ -246,10 +246,10 @@ cat > /etc/apache2/conf-available/ticketflow-servername.conf <<APACHEGLOBAL
 ServerName ${SERVER_IP}
 APACHEGLOBAL
 
-a2enmod rewrite headers >/dev/null
-a2enconf ticketflow-servername >/dev/null 2>&1 || true
-a2dissite 000-default >/dev/null 2>&1 || true
-a2ensite "$APACHE_SITE" >/dev/null
+a2enmod rewrite headers >>"$LOG_FILE" 2>&1
+a2enconf ticketflow-servername >>"$LOG_FILE" 2>&1 || true
+a2dissite 000-default >>"$LOG_FILE" 2>&1 || true
+a2ensite "$APACHE_SITE" >>"$LOG_FILE" 2>&1
 # Ne pas supprimer ni modifier /var/www/html ou les fichiers d'autres sites.
 run_quiet "Configuration Apache vérifiée" apache2ctl configtest
 run_quiet "Serveur web actualisé" systemctl restart apache2
@@ -268,7 +268,7 @@ php "$APP_DIR/scripts/healthcheck.php" >>"$LOG_FILE" 2>&1 || fail "Healthcheck �
 
 say "Création du compte Administrateur"
 printf '  Définissez le premier compte de votre entreprise.\n'
-if [[ -r /dev/tty ]]; then
+if [[ -t 0 && -r /dev/tty ]]; then
   php "$APP_DIR/scripts/setup-admin.php" || fail "Le compte n'a pas été créé. Réessayez avec : sudo php $APP_DIR/scripts/setup-admin.php"
 else
   warn "Terminal interactif absent : créez le compte depuis la console locale."
