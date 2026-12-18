@@ -74,6 +74,9 @@ for file in VERSION README.md SECURITY.md CHANGELOG.md CONTRIBUTING.md install.s
 done
 printf 'archive=github-codeload\nbranch=v1.4.0\n' > "$APP_DIR/.ticketflow-source"
 
+# Restore web-readable source directories and TFMC command after replacing files.
+[[ ! -f "$APP_DIR/scripts/repair-install.sh" ]] || bash "$APP_DIR/scripts/repair-install.sh" --runtime-only
+
 say "Migrations et contrôles"
 php "$APP_DIR/scripts/mfa-migrate.php" >>"$LOG" 2>&1 || die "Migration MFA en échec. Sauvegarde : $BACKUP_DIR"
 MYSQL_PWD="$DB_PASS" mysql -h "$DB_HOST" -P "$DB_PORT" -u "$DB_USER" "$DB_NAME" \
