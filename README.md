@@ -108,47 +108,71 @@ Consultez les [notes de version v1.3.0](docs/release-notes-v130.md) pour davanta
 
 # Installation rapide
 
-**TicketFlow V1.4.0 s'installe sans Git et sans saisir de commandes APT.** L'assistant se charge de récupérer les fichiers et de configurer les composants du serveur.
+## 1. Préparer le serveur
 
-## 1. Télécharger l'installateur
-
-Sur une machine **Debian 13 (Trixie)** dédiée à TicketFlow, téléchargez simplement le fichier [install.sh de la branche V1.4.0](https://github.com/blueGameTV/TicketFlow/blob/v1.4.0/install.sh) (bouton **Raw** sur GitHub).
-
-## 2. Exécuter l'assistant
-
-Ouvrez un terminal dans le dossier contenant le fichier et exécutez :
+Sur **Debian 13 (Trixie)**, la distribution recommandée pour TicketFlow V1.4.0 :
 
 ```bash
-sudo bash install.sh
+sudo apt update
+sudo apt install apache2 mariadb-server mariadb-client php php-cli libapache2-mod-php php-mysql php-mbstring php-zip php-xml php-curl curl sudo openssl ca-certificates tar
 ```
 
-TicketFlow s'occupe automatiquement :
-- de vérifier la compatibilité du système et PHP 8.4 ;
-- d'installer les paquets nécessaires avec le gestionnaire système ;
-- de télécharger l'application en **archive HTTPS**, sans `git clone` ;
-- de préparer Apache, MariaDB et les migrations ;
-- de créer les fichiers de configuration et la clé MFA locale ;
-- de vous guider pour créer le **premier Administrateur**, mot de passe masqué.
+Ces paquets installent les composants nécessaires : **Apache**, **MariaDB**, **PHP 8.4** et ses extensions, ainsi que les outils de téléchargement et de sécurité.
 
-À la fin, l'adresse de connexion apparaît à l'écran. Les détails techniques sont enregistrés dans `/var/log/ticketflow/`.
+**Cette préparation est facultative** sur une Debian 13 compatible : l'assistant `install.sh` vérifie les composants et installe lui-même les paquets nécessaires avec APT. Vous pouvez donc directement passer à l'étape suivante. Git n'est pas nécessaire.
 
-**Important :** l'assistant protège les installations existantes. Il ne faut pas l'exécuter sur un serveur accueillant déjà une instance TicketFlow ou un site Apache tiers.
+## 2. Installer TicketFlow
 
-Guide détaillé : [Installation sur Debian](docs/installation.md).
+Pour une **nouvelle installation**, comme sur la branche `main`, une seule commande permet de télécharger et de lancer l'assistant :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/install.sh | sudo bash
+```
+
+L'installateur s'occupe automatiquement de :
+
+- vérifier la compatibilité avec Debian / Ubuntu et PHP 8.4+ ;
+- installer et configurer Apache et MariaDB ;
+- télécharger TicketFlow sous forme **d'archive HTTPS**, sans Git ;
+- créer la base de données et le compte SQL de TicketFlow ;
+- initialiser les tables et appliquer les migrations V1.4.0 ;
+- créer la configuration locale et la clé MFA ;
+- configurer les droits, les tâches automatiques et le serveur web ;
+- créer le **premier compte Administrateur directement dans le terminal** (mot de passe masqué).
+
+À la fin de l'installation, TicketFlow affiche une adresse du type :
+
+```text
+http://IP_DU_SERVEUR/login.php
+```
+
+L'ancienne adresse `setup.php?token=...` a été abandonnée en V1.4.0 pour des raisons de sécurité. Configurez HTTPS avant toute exposition à Internet.
+
+**Important :** cette procédure concerne un **serveur dédié ou une machine virtuelle vierge**. L'assistant refuse de remplacer un TicketFlow existant ou un autre site Apache. Les journaux d'installation sont enregistrés dans `/var/log/ticketflow/`.
+
+Pour plus d'informations : [Guide d'installation](docs/installation.md).
 
 # Mettre TicketFlow à jour
 
-Une mise à jour est différente d'une première installation. Ne relancez pas `install.sh` sur un serveur utilisé.
+Vous avez déjà TicketFlow installé ? **Ne relancez pas l'installation complète.** Utilisez plutôt :
 
 ```bash
-sudo bash /var/www/ticketflow/update.sh
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/update.sh | sudo bash
 ```
 
-Les installations réalisées par archive sont mises à jour **sans Git**. Les installations historiques Git conservent leur procédure compatible. L'outil effectue une sauvegarde de la base et des fichiers avant d'appliquer les migrations.
+Le script `update.sh` détecte si TicketFlow a été installé depuis une archive ou depuis Git et suit la procédure correspondante.
 
-Les sauvegardes se trouvent dans `/var/backups/ticketflow/`. Testez une migration et une restauration sur une machine de recette avant de déployer en production.
+Avant de modifier l'application, la mise à jour réalise une sauvegarde de la base de données, des utilisateurs, des tickets, des pièces jointes et de la configuration.
 
-Guide : [Mise à jour et sauvegardes](docs/upgrade.md).
+Les sauvegardes sont stockées par défaut dans :
+
+```text
+/var/backups/ticketflow/
+```
+
+**Attention :** la V1.4.0 doit encore faire l'objet de tests complets d'installation et de migration avant utilisation en production. Sauvegardez vos données et testez d'abord la mise à jour sur une machine de recette.
+
+Pour plus d'informations : [Guide de mise à jour](docs/upgrade.md).
 
 # Comment fonctionne un ticket ?
 
