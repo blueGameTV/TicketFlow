@@ -271,17 +271,28 @@ CRON
 chmod 644 /etc/cron.d/ticketflow
 ok "Cron TicketFlow activé toutes les 5 minutes."
 
+# Correction des droits créés lors de l'extraction de l'archive sous umask 077.
+# Installation de la commande sudo tfmc. Ni la base ni les secrets ne sont remplacés.
+run_quiet "Permissions web et console TFMC configurées" bash "$APP_DIR/scripts/repair-install.sh" --runtime-only
+
 say "Contrôles de fonctionnement"
 php "$APP_DIR/scripts/healthcheck.php" >>"$LOG_FILE" 2>&1 || fail "Healthcheck échoué : installation NON validée."
+# Un HTTP 403 doit bloquer l'installation plutôt que passer inaperçu.
+HTTP_STATUS="$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "http://127.0.0.1/login.php" || true)"
+case "$HTTP_STATUS" in
+  200|302|303) ok "Page de connexion HTTP accessible." ;;
+  *) fail "La page de connexion ne répond pas correctement (HTTP $HTTP_STATUS). Vérifiez la configuration Apache et les permissions dans le journal." ;;
+esac
 
 
 say "Création du compte Administrateur"
 printf '  Définissez le premier compte de votre entreprise.\n'
-if [[ -t 0 && -r /dev/tty ]]; then
-  php "$APP_DIR/scripts/setup-admin.php" || fail "Le compte n'a pas été créé. Réessayez avec : sudo php $APP_DIR/scripts/setup-admin.php"
+if [[ -r /dev/tty ]]; then
+  # Sous curl | sudo bash, stdin est le script ; /dev/tty est le clavier.
+  php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Compte Administrateur non créé. Reprenez avec : sudo php $APP_DIR/scripts/setup-admin.php"
+  ok "Premier compte Administrateur créé."
 else
-  warn "Terminal interactif absent : créez le compte depuis la console locale."
-  warn "Commande : sudo php $APP_DIR/scripts/setup-admin.php"
+  fail "Aucun terminal interactif disponible. Ouvrez la console de Debian et exécutez : sudo php $APP_DIR/scripts/setup-admin.php"
 fi
 
 printf '\n'
@@ -291,7 +302,12 @@ printf '  ───────────────────────�
 printf '  Version      : %s\n' "$(cat "$APP_DIR/VERSION")"
 printf '  Application  : %s/login.php\n' "$BASE_URL"
 printf '  Journal      : %s\n' "$LOG_FILE"
-printf '\n'
+printf '  Commande TFMC : sudo tfmc\n'
 printf '  Configurez HTTPS avant toute exposition sur Internet.\n'
-printf '  Console système : sudo php %s/scripts/tfmc.php\n' "$APP_DIR"
 printf '  ─────────────────────────────────────────────────────────\n\n'
+
+# TFMC démarre dans la même console une fois le compte créé.
+if [[ -r /dev/tty ]]; then
+  printf '\nOuverture de TicketFlow Management Console...\n'
+  /usr/local/bin/tfmc < /dev/tty || warn "TFMC ne s’est pas ouvert. Vous pouvez utiliser : sudo tfmc"
+fi
