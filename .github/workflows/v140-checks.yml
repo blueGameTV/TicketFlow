@@ -28,6 +28,7 @@ jobs:
           bash -n install.sh
           bash -n update.sh
           bash -n scripts/update-archive.sh
+          bash -n scripts/repair-install.sh
           bash -n scripts/prepare_installation.sh
       - name: Ensure local secrets are not tracked
         run: |
