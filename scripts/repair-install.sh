@@ -14,7 +14,7 @@ ok() { printf '  [OK] %s\n' "$*"; }
   || fail "Installation TicketFlow introuvable dans $APP_DIR."
 
 printf '\nTICKETFLOW V1.4.0 - Configuration du serveur\n'
-printf '----------------------------------------------\n'
+printf '%s\n' '----------------------------------------------'
 # Archives extracted under umask 077 may create non-traversable directories (HTTP 403).
 # Only application code is made web-server-readable. Secrets retain restricted permissions.
 chmod 755 "$APP_DIR"
@@ -53,19 +53,9 @@ if [[ "$(id -u)" -ne 0 ]]; then
   printf 'TFMC doit être lancé avec sudo/root.\n' >&2
   exit 1
 fi
-exec /usr/bin/php /var/www/ticketflow/scripts/tfmc.php "$@"
+APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
+exec /usr/bin/php "$APP_DIR/scripts/tfmc.php" "$@"
 WRAPPER
-# Honor a custom installation path without interpolating paths into a shell script.
-if [[ "$APP_DIR" != "/var/www/ticketflow" ]]; then
-  python3 - "$APP_DIR" <<'PY'
-from pathlib import Path
-import sys
-p=Path('/usr/local/bin/tfmc')
-s=p.read_text()
-s=s.replace('/var/www/ticketflow/scripts/tfmc.php', str(Path(sys.argv[1])/'scripts/tfmc.php'))
-p.write_text(s)
-PY
-fi
 chown root:root /usr/local/bin/tfmc
 chmod 755 /usr/local/bin/tfmc
 ok "Commande sudo tfmc installée."
