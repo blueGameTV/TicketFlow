@@ -77,3 +77,15 @@ sudo tail -n 80 /var/log/ticketflow/install-*.log
 Ne partagez pas publiquement des journaux pouvant contenir des informations sensibles ; masquez les secrets éventuels avant tout signalement.
 
 [Politique de sécurité](../SECURITY.md) · [Plan de validation V1.4.0](v1.4.0/TESTS.fr.md)
+
+## Réparer une installation V1.4.0 déjà effectuée
+
+Si l'installation a affiché « Terminal interactif absent », si `sudo tfmc` est indisponible ou si Apache renvoie **403 Forbidden**, **ne relancez pas `install.sh`** et ne supprimez pas la base.
+
+Le correctif prépare les permissions du serveur web, configure la commande TFMC et vous propose de créer le premier Administrateur sans écraser les données existantes :
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/scripts/repair-install.sh | sudo bash
+```
+
+Il ouvrira ensuite TFMC. L'application doit être accessible via `http://IP_DU_SERVEUR/login.php` ; configurez HTTPS avant l'exposition sur Internet.
