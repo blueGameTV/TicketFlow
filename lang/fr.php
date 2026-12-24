@@ -1,5 +1,7 @@
 <?php
 return [
+'user_form.mfa_enforced_services' => 'La MFA est obligatoire pour ce rôle ou pour tous les comptes selon les paramètres Services. Ce réglage ne peut pas être désactivé ici.',
+
 /* Group imports */
 'groups.import.title' => 'Importer des groupes',
 'groups.import.subtitle' => 'Ajoutez plusieurs groupes en important un fichier CSV ou Excel.',
