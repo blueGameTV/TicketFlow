@@ -10431,3 +10431,25 @@ html[data-theme="dark"] .tf-dash-ticket-icon.is-approval { color: #f5ca87; }
   .tf-dash-ticket-end { max-width: 37%; }
   .tf-dash-card-header .tf-dash-see-all { white-space: nowrap; padding: 7px 9px; }
 }
+
+
+/* TicketFlow 1.4.0 — Dashboard refinement: fewer words, clearer hierarchy */
+.dashboard-hero-v013 { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.dashboard-hero-v013 > div { min-width: 0; }
+.metric-grid-v013 .metric-card-v013 { min-height: 120px; align-items: center; }
+.metric-grid-v013 .metric-card-v013 p { display: none; }
+.metric-grid-v013 .metric-value-v013 { font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.tf-dash-v140 .tf-dash-section-heading { padding-block: 0; }
+.tf-dash-v140 .tf-dash-card-header { align-items: center; }
+.tf-dash-v140 .tf-dash-card-header h3 { margin-bottom: 0; }
+.tf-dash-v140 .tf-dash-card-header > div > p { display: none; }
+.tf-dash-v140 .tf-dash-card { transition: border-color .2s ease, box-shadow .2s ease; }
+.tf-dash-v140 .tf-dash-card:hover { border-color: color-mix(in srgb, var(--tf-primary, #3156d9) 22%, var(--tf-border, #e1e6ef)); }
+.tf-dash-v140 .tf-dash-donut { box-shadow: 0 8px 26px rgba(38, 64, 106, .07); }
+.tf-dash-v140 .tf-dash-ticket-row:focus-visible { outline: 2px solid var(--tf-primary, #3156d9); outline-offset: -2px; }
+html[data-theme="dark"] .tf-dash-v140 .tf-dash-card { background: var(--tf-surface, #19263a); }
+html[data-theme="dark"] .tf-dash-v140 .tf-dash-donut { box-shadow: 0 8px 26px rgba(0,0,0,.18); }
+@media (max-width: 700px) {
+  .dashboard-hero-v013 { flex-wrap: wrap; }
+  .metric-grid-v013 .metric-card-v013 { min-height: 102px; }
+}
