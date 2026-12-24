@@ -1,341 +1,147 @@
 <p align="center">
-  <img src="docs/image/ticketflow-banner.svg" alt="TicketFlow v1.4.0" width="100%">
+  <img src="docs/image/ticketflow-banner.svg" alt="Bannière TicketFlow" width="100%">
 </p>
 
 <p align="center">
-  <strong>TicketFlow v1.4.0 — Security Update</strong><br>
-  Une plateforme simple pour créer, suivre et gérer les demandes informatiques d'une entreprise.
+  <strong>TicketFlow 1.4.0 — Security Update</strong><br>
+  La plateforme de gestion des demandes informatiques pour les équipes, les entreprises et les organisations.
 </p>
 
 <p align="center">
   <img alt="Version" src="https://img.shields.io/badge/version-1.4.0-3156d9">
+  <img alt="Statut" src="https://img.shields.io/badge/status-stable-16a34a">
   <img alt="PHP" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4">
-  <img alt="Apache" src="https://img.shields.io/badge/Apache-2.4%2B-D22128">
-  <img alt="MariaDB" src="https://img.shields.io/badge/MariaDB-compatible-003545">
-  <img alt="Status" src="https://img.shields.io/badge/status-v1.4.0%20branch-2563eb">
+  <img alt="Licence" src="https://img.shields.io/github/license/blueGameTV/TicketFlow">
 </p>
 
----
+# Découvrir TicketFlow
 
-# TicketFlow, c'est quoi ?
+**TicketFlow** permet de centraliser les incidents, les demandes d'accès et les demandes de service dans un outil unique. Les collaborateurs peuvent signaler un problème, suivre son traitement et communiquer avec l'équipe informatique, sans perdre les échanges dans une boîte mail.
 
-TicketFlow est un outil de **support informatique interne**.
+Exemples : un ordinateur en panne, un accès à créer, un logiciel à installer ou une demande devant être validée par un responsable.
 
-Un salarié peut créer une demande lorsqu'il rencontre un problème ou a besoin d'un accès. L'équipe informatique peut ensuite prendre en charge la demande, discuter avec l'utilisateur, demander une validation à un Manager si nécessaire, puis proposer une résolution.
+## Pour qui ?
 
-Exemples de demandes :
-
-- « Je n'arrive plus à me connecter au VPN »
-- « J'ai besoin d'un accès à une application »
-- « Outlook ne fonctionne plus »
-- « Je dois faire installer un logiciel »
-- « Je souhaite signaler un incident informatique »
-
-TicketFlow permet donc de remplacer les demandes dispersées par e-mail, téléphone ou messagerie par un suivi centralisé.
-
-## Les 4 rôles
-
-| Rôle | À quoi sert-il ? |
+| Rôle | Ce qu'il peut faire |
 | --- | --- |
-| **Administrateur** | Configure TicketFlow, gère les comptes, les groupes, les statistiques, les imports, les exports, les maintenances et les alertes |
-| **Support IT** | Prend en charge les tickets, échange avec les utilisateurs et propose les solutions |
-| **Manager** | Peut créer ses propres tickets et valider certaines demandes |
-| **Collaborateur** | Crée ses tickets, suit leur avancement et confirme la résolution |
+| **Collaborateur** | Créer et suivre ses demandes, répondre au support et confirmer une résolution. |
+| **Manager** | Créer des demandes et traiter les validations de son équipe. |
+| **Support IT** | Prendre en charge les tickets autorisés, échanger avec les demandeurs et traiter les incidents. |
+| **Administrateur** | Gérer les comptes et les groupes, configurer les paramètres, consulter les statistiques et superviser le service. |
 
-> Dans le code, le rôle **Support IT** conserve la valeur technique historique `IT`. C'est normal et cela permet de rester compatible avec les anciennes versions.
+Les droits sont contrôlés par le serveur. Les données visibles dépendent du rôle et des autorisations de l'utilisateur.
 
-# Ce que TicketFlow sait faire
+## Fonctionnalités
 
-TicketFlow permet notamment de :
+- Tickets avec statut, importance, attribution, échanges et pièces jointes.
+- Liste des tickets pris en charge, notifications, suivi des délais et validations Manager.
+- Tableau de bord avec indicateurs, listes et graphiques adaptés au rôle.
+- Gestion des comptes et des groupes, ajout de plusieurs membres et imports/exports CSV ou Excel.
+- Thèmes clair et sombre, interface française et anglaise (certaines traductions peuvent encore évoluer).
+- Gestion des mots de passe, limitation des tentatives de connexion, MFA/TOTP et codes de récupération.
+- Console d'administration locale **TFMC** et outils de diagnostic.
 
-- créer et suivre des tickets ;
-- classer une demande comme incident, requête ou changement ;
-- affecter un ticket à un membre du Support IT ;
-- discuter directement dans le ticket ;
-- ajouter des pièces jointes ;
-- envoyer des notifications ;
-- suivre des délais SLA ;
-- demander une validation Manager ;
-- utiliser une validation Manager à deux niveaux ;
-- importer plusieurs utilisateurs depuis CSV ou Excel ;
-- exporter des données au format Excel ;
-- consulter des statistiques ;
-- gérer des alertes de service ;
-- programmer une maintenance ;
-- utiliser un thème clair, sombre ou automatique ;
-- utiliser TicketFlow en Français ou en English (Beta).
+La **MFA** est une seconde vérification lors de la connexion : après le mot de passe, l'utilisateur saisit un code généré par une application d'authentification.
 
-## Nouveautés de la version v1.4.0 — Security Update
+## Version 1.4.0 — nouveautés
 
-La V1.4.0 renforce l'authentification, les politiques d'entreprise et les outils d'exploitation, tout en modernisant les interfaces.
+**Security Update** améliore la sécurité et la facilité d'exploitation :
 
-- **MFA/TOTP** : configuration par QR code, codes de récupération et vérification supplémentaire à la connexion.
-- **Services** : paramètres de durée d'inactivité, obligations MFA par rôle, renouvellement et complexité des mots de passe.
-- **Mots de passe** : minimum 12 caractères, complexité activée par défaut, prévention des tentatives de connexion excessives.
-- **Installation simplifiée** : assistant de terminal, dépendances automatisées, création du premier Administrateur par CLI sans lien `setup.php?token`.
-- **TFMC** : console de gestion locale pour les opérations d'administration et de diagnostic.
-- **Présence sur les tickets** en temps réel, audit amélioré avec filtres, pagination et export CSV.
-- **Interfaces révisées** : connexion, MFA, assistance aux accès, sidebar, menus et pages d'administration.
-- **MFA par e-mail reportée** : le sous-système e-mail reste BETA.
+- Installation guidée et configuration automatique des dépendances sur un serveur compatible, sans cloner GitHub.
+- Création sécurisée du premier compte Administrateur dans le terminal.
+- Mots de passe de 12 caractères minimum et politiques configurables.
+- MFA/TOTP obligatoire ou facultative selon les règles de l'organisation et les comptes.
+- Gestion des sessions, console TFMC et sauvegardes avant les mises à jour.
+- Dashboard modernisé, présence des personnes qui consultent un ticket et interface d'administration améliorée.
 
-Voir le [CHANGELOG](CHANGELOG.md) et les [documents V1.4.0](docs/v1.4.0/README.fr.md).
+**Version précédente : 1.3.2.** Le détail des modifications figure dans [CHANGELOG.md](CHANGELOG.md).
 
-## Historique : nouveautés v1.3.2
+# Installer TicketFlow
 
-**Bug Fixes & UI Update** améliore l'interface et sa compatibilité avec les différentes tailles d'écran.
+## Pour commencer : ce qu'il vous faut
 
-- Corrections du positionnement de la sidebar et du contenu du dashboard.
-- Ajustements responsive pour les écrans 1920 × 1080 et 2560 × 1290.
-- Ajustements des interfaces de connexion (`login.php`) et d'installation (`setup.php`).
-- Suppression du fond indésirable de `tf-recovery-layout`.
-- Amélioration de l'espacement des messages d'erreur dans `forgot-password.php`.
+**Vous n'avez pas besoin de connaître Git, PHP ou MariaDB pour suivre l'assistant.** Prévoyez :
 
-Consultez le [journal des modifications](CHANGELOG.md) pour plus d'informations.
+1. Une machine ou une machine virtuelle **Debian 13 (Trixie)**, recommandée pour TicketFlow 1.4.0.
+2. Un accès Internet, le programme `curl` et un compte autorisé à administrer le serveur.
+3. Une machine dédiée à TicketFlow : l'assistant évite de remplacer une installation ou un autre site existant.
 
-## Nouveautés de la version stable v1.3.0
+> L'installation configure des services système (Apache, MariaDB et PHP). Les **droits administrateur restent indispensables**. Si vous lancez la commande depuis un compte standard, l'assistant demande l'autorisation nécessaire automatiquement. Vous n'avez pas à écrire une commande d'élévation des droits.
 
-**Experience Update** apporte notamment :
+## Une seule commande
 
-- **Nouvelle page de connexion** et finitions visuelles pour les thèmes clair et sombre ;
-- **Récupération de mot de passe par e-mail** ou par **code temporaire à six chiffres** après validation d'une demande par l'Administrateur ou le Support IT (pour les Collaborateurs et Managers) ;
-- **Nouvelle interface de suivi des demandes de récupération**, avec contrôles d'autorisation et traçabilité ;
-- **Catalogue de codes d'erreur techniques** consultable par l'Administrateur et le Support IT ;
-- **Interface de maintenance améliorée**, avec meilleure présentation et gestion des interventions actives ;
-- **Harmonisation du design** des menus, formulaires, tickets et pages d'administration, notamment sur les écrans étroits ;
-- **Améliorations des traductions** françaises et anglaises (anglais toujours en bêta).
-
-Consultez les [notes de version v1.3.0](docs/release-notes-v130.md) pour davantage de détails.
-
-# Installation rapide
-
-## 1. Préparer le serveur
-
-Sur **Debian 13 (Trixie)**, la distribution recommandée pour TicketFlow V1.4.0 :
+Ouvrez le terminal de votre serveur Debian puis copiez :
 
 ```bash
-sudo apt update
-sudo apt install apache2 mariadb-server mariadb-client php php-cli libapache2-mod-php php-mysql php-mbstring php-zip php-xml php-curl curl sudo openssl ca-certificates tar
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash
 ```
 
-Ces paquets installent les composants nécessaires : **Apache**, **MariaDB**, **PHP 8.4** et ses extensions, ainsi que les outils de téléchargement et de sécurité.
+L'assistant vérifie ensuite la machine, installe les dépendances, télécharge TicketFlow depuis une archive officielle, configure le serveur web et la base de données, applique les migrations et demande les informations du **premier Administrateur**. Il ouvre ensuite la console TFMC.
 
-**Cette préparation est facultative** sur une Debian 13 compatible : l'assistant `install.sh` vérifie les composants et installe lui-même les paquets nécessaires avec APT. Vous pouvez donc directement passer à l'étape suivante. Git n'est pas nécessaire.
+**Aucune commande Git ni installation manuelle de la liste des paquets n'est nécessaire.** Pour une utilisation en entreprise, examinez le [script d'installation](install.sh) avant de l'exécuter : cette commande télécharge et exécute du code distant.
 
-## 2. Installer TicketFlow
+> **Publication :** cette commande est celle de la branche stable `main`. Elle installera **1.4.0 uniquement lorsque cette version aura été fusionnée et publiée sur `main`**. Avant la publication, la branche `main` reste sur la version stable antérieure. Ne confondez pas la préparation de la documentation et la publication du logiciel.
 
-Pour une **nouvelle installation**, comme sur la branche `main`, une seule commande permet de télécharger et de lancer l'assistant :
+### Après l'installation
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/install.sh | sudo bash
-```
-
-L'installateur s'occupe automatiquement de :
-
-- vérifier la compatibilité avec Debian / Ubuntu et PHP 8.4+ ;
-- installer et configurer Apache et MariaDB ;
-- télécharger TicketFlow sous forme **d'archive HTTPS**, sans Git ;
-- créer la base de données et le compte SQL de TicketFlow ;
-- initialiser les tables et appliquer les migrations V1.4.0 ;
-- créer la configuration locale et la clé MFA ;
-- configurer les droits, les tâches automatiques et le serveur web ;
-- créer le **premier compte Administrateur directement dans le terminal** (mot de passe masqué).
-
-À la fin de l'installation, TicketFlow affiche une adresse du type :
+L'assistant fournit une adresse comme :
 
 ```text
-http://IP_DU_SERVEUR/login.php
+http://ADRESSE_IP_DU_SERVEUR/login.php
 ```
 
-L'ancienne adresse `setup.php?token=...` a été abandonnée en V1.4.0 pour des raisons de sécurité. Configurez HTTPS avant toute exposition à Internet.
+Connectez-vous avec le compte créé pendant l'installation. **Configurez HTTPS avant de donner accès à TicketFlow par Internet.** Une installation terminée n'implique pas que le serveur soit prêt à être exposé publiquement.
 
-**Important :** cette procédure concerne un **serveur dédié ou une machine virtuelle vierge**. L'assistant refuse de remplacer un TicketFlow existant ou un autre site Apache. Les journaux d'installation sont enregistrés dans `/var/log/ticketflow/`.
+Guide pas à pas : [Installer TicketFlow](docs/installation.md).
 
-Pour plus d'informations : [Guide d'installation](docs/installation.md).
+## Pour les administrateurs système : composants installés
+
+L'assistant utilise **APT**, le gestionnaire de paquets de Debian, pour préparer le serveur :
+
+| Catégorie | Paquets principaux |
+| --- | --- |
+| Serveur web | `apache2` |
+| Base de données | `mariadb-server`, `mariadb-client` |
+| PHP | `php`, `php-cli`, `libapache2-mod-php` |
+| Extensions PHP | `php-mysql`, `php-mbstring`, `php-xml`, `php-zip`, `php-curl` |
+| Utilitaires | `curl`, `tar`, `openssl`, `ca-certificates` |
+
+**PHP 8.4 ou plus récent** et les extensions indispensables (notamment PDO MySQL, mbstring et Sodium) doivent être disponibles. Sur un système incompatible, l'installation doit s'arrêter plutôt que forcer un remplacement de PHP.
+
+Le fonctionnement repose sur Apache, PHP et MariaDB. Les fichiers de l'application sont installés dans `/var/www/ticketflow` par défaut, et les informations sensibles restent dans les fichiers de configuration et de stockage protégés. Les journaux techniques d'installation sont placés sous `/var/log/ticketflow/`.
 
 # Mettre TicketFlow à jour
 
-Vous avez déjà TicketFlow installé ? **Ne relancez pas l'installation complète.** Utilisez plutôt :
+**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour conserve les données et crée une sauvegarde avant les opérations.
+
+Depuis une **session administrateur du serveur**, lancez :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/update.sh | sudo bash
+bash /var/www/ticketflow/update.sh
 ```
 
-Le script `update.sh` détecte si TicketFlow a été installé depuis une archive ou depuis Git et suit la procédure correspondante.
+Les sauvegardes se trouvent normalement dans `/var/backups/ticketflow/`. Pour une machine en production, sauvegardez-la aussi au niveau de la VM, testez la restauration et vérifiez les migrations avant la mise à jour.
 
-Avant de modifier l'application, la mise à jour réalise une sauvegarde de la base de données, des utilisateurs, des tickets, des pièces jointes et de la configuration.
+L'outil gère les installations réalisées par archive et certaines installations historiques utilisant Git. Voir le [guide de mise à jour](docs/upgrade.md).
 
-Les sauvegardes sont stockées par défaut dans :
+# Utiliser TicketFlow au quotidien
 
-```text
-/var/backups/ticketflow/
-```
+**Créer un ticket :** ouvrez « Mes tickets » ou « Nouveau ticket », décrivez votre besoin, ajoutez si nécessaire une pièce jointe et envoyez la demande. Le Support IT peut ensuite la prendre en charge et vous répondre. Vous recevez des notifications et pouvez confirmer la résolution.
 
-**Attention :** la V1.4.0 doit encore faire l'objet de tests complets d'installation et de migration avant utilisation en production. Sauvegardez vos données et testez d'abord la mise à jour sur une machine de recette.
+**Mot de passe oublié :** utilisez le lien sur la page de connexion. Selon les méthodes activées, un lien e-mail ou une demande de code au support peut être proposé. Ne communiquez jamais vos codes de récupération.
 
-Pour plus d'informations : [Guide de mise à jour](docs/upgrade.md).
+**Gérer une équipe :** l'Administrateur peut créer des comptes, constituer des groupes, désigner un Manager, sélectionner plusieurs membres et consulter les informations autorisées.
 
-# Comment fonctionne un ticket ?
+# Aide, sécurité et participation
 
-Exemple simple :
+- [Installation détaillée](docs/installation.md) et [mise à jour](docs/upgrade.md).
+- [Rôles et permissions](docs/roles-permissions.md), [workflow des tickets](docs/ticket-workflow.md) et [import des utilisateurs](docs/user-import.md).
+- [CHANGELOG.md](CHANGELOG.md) : historique public des versions, dont 1.3.2 et 1.4.0.
+- [SECURITY.md](SECURITY.md) : conseils de sécurité et signalement **privé** d'une vulnérabilité.
+- [CONTRIBUTING.md](CONTRIBUTING.md) : comment signaler un bug, proposer une idée ou contribuer au code.
 
-```text
-Collaborateur
-    │
-    ▼
-Crée un ticket
-    │
-    ▼
-Support IT
-    │
-    ├── échange avec l'utilisateur
-    ├── peut demander une validation Manager
-    └── travaille sur la demande
-    │
-    ▼
-Proposition de résolution
-    │
-    ▼
-L'utilisateur confirme
-    │
-    ▼
-Ticket résolu / archivé
-```
-
-# Validation Manager à deux niveaux
-
-Certaines demandes peuvent nécessiter deux validations.
-
-```text
-Support IT
-    │
-    ├── choisit le Manager final
-    │
-    ▼
-Manager N+1 du demandeur
-    │
-    ├── refuse → la validation s'arrête
-    │
-    └── accepte
-          │
-          ▼
-Manager sélectionné
-    │
-    ├── accepte
-    └── refuse
-```
-
-Le second Manager n'est contacté qu'après l'accord du Manager N+1.
-
-# Importer plusieurs utilisateurs
-
-Un Administrateur peut importer des utilisateurs depuis :
-
-- un fichier CSV ;
-- un fichier Excel `.xlsx`.
-
-TicketFlow fournit des modèles prêts à remplir.
-
-Avant de créer les comptes, TicketFlow vérifie les données et affiche les erreurs éventuelles.
-
-Guide complet : [Import utilisateurs CSV / Excel](docs/user-import.md).
-
-# Alertes et maintenance
-
-TicketFlow peut afficher une alerte à tous les utilisateurs lorsqu'un service rencontre un problème.
-
-Exemple :
-
-> Microsoft 365 est actuellement perturbé. L'équipe Support IT analyse l'incident.
-
-L'Administrateur peut également activer ou programmer une maintenance TicketFlow.
-
-Guide : [Alertes de service et maintenance](docs/service-alerts-maintenance.md).
-
-# Thème et langue
-
-Chaque utilisateur peut choisir :
-
-- **Clair**
-- **Sombre**
-- **Système** : TicketFlow suit automatiquement le thème de l'appareil
-
-Langues disponibles :
-
-- **Français**
-- **English**
-
-Ces préférences sont enregistrées dans le compte utilisateur.
-
-# Se connecter
-
-Après installation :
-
-```text
-http://IP_DU_SERVEUR/login.php
-```
-
-Utilisez l'identifiant ou l'adresse e-mail de votre compte TicketFlow.
-
-# Vérifier que TicketFlow fonctionne correctement
-
-Pour un Administrateur système :
-
-```bash
-cd /var/www/ticketflow
-php scripts/healthcheck.php
-php scripts/security_audit.php
-php scripts/route_check.php
-php scripts/release_check.php
-```
-
-Si vous n'êtes pas informaticien, vous n'avez normalement pas besoin d'utiliser ces commandes.
-
-# Sécurité
-
-Quelques règles importantes :
-
-- ne partagez jamais votre mot de passe TicketFlow ;
-- n'envoyez jamais le fichier `config/config.php` publiquement ;
-- ne publiez pas les sauvegardes de TicketFlow ;
-- utilisez HTTPS pour un serveur accessible en production ;
-- maintenez Debian/Ubuntu, Apache, PHP et MariaDB à jour ;
-- effectuez régulièrement des sauvegardes.
-
-Pour les détails : [SECURITY.md](SECURITY.md).
-
-# Documentation
-
-La documentation complète est disponible ici :
-
-[Documentation TicketFlow](docs/README.md)
-
-Guides principaux :
-
-- [Installation](docs/installation.md)
-- [Mise à jour](docs/upgrade.md)
-- [Rôles et permissions](docs/roles-permissions.md)
-- [Workflow des tickets](docs/ticket-workflow.md)
-- [Import CSV / Excel](docs/user-import.md)
-- [Alertes et maintenance](docs/service-alerts-maintenance.md)
-- [Notes de version v1.3.0](docs/release-notes-v130.md)
-- [Récupération de mot de passe](docs/password-recovery.md)
-- [Notes de version v1.2.0](docs/release-notes-v120.md)
-
-# Contribuer
-
-Vous souhaitez corriger un bug, améliorer la documentation ou proposer une fonctionnalité ?
-
-Consultez [CONTRIBUTING.md](CONTRIBUTING.md).
-
-# Version actuelle
-
-**TicketFlow v1.4.0 — Security Update** est la version du code dans la branche `v1.4.0`. La branche `main` conserve V1.3.2 jusqu'à la fusion et la publication officielle de la V1.4.0.
-
-Avant un déploiement en production, une vérification d'installation et de migration reste indispensable.
+Un problème fonctionnel ou une idée d'amélioration peut être publié dans les [Issues GitHub](https://github.com/blueGameTV/TicketFlow/issues). **N'y publiez ni mots de passe, ni informations personnelles, ni détails permettant d'exploiter une faille.**
 
 ---
 
-<p align="center">
-  <strong>TicketFlow</strong><br>
-  Centraliser les demandes IT, suivre leur traitement et simplifier les échanges entre utilisateurs, Managers et Support IT.
-</p>
+<p align="center"><strong>TicketFlow</strong> — Simplifier les demandes informatiques sans sacrifier la sécurité ni la traçabilité.</p>
