@@ -1,7 +1,7 @@
-name: TicketFlow v1.4.0 — syntax and secret-path checks
+name: TicketFlow — stable quality and security checks
 on:
   push:
-    branches: [v1.4.0]
+    branches: [main, v1.4.0]
   pull_request:
     branches: [v1.4.0]
 
@@ -76,6 +76,16 @@ jobs:
           grep -q 'import-groups.php' public/admin-groups.php
           grep -q 'name="member_ids\[\]"' public/admin-group-form.php
           test -s public/import-groups.php
+      - name: Check stable installation documentation and non-root bootstrap
+        run: |
+          set -euo pipefail
+          grep -Fq 'curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash' README.md
+          grep -Fq 'exec sudo -- bash -c "$_ticketflow_installer"' install.sh
+          grep -Fq 'main/VERSION' install.sh
+          if grep -Fq 'main/install.sh | sudo bash' README.md; then
+            echo "Old explicit sudo command is not allowed in the README." >&2
+            exit 1
+          fi
       - name: Check installer and updater Bash syntax
         run: |
           set -euo pipefail
