@@ -1,6 +1,33 @@
 <?php
 return [
 
+/* Manager approvals — 1.4.0 */
+'manager_approvals.title' => 'Manager approvals',
+'manager_approvals.subtitle' => 'N+1 approvals and final decisions',
+'manager_approvals.pending' => 'Pending',
+'manager_approvals.approved' => 'Approved',
+'manager_approvals.rejected' => 'Rejected',
+'manager_approvals.more_info' => 'More information',
+'manager_approvals.pending_count' => 'pending',
+'manager_approvals.history' => 'History',
+'manager_approvals.history_title' => 'Approval history',
+'manager_approvals.to_review' => 'To review',
+'manager_approvals.results' => '{count} result(s)',
+'manager_approvals.empty' => 'No approvals',
+'manager_approvals.empty_pending' => 'No pending decisions.',
+'manager_approvals.empty_history' => 'No approval history to display.',
+'manager_approvals.requested_by' => 'Requested by',
+'manager_approvals.then' => 'Then',
+'manager_approvals.n1_done' => 'N+1 already approved',
+'manager_approvals.step_one' => 'Step 1',
+'manager_approvals.step_two' => 'Step 2',
+'manager_approvals.decision' => 'Decision',
+'manager_approvals.awaiting_reply' => 'Waiting for your response',
+'manager_approvals.no_comment' => 'No comment',
+'manager_approvals.reply' => 'Reply',
+'manager_approvals.view' => 'View',
+
+
 /* TicketFlow v1.4.0 — dashboard / analytics */
 'dashboard.analytics.kicker' => 'Activity',
 'dashboard.analytics.title' => 'Ticket distribution',
