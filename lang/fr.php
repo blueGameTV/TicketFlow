@@ -1,5 +1,23 @@
 <?php
 return [
+/* MFA challenge translations — v1.4.0 */
+'mfa_challenge.form_expired' => 'Formulaire expiré.',
+'mfa_challenge.code_invalid' => 'Code invalide, déjà utilisé ou temporairement bloqué.',
+'mfa_challenge.unavailable' => 'La validation MFA est momentanément indisponible.',
+'mfa_challenge.title' => 'Vérification MFA',
+'mfa_challenge.back' => 'Retour à la connexion',
+'mfa_challenge.kicker' => 'Vérification d’identité',
+'mfa_challenge.heading' => 'Sécurisez votre connexion.',
+'mfa_challenge.subtitle' => 'Entrez le code à six chiffres de votre application d’authentification, ou un code de récupération disponible.',
+'mfa_challenge.code_label' => 'Code d’authentification',
+'mfa_challenge.help' => 'Ce code change régulièrement. Ne le communiquez à personne.',
+'mfa_challenge.verify' => 'Vérifier et continuer',
+'mfa_challenge.aside_heading' => 'Une étape supplémentaire pour protéger vos données.',
+'mfa_challenge.aside_text' => 'TicketFlow protège les informations de votre organisation avec un contrôle d’accès renforcé.',
+'mfa_challenge.feature_totp' => 'Validation par application TOTP',
+'mfa_challenge.feature_recovery' => 'Codes de récupération individuels',
+'mfa_challenge.feature_session' => 'Session sécurisée après vérification',
+
 
 /* Validations Manager — 1.4.0 */
 'manager_approvals.title' => 'Validations Manager',
