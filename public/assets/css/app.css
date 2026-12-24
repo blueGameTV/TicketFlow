@@ -10768,3 +10768,241 @@ html[data-theme="dark"] .sidebar .nav-item.active[href="about.php"] i {
   .tf-dash-layout-v140 .tf-dash-chart-body { grid-template-columns: 1fr !important; justify-items: center !important; }
   .tf-dash-layout-v140 .tf-dash-legend { max-width: 260px !important; }
 }
+
+
+/* ===========================================================
+   TicketFlow v1.4.0 — FIX15 / dashboard sketch, active nav,
+   recovery page. Single CSS bundle, responsive + dark mode.
+   =========================================================== */
+
+/* One consistent active treatment across the whole sidebar,
+   including nested navigation, without bright full-size pills. */
+.sidebar .sidebar-nav .nav-item.active,
+.sidebar .sidebar-group-links .nav-item.active,
+html[data-theme="light"] .sidebar .sidebar-nav .nav-item.active,
+html[data-theme="dark"] .sidebar .sidebar-nav .nav-item.active {
+  background: rgba(136,172,210,.12) !important;
+  color: #f0f5fb !important;
+  border: 0 !important;
+  border-left: 2px solid #85b3ea !important;
+  border-radius: 3px 7px 7px 3px !important;
+  box-shadow: none !important;
+  font-weight: 650 !important;
+  transform: none !important;
+}
+.sidebar .sidebar-nav .nav-item.active i,
+.sidebar .sidebar-group-links .nav-item.active i { color: #a4cafa !important; }
+.sidebar .sidebar-nav .nav-item.active:hover,
+.sidebar .sidebar-group-links .nav-item.active:hover { background: rgba(136,172,210,.19) !important; }
+.sidebar .sidebar-nav .nav-item.active:focus-visible { outline: 2px solid #9cc4fa !important; outline-offset: 1px; }
+
+/* Remove only the unwanted search-box surface fill. */
+.global-search-box { background: transparent !important; }
+.global-search-box:focus-within { background: transparent !important; }
+
+/* Dashboard follows supplied layout: top greeting, narrow KPIs
+   left and analytics right, then three equal work panels. */
+.tf-dash-header.dashboard-hero-v013 {
+  min-height: 0 !important;
+  padding: 18px 20px !important;
+  margin-bottom: 15px !important;
+}
+.tf-dashboard-main.tf-dash-layout-v140 {
+  display: grid !important;
+  grid-template-columns: minmax(168px, 210px) minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  gap: 14px !important;
+  margin: 0 !important;
+}
+.tf-dash-layout-v140 > .tf-dash-summary.metric-grid-v013 {
+  display: flex !important;
+  flex-direction: column !important;
+  align-self: stretch !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  padding: 5px 12px !important;
+  border: 1px solid var(--tf-border, #dce3ed) !important;
+  border-radius: 12px !important;
+  background: var(--tf-surface, #fff) !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013 {
+  display: flex !important;
+  flex: 1 1 0 !important;
+  min-height: 62px !important;
+  padding: 10px 4px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--tf-border, #e1e6ed) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:last-child { border-bottom: 0 !important; }
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:hover {
+  background: var(--tf-surface-soft, #f8fafc) !important;
+  border-bottom-color: var(--tf-border, #e1e6ed) !important;
+}
+.tf-dash-summary .metric-icon-v013 { flex: 0 0 32px !important; width: 32px !important; height: 32px !important; border-radius: 8px !important; }
+.tf-dash-summary .metric-value-v013 { font-size: 1.35rem !important; }
+.tf-dash-summary .metric-card-v013 h2 { font-size: .73rem !important; margin-top: 1px !important; }
+.tf-dash-layout-v140 .tf-dash-analytics.tf-dash-v140 { min-width: 0; gap: 8px !important; }
+.tf-dash-layout-v140 .tf-dash-charts.has-priority {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 12px !important;
+  flex: 1 1 auto !important;
+  align-items: stretch !important;
+}
+.tf-dash-layout-v140 .tf-dash-chart-card { min-height: 255px !important; }
+.tf-dash-layout-v140 .tf-dash-chart-body {
+  grid-template-columns: minmax(0,1fr) !important;
+  justify-items: center !important;
+  align-content: center !important;
+  gap: 10px !important;
+  padding: 13px 15px 18px !important;
+}
+.tf-dash-layout-v140 .tf-dash-donut {
+  width: min(100%, 138px) !important;
+  margin: 0 auto !important;
+}
+.tf-dash-layout-v140 .tf-dash-legend {
+  width: min(100%, 250px) !important;
+  gap: 6px !important;
+  margin: 0 auto;
+}
+.tf-dash-layout-v140 .tf-dash-legend-row { font-size: .73rem !important; }
+
+/* Three columns on wide screens: created / assigned / quick access.
+   Manager retains approvals in middle column. */
+.tf-dash-worklists.tf-dash-lower { margin: 15px 0 0 !important; gap: 8px !important; }
+.tf-dash-worklists .tf-dash-lists {
+  display: grid !important;
+  grid-template-columns: repeat(3,minmax(0,1fr)) !important;
+  align-items: stretch !important;
+  gap: 12px !important;
+}
+.tf-dash-worklists .tf-dash-lists > * { min-width: 0; margin: 0 !important; }
+.tf-dash-worklists .tf-dash-list-card { min-height: 260px !important; height: 100%; }
+.tf-dash-worklists .tf-dash-empty { min-height: 175px !important; }
+.tf-dash-worklist-actions.tf-dash-shortcuts.dashboard-actions-panel {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100%;
+  min-height: 260px;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden;
+  box-shadow: none !important;
+}
+.tf-dash-worklist-actions .panel-heading-v013 {
+  padding: 16px 18px !important;
+  margin: 0 !important;
+  min-height: 57px !important;
+  border-bottom: 1px solid var(--tf-border, #e1e6ed);
+}
+.tf-dash-worklist-actions .panel-heading-v013 .eyebrow { display: none !important; }
+.tf-dash-worklist-actions .panel-heading-v013 h2 { margin: 0 !important; font-size: .87rem !important; font-weight: 720 !important; }
+.tf-dash-worklist-actions .quick-action-grid-v013 {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 6px 12px 12px !important;
+}
+.tf-dash-worklist-actions .quick-action-v013 {
+  width: 100%;
+  min-height: 42px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--tf-border, #e1e6ed) !important;
+  border-radius: 0 !important;
+  padding: 7px 5px !important;
+  background: transparent !important;
+}
+.tf-dash-worklist-actions .quick-action-v013:last-child { border-bottom: 0 !important; }
+.tf-dash-worklist-actions .quick-action-v013:hover { background: var(--tf-surface-soft, #f8fafc) !important; }
+.tf-dash-worklist-actions .quick-action-v013 > span { width: 29px !important; height: 29px !important; flex-basis: 29px !important; }
+.tf-dash-worklist-actions .quick-action-v013 strong { font-size: .75rem !important; }
+
+/* Password recovery: one clear security journey, like login.php,
+   with its own dark-compatible two-panel composition. */
+body.tf-recovery-page.tf-recovery-pro {
+  --tf-recovery-panel: #172941;
+  background: #11233d !important;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.tf-recovery-pro .tf-recovery-layout {
+  display: grid !important;
+  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+  width: 100% !important;
+  min-height: 100vh !important;
+  max-width: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  align-items: stretch !important;
+}
+.tf-recovery-pro .tf-recovery-brand {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  padding: clamp(32px, 5vw, 82px);
+  color: #fff;
+  background: linear-gradient(155deg,#173456,#164b82);
+  position: relative;
+}
+.tf-recovery-brand .tf-recovery-logo { display: inline-flex; gap: 12px; align-items: center; font-size: 1.1rem; font-weight: 750; }
+.tf-recovery-brand .tf-recovery-logo i { display: grid; width: 42px; height: 42px; place-items: center; border-radius: 11px; background: #3465de; }
+.tf-recovery-brand h2 { color: #fff; font-size: clamp(1.7rem, 3vw, 2.8rem); max-width: 520px; letter-spacing: -.04em; line-height: 1.12; }
+.tf-recovery-brand p { color: #d3e2f5; font-size: .96rem; line-height: 1.65; max-width: 440px; }
+.tf-recovery-pro .tf-recovery-form-side { display: grid; place-items: center; padding: 34px 22px; background: #f4f6fb; min-width: 0; }
+.tf-recovery-pro .tf-recovery-card {
+  width: min(100%, 510px) !important;
+  max-width: 510px !important;
+  margin: 0 !important;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border-radius: 15px !important;
+  border: 1px solid #e0e6f0 !important;
+  background: #fff !important;
+  box-shadow: 0 18px 56px rgba(13, 30, 52, .09) !important;
+}
+.tf-recovery-pro .tf-recovery-heading h1 { font-size: clamp(1.55rem,2vw,2rem); letter-spacing: -.03em; }
+.tf-recovery-pro .tf-recovery-choice-grid { grid-template-columns: 1fr !important; gap: 12px; }
+.tf-recovery-pro .tf-recovery-choice { min-height: 92px; }
+.tf-recovery-pro .tf-recovery-method-head { margin: 17px 0; }
+.tf-recovery-pro .auth-back { display: inline-flex; margin-bottom: 22px; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-form-side { background: #111d30; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-card {
+  background: #1b2b43 !important;
+  border-color: #3a4e6d !important;
+  box-shadow: 0 18px 56px rgba(0,0,0,.2) !important;
+  color: #eff4fc !important;
+}
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-heading h1,
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-method-head h2,
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-choice strong { color: #edf3fd !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-choice { background: #223751 !important; border-color: #455977 !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-heading p,
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-method-head p { color: #b6c4d9 !important; }
+
+@media (max-width: 1250px) {
+  .tf-dashboard-main.tf-dash-layout-v140 { grid-template-columns: minmax(145px,190px) minmax(0,1fr) !important; }
+  .tf-dash-worklists .tf-dash-lists { grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+  .tf-dash-worklists .tf-dash-worklist-actions { grid-column: 1 / -1; min-height: 0; }
+  .tf-dash-worklist-actions .quick-action-grid-v013 { display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; }
+}
+@media (max-width: 960px) {
+  .tf-dashboard-main.tf-dash-layout-v140 { grid-template-columns: 1fr !important; }
+  .tf-dash-layout-v140 > .tf-dash-summary.metric-grid-v013 { flex-direction: row !important; display: grid !important; grid-template-columns: repeat(2,minmax(0,1fr)) !important; gap: 4px 12px !important; }
+  .tf-dash-layout-v140 .tf-dash-summary .metric-card-v013 { border-bottom: 0 !important; }
+  .tf-recovery-pro .tf-recovery-layout { grid-template-columns: 1fr; }
+  .tf-recovery-pro .tf-recovery-brand { padding: 32px 26px; gap: 10px; }
+  .tf-recovery-brand h2 { font-size: 1.55rem; }
+  .tf-recovery-brand p { margin: 0; }
+}
+@media (max-width: 680px) {
+  .tf-dash-layout-v140 .tf-dash-charts.has-priority,
+  .tf-dash-worklists .tf-dash-lists { grid-template-columns: 1fr !important; }
+  .tf-dash-worklists .tf-dash-worklist-actions { grid-column: auto; }
+  .tf-dash-worklist-actions .quick-action-grid-v013 { grid-template-columns: 1fr !important; }
+  .tf-recovery-pro .tf-recovery-form-side { padding: 22px 14px; }
+  .tf-recovery-pro .tf-recovery-card { padding: 22px 17px !important; }
+}
