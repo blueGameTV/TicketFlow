@@ -1,5 +1,14 @@
 <?php
 return [
+'groups.form.information' => 'Group information',
+'groups.form.description' => 'Group name, manager and availability.',
+'groups.form.manager_required' => 'Select an active Manager to lead this group.',
+'groups.form.name' => 'Group name',
+'groups.form.name_example' => 'Example: Sales',
+'groups.form.manager' => 'Responsible Manager',
+'groups.form.manager_hint' => 'Only active Managers can be assigned to groups.',
+'groups.form.active' => 'Active group',
+
 'groups.export.title' => 'Export groups',
 'groups.export.csv' => 'Download CSV',
 'groups.export.xlsx' => 'Download Excel workbook',
