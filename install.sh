@@ -1,4 +1,26 @@
 #!/usr/bin/env bash
+# TicketFlow V1.4.0 — bootstrap non privilégié.
+# L'utilisateur lance "curl .../install.sh | bash" sans sudo explicite.
+# Installation Apache/MariaDB : privilèges root toujours nécessaires.
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+  printf '%s\n' '' 'TicketFlow nécessite une autorisation administrateur pour configurer le serveur.'
+  if ! command -v sudo >/dev/null 2>&1; then
+    printf '%s\n' 'Aucun mécanisme d’élévation disponible. Ouvrez une session administrateur (su -) et relancez la commande.' >&2
+    exit 1
+  fi
+  if ! command -v curl >/dev/null 2>&1; then
+    printf '%s\n' 'curl est nécessaire pour télécharger le programme d’installation.' >&2
+    exit 1
+  fi
+  # L'exécution depuis un tube ne permet pas de rejouer bash "$0".
+  # Le programme complet est récupéré par HTTPS puis relancé avec privilèges.
+  _ticketflow_installer="$(curl --proto '=https' --tlsv1.2 -fsSL --retry 2 'https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/install.sh')" || {
+    printf '%s\n' 'Téléchargement de l’installateur impossible. Aucune modification du système.' >&2
+    exit 1
+  }
+  exec sudo -- bash -c "$_ticketflow_installer"
+fi
+
 set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
@@ -51,7 +73,7 @@ on_failure() {
 }
 trap 'on_failure "$LINENO" "$?"' ERR
 
-[[ "$EUID" -eq 0 ]] || { printf 'Utilisez sudo bash install.sh\n' >&2; exit 1; }
+[[ "$EUID" -eq 0 ]] || { printf 'Des droits administrateur sont nécessaires.\n' >&2; exit 1; }
 mkdir -p "$LOG_DIR"
 chmod 700 "$LOG_DIR"
 touch "$LOG_FILE"
@@ -288,7 +310,7 @@ esac
 say "Création du compte Administrateur"
 printf '  Définissez le premier compte de votre entreprise.\n'
 if [[ -r /dev/tty ]]; then
-  # Sous curl | sudo bash, stdin est le script ; /dev/tty est le clavier.
+  # Depuis curl | bash, stdin contient le script ; /dev/tty reste le clavier.
   php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Compte Administrateur non créé. Reprenez avec : sudo php $APP_DIR/scripts/setup-admin.php"
   ok "Premier compte Administrateur créé."
   # Une fois tous les contrôles et la création du compte réussis,
