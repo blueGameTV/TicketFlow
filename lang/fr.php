@@ -1,5 +1,9 @@
 <?php
 return [
+'groups.export.title' => 'Exporter les groupes',
+'groups.export.csv' => 'Télécharger le CSV',
+'groups.export.xlsx' => 'Télécharger le fichier Excel',
+
 'about.release_branch' => 'Branche V1.4.0 — validation en cours',
 'dashboard.lists.assigned_personal' => 'Mes tickets pris en charge',
 
