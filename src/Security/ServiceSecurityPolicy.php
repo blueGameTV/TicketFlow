@@ -15,6 +15,14 @@ final class ServiceSecurityPolicy {
     }
     public static function mfaRequiredForUser(PDO $pdo, array $user): bool {
         if (self::mfaRequired($pdo)) return true;
+        // Admin-only per-account switch. Read it directly from the database
+        // so an already-open session cannot bypass a newly enabled policy.
+        $id = (int)($user['id'] ?? 0);
+        if ($id > 0) {
+            $stmt = $pdo->prepare('SELECT mfa_required FROM users WHERE id=:uid LIMIT 1');
+            $stmt->execute(['uid' => $id]);
+            if ((int)$stmt->fetchColumn() === 1) return true;
+        }
         $role = (string)($user['role'] ?? '');
         $byRole = ['Administrateur'=>'security_mfa_required_admin','IT'=>'security_mfa_required_it','Manager'=>'security_mfa_required_manager'];
         return isset($byRole[$role]) && self::get($pdo,$byRole[$role],'0') === '1';
