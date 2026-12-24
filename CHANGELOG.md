@@ -24,6 +24,7 @@
 - Refonte des pages Connexion, Vérification MFA et Assistance aux accès.
 - Réorganisation responsive de la sidebar et des menus Statut/Importance.
 - Harmonisation des pages Dashboard, À propos et Paramètres.
+- **Dashboard V1.4.0** : listes de tickets créés, prises en charge IT et validations Manager en attente ; graphiques en anneau des états des tickets pour tous les rôles et des niveaux d'importance pour Administrateur/IT, avec filtrage selon les droits.
 - Ajout de codes d'erreur et d'informations de diagnostic.
 - Consolidation de l'interface autour de `public/assets/css/app.css`.
 
