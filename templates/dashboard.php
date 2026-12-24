@@ -204,7 +204,7 @@ $dashboardPriorityParts = array_map(static function (array $item) use ($dashboar
 $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value'));
 ?>
 <section class="dashboard-hero-v013 tf-dash-header" aria-label="<?= htmlspecialchars(t('nav.dashboard')) ?>">
-    <div class="tf-dash-header-copy"><span class="eyebrow"><?= htmlspecialchars(t('role.'.$role)) ?></span><h1><?= htmlspecialchars(t('dashboard.hello', ['name'=>$user['firstname']])) ?></h1><p><?= htmlspecialchars(t('dashboard.overview')) ?></p></div>
+    <div class="tf-dash-header-copy"><span class="eyebrow"><?= htmlspecialchars(t('role.' . $role)) ?></span><h1><?= htmlspecialchars(t('nav.dashboard')) ?></h1></div>
     <?php if (in_array($role,['Collaborateur','Manager'],true)): ?><a class="btn primary" href="ticket-create.php"><i class="fa-solid fa-plus"></i> <?= htmlspecialchars(t('nav.new_ticket')) ?></a><?php endif; ?>
 </section>
 
