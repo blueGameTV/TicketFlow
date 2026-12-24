@@ -1,91 +1,83 @@
-# Installer TicketFlow V1.4.0
+# Installer TicketFlow 1.4.0
 
-L'installation de TicketFlow est conçue pour être effectuée **sans connaître Git, PHP, Apache ou MariaDB**. L'assistant se charge de configurer les composants nécessaires sur une machine compatible.
+Ce guide s'adresse aussi bien à une personne qui découvre Linux qu'à un administrateur système.
 
 ## Avant de commencer
 
-Il vous faut uniquement :
+TicketFlow s'installe sur une machine ou une **VM dédiée**, de préférence sous **Debian 13 (Trixie)**, avec une connexion Internet, le programme `curl` et un compte disposant de droits administrateur.
 
-- un serveur ou une machine virtuelle **Debian 13 (Trixie)**, avec accès Internet ;
-- un compte autorisé à exécuter `sudo` ;
-- un serveur dédié à TicketFlow (l'assistant refuse d'écraser un autre site ou une installation existante).
+Il n'est pas nécessaire de connaître Git, PHP ou MariaDB : l'assistant installe et configure automatiquement les composants compatibles.
 
-> **PHP 8.4 est requis.** Sur une distribution qui ne fournit pas cette version, l'assistant affiche une explication et s'arrête. Debian 13 est donc le choix recommandé pour les premiers tests.
+> **Droits administrateur :** l'installation modifie le serveur et doit être autorisée par le système. La commande ci-dessous ne contient pas de préfixe d'élévation des droits ; si nécessaire, le programme demande automatiquement les autorisations du compte administrateur. Si votre système n'autorise pas cette opération, connectez-vous d'abord en tant qu'administrateur du serveur.
 
-## 1. Télécharger l'installateur
+## Installation simple — une commande
 
-Depuis la branche GitHub V1.4.0, ouvrez le fichier [install.sh](https://github.com/blueGameTV/TicketFlow/blob/v1.4.0/install.sh), puis cliquez sur **Raw** pour l'enregistrer sous le nom `install.sh` sur votre machine Debian.
-
-L'utilisateur n'a **pas besoin d'installer Git ou de cloner le dépôt**. TicketFlow sera téléchargé directement comme une archive HTTPS pendant l'installation.
-
-## 2. Lancer l'installation
-
-Dans le terminal, ouvrez le dossier où se trouve le fichier téléchargé et lancez :
+Après la publication de la version 1.4.0 sur la branche stable `main` :
 
 ```bash
-sudo bash install.sh
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash
 ```
 
-L'assistant va vérifier le serveur, installer les dépendances disponibles via `apt`, récupérer les fichiers TicketFlow, configurer la base de données et Apache, appliquer les migrations puis contrôler le fonctionnement.
+**Cette commande installe la version présente sur `main` au moment de son exécution.** Tant que la mise en production de 1.4.0 n'est pas terminée, `main` peut encore contenir 1.3.2.
 
-Les commandes techniques ne sont pas affichées en continu : elles sont conservées dans un journal réservé à l'administrateur dans `/var/log/ticketflow/`.
+Le script vérifie la distribution, installe Apache/MariaDB/PHP, récupère TicketFlow par archive HTTPS sans Git, prépare la base de données, applique les migrations et configure le serveur. Il demande ensuite le premier compte Administrateur dans le terminal, puis ouvre la console **TFMC**.
 
-## 3. Créer le premier Administrateur
+L'assistant refuse d'écraser une installation existante ou un autre site qu'il ne peut pas gérer sans risque.
 
-À la fin de l'installation interactive, l'assistant demande directement votre prénom, votre nom, un identifiant, une adresse e-mail et un mot de passe.
+### Installer depuis la branche de test 1.4.0 avant sa publication
 
-Le mot de passe est masqué et doit respecter les exigences de sécurité de V1.4.0. Vous n'avez **aucune autre commande à taper**.
-
-Si cette dernière étape a été interrompue, reprenez-la localement avec :
+Sur une VM de test dédiée uniquement :
 
 ```bash
-sudo php /var/www/ticketflow/scripts/setup-admin.php
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/install.sh | bash
 ```
 
-Le parcours `setup.php?token` n'est plus utilisé.
+Pour une installation d'entreprise, relisez le script avant de l'exécuter : toute commande qui télécharge un script et l'exécute doit provenir d'une source de confiance.
 
-## 4. Accéder à TicketFlow
+## Après l'installation
 
-Une fois l'installation réussie, l'assistant affiche l'adresse d'accès à TicketFlow :
+L'adresse affichée ressemble à :
 
 ```text
 http://ADRESSE_IP_DU_SERVEUR/login.php
 ```
 
-Configurez **HTTPS** avant de rendre l'application accessible sur Internet.
+Vous pouvez vous connecter avec l'Administrateur créé. **Configurez HTTPS avant de donner un accès à TicketFlow depuis Internet.** L'installation Apache ne garantit pas la présence d'un certificat TLS valide.
 
-## Mise à jour
+Le journal technique est enregistré sous `/var/log/ticketflow/`.
 
-Sur les installations par archive, Git n'est pas nécessaire. Le gestionnaire de mise à jour crée une sauvegarde avant de récupérer la nouvelle archive.
+## Pour les administrateurs : dépendances
+
+L'installateur utilise automatiquement APT pour installer les paquets adaptés :
+
+| Service | Paquets Debian |
+| --- | --- |
+| Site web | `apache2` |
+| Base de données | `mariadb-server`, `mariadb-client` |
+| Interpréteur | `php`, `php-cli`, `libapache2-mod-php` |
+| Extensions | `php-mysql`, `php-mbstring`, `php-xml`, `php-zip`, `php-curl` |
+| Téléchargement et sécurité | `curl`, `tar`, `openssl`, `ca-certificates` |
+
+PHP **8.4+** et les modules requis (dont PDO MySQL, mbstring et Sodium) doivent être disponibles via la distribution ou son dépôt de paquets compatible.
+
+## Problèmes courants
+
+**La commande curl est introuvable :** un administrateur doit installer l'utilitaire `curl` sur la machine. Sans outil de téléchargement, la commande de lancement ne peut pas fonctionner.
+
+**L'autorisation administrateur est refusée :** le compte ne peut pas installer Apache et MariaDB. Utilisez un compte administrateur ou contactez le responsable de votre serveur.
+
+**Une installation existe déjà :** ne relancez pas l'installateur ; utilisez le système de mise à jour.
+
+**Vous ne pouvez pas accéder à TicketFlow :** vérifiez l'adresse, Apache, le pare-feu, les permissions et le journal d'installation. Ne partagez aucun mot de passe, clé MFA ou fichier de configuration dans une Issue publique.
+
+## Mise à jour d'une installation existante
+
+Depuis une session administrateur du serveur :
 
 ```bash
-sudo bash /var/www/ticketflow/update.sh
+bash /var/www/ticketflow/update.sh
 ```
 
-Le dossier des sauvegardes est `/var/backups/ticketflow/`. Pour une installation plus ancienne utilisant Git, `update.sh` conserve le comportement adapté à cette installation.
+Ne relancez jamais l'installation complète pour mettre à jour. L'outil effectue une sauvegarde avant les migrations ; conservez également une copie indépendante.
 
-La mise à jour par archive ne doit être utilisée en production qu'après validation de la migration et de la restauration sur une copie de test.
-
-## En cas d'erreur
-
-L'assistant explique l'étape qui a échoué et affiche le chemin du fichier de diagnostic. Vous pouvez lire ce journal localement avec :
-
-```bash
-sudo tail -n 80 /var/log/ticketflow/install-*.log
-```
-
-Ne partagez pas publiquement des journaux pouvant contenir des informations sensibles ; masquez les secrets éventuels avant tout signalement.
-
-[Politique de sécurité](../SECURITY.md) · [Plan de validation V1.4.0](v1.4.0/TESTS.fr.md)
-
-## Réparer une installation V1.4.0 déjà effectuée
-
-Si l'installation a affiché « Terminal interactif absent », si `sudo tfmc` est indisponible ou si Apache renvoie **403 Forbidden**, **ne relancez pas `install.sh`** et ne supprimez pas la base.
-
-Le correctif prépare les permissions du serveur web, configure la commande TFMC et vous propose de créer le premier Administrateur sans écraser les données existantes :
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/scripts/repair-install.sh | sudo bash
-```
-
-Il ouvrira ensuite TFMC. L'application doit être accessible via `http://IP_DU_SERVEUR/login.php` ; configurez HTTPS avant l'exposition sur Internet.
+Consultez [le guide de mise à jour](upgrade.md), [la sécurité](../SECURITY.md) et [le README](../README.md).
