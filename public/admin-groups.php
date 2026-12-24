@@ -63,6 +63,7 @@ require __DIR__ . '/../templates/shared/header.php';
             <a class="btn secondary" href="export-groups.php?format=csv" title="<?= htmlspecialchars(t('groups.export.csv')) ?>"><i class="fa-solid fa-file-csv"></i> CSV</a>
             <a class="btn secondary" href="export-groups.php?format=xlsx" title="<?= htmlspecialchars(t('groups.export.xlsx')) ?>"><i class="fa-solid fa-file-excel"></i> Excel</a>
         </div>
+        <a class="btn secondary" href="import-groups.php"><i class="fa-solid fa-file-import"></i> <?= htmlspecialchars(t('groups.import.title')) ?></a>
         <a class="btn primary" href="admin-group-form.php"><i class="fa-solid fa-plus"></i> <?= htmlspecialchars(t('groups.create')) ?></a>
     </div>
 </section>
