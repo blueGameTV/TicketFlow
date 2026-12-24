@@ -42,12 +42,9 @@ if ($translator->locale() === 'en' && empty($GLOBALS['ticketflow_i18n_buffer_sta
     <title><?= htmlspecialchars($pageTitle ?? 'Dashboard') ?> - <?= htmlspecialchars($appName) ?></title>
     <link rel="preconnect" href="https://cdnjs.cloudflare.com">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/app.css?v=1.3.2-responsive-1">
+    <link rel="stylesheet" href="assets/css/app.css?v=1.4.0-css9">
 
-    <link rel="stylesheet" href="assets/css/security-refresh.css?v=1.4.0"> <!-- TF_V140_SERVICES_UI_FIX1 -->
-    <link rel="stylesheet" href="assets/css/enterprise-refresh.css?v=1.4.0-fix6"> <!-- TF_V140_FIX6 -->
-    <link rel="stylesheet" href="assets/css/fix8.css?v=1.4.0-fix8">
-</head>
+    </head>
 <body class="app-body<?= !empty($user['must_change_password']) ? ' tf-forced-password-lock' : '' ?> role-<?= htmlspecialchars(strtolower(str_replace(['é','è','ê','à','ù','ç',' '], ['e','e','e','a','u','c','-'], $role))) ?> sidebar-<?= htmlspecialchars((string) $uiPreferences['sidebar_mode']) ?>">
 <div class="app-shell">
     <aside class="sidebar" id="app-sidebar" aria-label="Navigation principale">
