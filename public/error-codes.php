@@ -27,7 +27,7 @@ $englishErrorCatalog = [
 'TE-108'=>['area'=>'Security','title'=>'Session expired from inactivity','public'=>'Your session has expired. Sign in again.','admin'=>'Check the session idle timeout in Services.'],
 'TE-109'=>['area'=>'Security','title'=>'Invalid MFA or recovery code','public'=>'Your security code is invalid or expired.','admin'=>'Check TOTP validation, clock drift and rate limits.'],
 'TE-207'=>['area'=>'Tickets','title'=>'Ticket presence unavailable','public'=>'The live ticket presence is temporarily unavailable.','admin'=>'Check ticket_view_presence, ticket-presence API and Services policies.'],
-'TE-703'=>['area'=>'UI','title'=>'Dropdown display error','public'=>'A selection menu could not be displayed correctly.','admin'=>'Check custom-selects.js, tf-select-fix7.js and CSS overflow.'],
+'TE-703'=>['area'=>'UI','title'=>'Dropdown display error','public'=>'A selection menu could not be displayed correctly.','admin'=>'Check custom-selects.js portal placement, keyboard handling and app.css dropdown rules.'],
 'TE-803'=>['area'=>'Update','title'=>'Unverified update archive','public'=>'The update archive was rejected.','admin'=>'Check source, SHA-256 and publisher signature when supported.'],
 'TE-804'=>['area'=>'Update','title'=>'Incomplete backup or restore','public'=>'A backup or restore operation requires verification.','admin'=>'Check MariaDB backups, application files and TFMC logs.'],
 'TE-201'=>['area'=>'Tickets','title'=>'Ticket creation failed','public'=>'The ticket could not be created.','admin'=>'Check TicketService, type, category, priority and database state.'],
