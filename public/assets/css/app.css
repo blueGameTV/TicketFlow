@@ -11825,3 +11825,42 @@ html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-method-head { border-b
   body.tf-recovery-pro .tf-recovery-brand h2 { font-size: 1.65rem !important; }
   body.tf-recovery-pro .tf-recovery-form-side { min-height: 0 !important; padding: 28px 17px 45px !important; }
 }
+
+
+/* TicketFlow 1.4.0 — bulk group import, accessible light/dark */
+.tf-group-import-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(265px, .7fr);
+  gap: 18px;
+  align-items: start;
+}
+.tf-group-import-layout > * { min-width: 0; }
+.tf-group-import-main { min-width: 0; }
+.tf-group-import-form { display: flex; flex-direction: column; gap: 12px; }
+.tf-group-import-form > label { font-size: .82rem; font-weight: 680; }
+.tf-group-import-form > input[type="file"] {
+  width: 100%;
+  border: 1px dashed var(--tf-border, #dce3ed);
+  border-radius: 10px;
+  background: var(--tf-surface-soft, #f8fafc);
+  color: var(--tf-text, #172033);
+  padding: 18px;
+}
+.tf-group-import-form > input[type="file"]:focus-visible { outline: 2px solid #6f94e8; }
+.tf-group-import-form > small { color: var(--tf-muted, #718096); font-size: .76rem; }
+.tf-group-import-form .tf-admin-edit-actions { margin-top: 12px; }
+.tf-group-import-help.panel {
+  margin: 0;
+  padding: 22px;
+  border: 1px solid var(--tf-border, #dce3ed);
+  border-radius: 12px;
+  box-shadow: none;
+  background: var(--tf-surface, #fff);
+}
+.tf-group-import-help h2 { font-size: 1rem; margin: 0 0 10px; }
+.tf-group-import-help p { font-size: .79rem; line-height: 1.55; color: var(--tf-muted); }
+.tf-group-import-downloads { display: flex; gap: 9px; margin: 18px 0; flex-wrap: wrap; }
+.tf-group-import-downloads .btn { border-radius: 8px; }
+.tf-group-import-downloads .fa-file-csv { color: #355ec7; }
+.tf-group-import-downloads .fa-file-excel { color: #19815a; }
+@media (max-width: 900px) { .tf-group-import-layout { grid-template-columns: 1fr; } }
