@@ -144,6 +144,20 @@ if ($dashboardStaff) {
     $dashboardAssignedTickets = $dashboardAssignedQuery->fetchAll(PDO::FETCH_ASSOC);
 }
 
+// Collaborateur : liste des tickets personnels déjà pris en charge par le Support IT.
+if ($role === 'Collaborateur') {
+    $dashboardAssignedQuery = $pdo->prepare(
+        'SELECT t.ticket_number, t.title, t.updated_at, ts.code AS status_code, '
+        . 'ts.name AS status_name, CONCAT(assigned.firstname, " ", assigned.lastname) AS assigned_name'
+        . $dashboardTicketBase
+        . ' AND t.requester_id = :d_uid AND t.assigned_it_id IS NOT NULL '
+        . " AND ts.code NOT IN ('resolved','closed','cancelled') "
+        . ' ORDER BY COALESCE(t.assigned_at, t.updated_at) DESC, t.id DESC LIMIT 6'
+    );
+    $dashboardAssignedQuery->execute(['d_uid' => $dashboardUserId]);
+    $dashboardAssignedTickets = $dashboardAssignedQuery->fetchAll(PDO::FETCH_ASSOC);
+}
+
 $dashboardApprovals = [];
 if ($dashboardIsManager) {
     $dashboardApprovalQuery = $pdo->prepare(
@@ -194,6 +208,7 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
     <?php if (in_array($role,['Collaborateur','Manager'],true)): ?><a class="btn primary" href="ticket-create.php"><i class="fa-solid fa-plus"></i> <?= htmlspecialchars(t('nav.new_ticket')) ?></a><?php endif; ?>
 </section>
 
+<div class="tf-dashboard-main">
 <section class="metric-grid-v013">
 <?php foreach ($quickCards as $card): ?>
     <a class="metric-card-v013" href="<?= htmlspecialchars($card['href']) ?>">
@@ -242,6 +257,9 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
         <?php endif; ?>
     </div>
 
+</section>
+</div>
+<section class="tf-dash-v140 tf-dash-lower" aria-label="<?= $dashboardEscape(t('dashboard.lists.title')) ?>">
     <div class="tf-dash-section-heading tf-dash-lists-heading">
         <div><span class="tf-dash-kicker"><?= $dashboardEscape(t('dashboard.lists.kicker')) ?></span><h2><?= $dashboardEscape(t('dashboard.lists.title')) ?></h2></div>
     </div>
@@ -289,6 +307,21 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
                     <span class="tf-dash-ticket-icon is-approval"><i class="fa-solid fa-clipboard-check"></i></span>
                     <span class="tf-dash-ticket-main"><strong><?= $dashboardEscape($approval['title']) ?></strong><small><?= $dashboardEscape($approval['ticket_number']) ?> · <?= $dashboardEscape($approval['requester_name']) ?></small></span>
                     <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-active"><?= $dashboardEscape(t($approval['stage'] === 'target' ? 'dashboard.lists.approval_final' : 'dashboard.lists.approval_n1')) ?></span><time datetime="<?= $dashboardEscape($approval['requested_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $approval['requested_at']))) ?></time></span>
+                </a>
+            <?php endforeach; endif; ?>
+            </div>
+        </section>
+        <?php else: ?>
+        <section class="tf-dash-card tf-dash-list-card">
+            <div class="tf-dash-card-header"><div><h3><?= $dashboardEscape(t('dashboard.lists.assigned_personal')) ?></h3></div><a class="tf-dash-see-all" href="my-tickets.php"><?= $dashboardEscape(t('dashboard.lists.see_all')) ?><i class="fa-solid fa-arrow-right"></i></a></div>
+            <div class="tf-dash-ticket-list">
+            <?php if (!$dashboardAssignedTickets): ?>
+                <div class="tf-dash-empty"><i class="fa-regular fa-circle-check"></i><strong><?= $dashboardEscape(t('dashboard.lists.empty_assigned')) ?></strong></div>
+            <?php else: foreach ($dashboardAssignedTickets as $item): ?>
+                <a class="tf-dash-ticket-row" href="ticket.php?number=<?= rawurlencode((string) $item['ticket_number']) ?>">
+                    <span class="tf-dash-ticket-icon is-assigned"><i class="fa-solid fa-headset"></i></span>
+                    <span class="tf-dash-ticket-main"><strong><?= $dashboardEscape($item['title']) ?></strong><small><?= $dashboardEscape($item['ticket_number']) ?> · <?= $dashboardEscape($item['assigned_name']) ?></small></span>
+                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-active"><?= $dashboardEscape(t('status.' . $item['status_code'])) ?></span></span>
                 </a>
             <?php endforeach; endif; ?>
             </div>
