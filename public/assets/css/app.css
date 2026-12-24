@@ -11864,3 +11864,48 @@ html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-method-head { border-b
 .tf-group-import-downloads .fa-file-csv { color: #355ec7; }
 .tf-group-import-downloads .fa-file-excel { color: #19815a; }
 @media (max-width: 900px) { .tf-group-import-layout { grid-template-columns: 1fr; } }
+
+
+/* UI18.1 — Password recovery application frame.
+   The bounded centered layout avoids two oversized empty half-screens. */
+@media (min-width: 971px) {
+  html body.auth-page.tf-recovery-page.tf-recovery-pro {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    min-height: 100vh !important;
+    padding: clamp(24px, 4.5vh, 68px) clamp(20px, 5vw, 110px) !important;
+    background: #edf2f8 !important;
+  }
+  body.tf-recovery-pro > main.tf-recovery-layout {
+    width: min(100%, 1250px) !important;
+    max-width: 1250px !important;
+    min-height: min(720px, calc(100vh - 90px)) !important;
+    margin: 0 auto !important;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr) !important;
+    border-radius: 20px !important;
+    overflow: hidden !important;
+    box-shadow: 0 30px 85px rgba(31, 51, 79, .13) !important;
+    border: 1px solid rgba(151, 167, 193, .22);
+    background: #f7f9fc;
+  }
+  body.tf-recovery-pro .tf-recovery-brand {
+    min-height: 0 !important;
+  }
+  body.tf-recovery-pro .tf-recovery-form-side {
+    min-height: 0 !important;
+    padding: clamp(30px, 4vw, 68px) !important;
+    background: #f7f9fc !important;
+  }
+  body.tf-recovery-pro .tf-recovery-form-side > .tf-recovery-card {
+    background: #fff !important;
+    box-shadow: 0 12px 35px rgba(24, 43, 74, .065) !important;
+  }
+  html[data-theme="dark"] body.tf-recovery-page.tf-recovery-pro { background: #0e1929 !important; }
+  html[data-theme="dark"] body.tf-recovery-pro > main.tf-recovery-layout {
+    background: #111d30 !important;
+    border-color: #263955;
+    box-shadow: 0 30px 85px rgba(0, 0, 0, .32) !important;
+  }
+  html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-form-side { background: #111d30 !important; }
+}
