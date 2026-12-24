@@ -1,5 +1,25 @@
 <?php
 return [
+/* Group imports */
+'groups.import.title' => 'Import groups',
+'groups.import.subtitle' => 'Add multiple groups by importing a CSV or Excel file.',
+'groups.import.csrf' => 'Session expired: reload the page.',
+'groups.import.file_required' => 'Choose a file to import.',
+'groups.import.file_large' => 'Files must not exceed 2 MB.',
+'groups.import.invalid_type' => 'Only CSV and XLSX files are supported.',
+'groups.import.invalid_file' => 'The file is invalid or too large.',
+'groups.import.invalid_columns' => 'Expected columns: name, manager_email, active.',
+'groups.import.completed' => '{created} groups created, {skipped} existing groups skipped.',
+'groups.import.failed' => 'Import cancelled: check group names and active Managers in your file. No groups were created.',
+'groups.import.upload' => 'Import a file',
+'groups.import.upload_help' => 'Safe import: existing groups are not modified.',
+'groups.import.file_label' => 'CSV or Excel (.xlsx) file',
+'groups.import.file_hint' => '2 MB maximum. Managers must already exist and be active.',
+'groups.import.submit' => 'Import groups',
+'groups.import.template' => 'Import template',
+'groups.import.template_help' => 'Download a template with the group name, Manager email and status.',
+'groups.import.safety' => 'Existing groups are skipped and members are not moved. Open a group to select multiple members.',
+
 /* Groups + per-account security settings */
 'groups.form.edit_title' => 'Edit group',
 'groups.form.create_title' => 'Create group',
