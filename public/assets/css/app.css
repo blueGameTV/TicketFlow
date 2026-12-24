@@ -11302,3 +11302,239 @@ html[data-theme="dark"] .tf-dash-v140 .tf-dash-card {
   }
   body.tf-recovery-pro .tf-recovery-heading { grid-template-columns: 42px minmax(0,1fr) !important; gap: 11px !important; }
 }
+
+
+/* ============================================================
+ * TicketFlow v1.4.0 · UI17 final polish (single app.css)
+ * ============================================================ */
+
+/* Dashboard — explicitly align the ring left and its labels right.
+   Overrides the prior FIX15 stacked layout at desktop widths. */
+@media (min-width: 1051px) {
+  .tf-dashboard-main.tf-dash-layout-v140 .tf-dash-analytics .tf-dash-chart-body {
+    display: grid !important;
+    grid-template-columns: minmax(116px, .75fr) minmax(120px, 1fr) !important;
+    grid-template-rows: 1fr !important;
+    align-items: center !important;
+    justify-items: stretch !important;
+    gap: clamp(10px, 1.4vw, 22px) !important;
+    min-height: 210px !important;
+    padding: 18px !important;
+  }
+  .tf-dashboard-main.tf-dash-layout-v140 .tf-dash-analytics .tf-dash-donut {
+    width: clamp(110px, 10vw, 160px) !important;
+    height: auto !important;
+    max-width: 160px !important;
+    justify-self: center !important;
+    margin: 0 !important;
+  }
+  .tf-dashboard-main.tf-dash-layout-v140 .tf-dash-analytics .tf-dash-legend {
+    justify-self: stretch !important;
+    align-self: center !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    width: 100% !important;
+    margin: 0 !important;
+    gap: 10px !important;
+  }
+  .tf-dashboard-main.tf-dash-layout-v140 .tf-dash-analytics .tf-dash-legend-row {
+    display: grid !important;
+    grid-template-columns: 10px minmax(0, 1fr) auto !important;
+    gap: 8px !important;
+    align-items: center !important;
+    font-size: .75rem !important;
+  }
+  .tf-dashboard-main.tf-dash-layout-v140 .tf-dash-analytics .tf-dash-legend-row strong {
+    justify-self: end !important;
+    font-variant-numeric: tabular-nums;
+  }
+}
+@media (min-width: 681px) and (max-width: 1050px) {
+  .tf-dash-layout-v140 .tf-dash-chart-body {
+    grid-template-columns: minmax(115px, 160px) minmax(0,1fr) !important;
+    justify-items: stretch !important;
+  }
+}
+
+/* KPI icons: semantic accent colors visible on both themes.
+   Order is open / unassigned / critical / approvals. */
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:nth-child(1) .metric-icon-v013 {
+  color: #2563eb !important;
+  background: #e7efff !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:nth-child(2) .metric-icon-v013 {
+  color: #8b5cf6 !important;
+  background: #f0eaff !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:nth-child(3) .metric-icon-v013 {
+  color: #c2410c !important;
+  background: #ffedd5 !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:nth-child(4) .metric-icon-v013 {
+  color: #047857 !important;
+  background: #d7f6e8 !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013 {
+  border-inline: 0 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] .tf-dash-layout-v140 .tf-dash-summary .metric-icon-v013 {
+  filter: saturate(.9);
+}
+
+/* Password recovery — remove repeated headings and narrow fake columns.
+   Brand is a supporting panel; one clear heading and CTA on the right. */
+body.tf-recovery-pro > main.tf-recovery-layout {
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr) !important;
+}
+body.tf-recovery-pro .tf-recovery-brand {
+  justify-content: center !important;
+  gap: 28px !important;
+  padding: clamp(32px, 4vw, 68px) !important;
+}
+body.tf-recovery-pro .tf-recovery-brand-content {
+  margin: 0 !important;
+  padding: 24px 0 0 !important;
+  gap: 16px !important;
+}
+body.tf-recovery-pro .tf-recovery-brand h2 {
+  max-width: 490px !important;
+  font-size: clamp(1.9rem, 2.4vw, 2.65rem) !important;
+  line-height: 1.17 !important;
+}
+body.tf-recovery-pro .tf-recovery-brand p {
+  max-width: 440px !important;
+  font-size: .92rem !important;
+  line-height: 1.6 !important;
+}
+body.tf-recovery-pro .tf-recovery-brand-bottom { display: none !important; }
+body.tf-recovery-pro .tf-recovery-form-side { padding: clamp(25px, 4vw, 68px) !important; }
+body.tf-recovery-pro .tf-recovery-form-side > .tf-recovery-card {
+  width: min(100%, 545px) !important;
+  padding: clamp(24px, 3vw, 34px) !important;
+}
+body.tf-recovery-pro .tf-recovery-heading {
+  grid-template-columns: 42px minmax(0,1fr) !important;
+  gap: 13px !important;
+  margin-bottom: 20px !important;
+}
+body.tf-recovery-pro .tf-recovery-icon {
+  width: 42px !important; height: 42px !important;
+}
+body.tf-recovery-pro .tf-recovery-heading h1 {
+  font-size: clamp(1.25rem, 1.7vw, 1.65rem) !important;
+}
+body.tf-recovery-pro .tf-recovery-choice-grid > .tf-recovery-choice {
+  min-height: 90px !important;
+  padding: 14px 16px !important;
+  box-shadow: none !important;
+}
+body.tf-recovery-pro .tf-recovery-choice > span:not(.tf-recovery-choice-icon) {
+  font-size: .75rem !important;
+  line-height: 1.45 !important;
+}
+@media (max-width: 1000px) {
+  body.tf-recovery-pro > main.tf-recovery-layout { grid-template-columns: 1fr !important; }
+  body.tf-recovery-pro .tf-recovery-brand { padding: 26px !important; gap: 12px !important; }
+  body.tf-recovery-pro .tf-recovery-brand-content { padding: 0 !important; gap: 7px !important; }
+  body.tf-recovery-pro .tf-recovery-brand h2 { font-size: 1.55rem !important; }
+  body.tf-recovery-pro .tf-recovery-form-side { min-height: 0 !important; padding: 26px 18px !important; }
+}
+
+/* Professional administration forms — flat sectioned panels, aligned
+   fields, calm action bars, strong focus and adaptive columns. */
+.tf-admin-edit-heading.page-heading {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  gap: 18px !important;
+  padding: 19px 23px !important;
+  border-radius: 12px !important;
+}
+.tf-admin-edit-heading h1 { font-size: clamp(1.3rem, 1.65vw, 1.85rem) !important; }
+.tf-admin-edit-heading p { max-width: 620px; font-size: .8rem; }
+.tf-admin-user-editor { display: grid !important; gap: 16px !important; }
+.tf-admin-edit-panel {
+  margin: 0 !important;
+  padding: 24px !important;
+  border-radius: 12px !important;
+  border: 1px solid var(--tf-border) !important;
+  box-shadow: none !important;
+  background: var(--tf-surface) !important;
+}
+.tf-admin-edit-panel .form-section-heading {
+  margin: 0 0 20px !important;
+  padding: 0 0 16px !important;
+  border-bottom: 1px solid var(--tf-border);
+  align-items: center !important;
+}
+.tf-admin-edit-panel .form-section-heading h2 {
+  font-size: 1rem !important; font-weight: 720 !important; margin: 0 0 3px !important;
+}
+.tf-admin-edit-panel .form-section-heading p {
+  color: var(--tf-muted) !important; font-size: .77rem !important; margin: 0 !important;
+}
+.tf-admin-edit-panel .form-section-icon {
+  flex: 0 0 40px !important; width: 40px !important; height: 40px !important;
+  border-radius: 10px !important;
+}
+.tf-admin-edit-panel .form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 18px 22px !important;
+}
+.tf-admin-edit-panel .field { min-width: 0; display: flex; flex-direction: column; gap: 7px; }
+.tf-admin-edit-panel .field.span-2,
+.tf-admin-edit-panel .field.switch-field.span-2,
+.tf-admin-edit-panel .form-actions.span-2 { grid-column: 1 / -1 !important; }
+.tf-admin-edit-panel .field > label { font-weight: 650; font-size: .8rem; }
+.tf-admin-edit-panel .field > small { font-size: .74rem; line-height: 1.45; color: var(--tf-muted); }
+.tf-admin-edit-panel .field > input:not([type="checkbox"]),
+.tf-admin-edit-panel .field > select {
+  min-height: 43px !important;
+  width: 100% !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+}
+.tf-admin-edit-panel .field > input:focus-visible,
+.tf-admin-edit-panel .field > select:focus-visible {
+  outline: 2px solid var(--tf-primary, #3565d4);
+  outline-offset: 1px;
+}
+.tf-admin-edit-panel .switch-row {
+  border-radius: 9px !important; min-height: 60px !important;
+}
+.tf-admin-edit-actions {
+  display: flex !important;
+  justify-content: flex-end !important;
+  align-items: center !important;
+  gap: 10px !important;
+  margin-top: 0 !important;
+  padding: 17px 20px !important;
+  border-radius: 10px !important;
+  border: 1px solid var(--tf-border) !important;
+  background: var(--tf-surface) !important;
+}
+.tf-admin-danger-zone {
+  margin-top: 25px !important;
+  border: 1px solid color-mix(in srgb, #ba4b4b 38%, var(--tf-border)) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.admin-groups-heading-actions-v0136,
+.tf-groups-export {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tf-groups-export .btn { border-radius: 8px !important; }
+.tf-groups-export .fa-file-csv { color: #355ec7; }
+.tf-groups-export .fa-file-excel { color: #19815a; }
+@media (max-width: 700px) {
+  .tf-admin-edit-panel { padding: 16px !important; }
+  .tf-admin-edit-panel .form-grid { grid-template-columns: 1fr !important; }
+  .tf-admin-edit-heading.page-heading { flex-wrap: wrap; }
+  .tf-admin-edit-actions { flex-wrap: wrap; }
+  .tf-admin-edit-actions .btn { flex: 1 1 auto; }
+}
