@@ -258,7 +258,7 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
                 <a class="tf-dash-ticket-row" href="ticket.php?number=<?= rawurlencode((string) $item['ticket_number']) ?>">
                     <span class="tf-dash-ticket-icon"><i class="fa-regular fa-file-lines"></i></span>
                     <span class="tf-dash-ticket-main"><strong><?= $dashboardEscape($item['title']) ?></strong><small><?= $dashboardEscape($item['ticket_number']) ?><?= $dashboardStaff ? ' · ' . $dashboardEscape($item['requester_name']) : '' ?></small></span>
-                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-<?= $dashboardEscape(in_array($item['status_code'], ['resolved','closed','cancelled'], true) ? 'done' : ($item['status_code'] === 'new' ? 'new' : 'active')) ?>"><?= $dashboardEscape($item['status_name']) ?></span><time datetime="<?= $dashboardEscape($item['created_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $item['created_at']))) ?></time></span>
+                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-<?= $dashboardEscape(in_array($item['status_code'], ['resolved','closed','cancelled'], true) ? 'done' : ($item['status_code'] === 'new' ? 'new' : 'active')) ?>"><?= $dashboardEscape(t('status.' . $item['status_code'])) ?></span><time datetime="<?= $dashboardEscape($item['created_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $item['created_at']))) ?></time></span>
                 </a>
             <?php endforeach; endif; ?>
             </div>
@@ -273,7 +273,7 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
                 <a class="tf-dash-ticket-row" href="ticket.php?number=<?= rawurlencode((string) $item['ticket_number']) ?>">
                     <span class="tf-dash-ticket-icon is-assigned"><i class="fa-solid fa-headset"></i></span>
                     <span class="tf-dash-ticket-main"><strong><?= $dashboardEscape($item['title']) ?></strong><small><?= $dashboardEscape($item['ticket_number']) ?> · <?= $dashboardEscape($item['assigned_name']) ?></small></span>
-                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-active"><?= $dashboardEscape($item['status_name']) ?></span><time datetime="<?= $dashboardEscape($item['updated_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $item['updated_at']))) ?></time></span>
+                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-active"><?= $dashboardEscape(t('status.' . $item['status_code'])) ?></span><time datetime="<?= $dashboardEscape($item['updated_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $item['updated_at']))) ?></time></span>
                 </a>
             <?php endforeach; endif; ?>
             </div>
