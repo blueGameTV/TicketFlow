@@ -223,6 +223,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sql .= ' WHERE id=:id';
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
+            // Enabling individual MFA invalidates existing authenticated
+            // sessions. The next login will require TOTP enrollment/check.
+            if (empty($before['mfa_required']) && !empty($form['mfa_required'])) {
+                $pdo->prepare('UPDATE user_sessions SET revoked_at=COALESCE(revoked_at,NOW()) WHERE user_id=:uid AND revoked_at IS NULL')
+                    ->execute(['uid' => $id]);
+            }
             $auditService->log((int)$user['id'],'user_updated','user',$id,['before'=>$before,'after'=>$form,'password_reset'=>$password!=='' ]);
             $_SESSION['flash_success'] = 'Utilisateur modifié avec succès.';
         } else {
