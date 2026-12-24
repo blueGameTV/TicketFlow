@@ -9,6 +9,8 @@ if(!in_array($method,['','email','support'],true)) $method='';
 $error=$success=null;
 $identifier=mb_strtolower(trim((string)($_POST['identifier'] ?? $_GET['identifier'] ?? '')));
 $showCodeForm=false;
+$recoveryTheme = (string) ($_COOKIE['ticketflow_theme'] ?? 'light');
+if (!in_array($recoveryTheme, ['light','dark'], true)) $recoveryTheme = 'light';
 
 // Local fallback for newly-added recovery messages.
 // Prevents raw translation keys from being displayed if a language file was not refreshed correctly.
@@ -136,12 +138,19 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
     }
 }
 ?>
-<!doctype html><html lang="<?= htmlspecialchars($translator->locale()) ?>"><head>
+<!doctype html><html lang="<?= htmlspecialchars($translator->locale()) ?>" data-theme="<?= htmlspecialchars($recoveryTheme) ?>"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title><?= htmlspecialchars(t('recovery.page_title')) ?> - <?= htmlspecialchars($appName) ?></title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-<link rel="stylesheet" href="assets/css/app.css?v=1.4.0-fix10">    </head>
-<body class="auth-page tf-recovery-page"><main class="tf-recovery-layout"><section class="tf-recovery-card">
+<link rel="stylesheet" href="assets/css/app.css?v=1.4.0-fix15">    </head>
+<body class="auth-page tf-recovery-page tf-recovery-pro">
+<main class="tf-recovery-layout">
+<aside class="tf-recovery-brand">
+  <div class="tf-recovery-logo"><i class="fa-solid fa-ticket" aria-hidden="true"></i><strong>TicketFlow</strong></div>
+  <h2><?= htmlspecialchars(t('recovery.security')) ?></h2>
+  <p><?= htmlspecialchars(t('recovery.choose_help')) ?></p>
+</aside>
+<div class="tf-recovery-form-side"><section class="tf-recovery-card">
 <a class="auth-back" href="login.php"><i class="fa-solid fa-arrow-left"></i> <?= htmlspecialchars(t('recovery.back_login')) ?></a>
 <header class="tf-recovery-heading"><span class="tf-recovery-icon"><i class="fa-solid fa-key"></i></span><div>
 <span class="eyebrow"><?= htmlspecialchars(t('recovery.security')) ?></span><h1><?= htmlspecialchars(t('recovery.title')) ?></h1>
@@ -172,6 +181,6 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <div class="field-v013"><label for="recovery_code"><?= htmlspecialchars(t('recovery.support_code')) ?></label><input class="tf-six-code-input" id="recovery_code" name="recovery_code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000-000" required><small><?= htmlspecialchars(t('recovery.support_wait_help')) ?></small></div>
 <button class="btn primary full" type="submit"><i class="fa-solid fa-shield-halved"></i> <?= htmlspecialchars(t('recovery.support_verify')) ?></button></form><?php endif; ?>
 <?php endif; ?>
-</section></main><script>
+</section></div></main><script>
 document.addEventListener('input',e=>{if(e.target.id!=='recovery_code')return;const d=e.target.value.replace(/\D/g,'').slice(0,6);e.target.value=d.length>3?d.slice(0,3)+'-'+d.slice(3):d});
 </script></body></html>
