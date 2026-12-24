@@ -59,6 +59,10 @@ require __DIR__ . '/../templates/shared/header.php';
     <div><span class="badge"><i class="fa-solid fa-people-group"></i> <?= htmlspecialchars(t('common.administration')) ?></span><h1><?= htmlspecialchars(t('groups.title')) ?></h1><p><?= htmlspecialchars(t('groups.subtitle')) ?></p></div>
     <div class="admin-groups-heading-actions-v0136">
         <div class="queue-summary"><i class="fa-solid fa-people-roof"></i><div><strong><?= count($groups) ?></strong><span><?= htmlspecialchars(t('common.groups_configured',['count'=>count($groups)])) ?></span></div></div>
+        <div class="tf-groups-export" role="group" aria-label="<?= htmlspecialchars(t('groups.export.title')) ?>">
+            <a class="btn secondary" href="export-groups.php?format=csv" title="<?= htmlspecialchars(t('groups.export.csv')) ?>"><i class="fa-solid fa-file-csv"></i> CSV</a>
+            <a class="btn secondary" href="export-groups.php?format=xlsx" title="<?= htmlspecialchars(t('groups.export.xlsx')) ?>"><i class="fa-solid fa-file-excel"></i> Excel</a>
+        </div>
         <a class="btn primary" href="admin-group-form.php"><i class="fa-solid fa-plus"></i> <?= htmlspecialchars(t('groups.create')) ?></a>
     </div>
 </section>
