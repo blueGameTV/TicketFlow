@@ -1632,7 +1632,6 @@ body.app-body .nav-item.active { background:var(--role-soft, var(--tf-primary-so
     padding: 0 12px;
     border: 1px solid var(--tf-border);
     border-radius: 12px;
-    background: var(--tf-surface-soft);
     transition: .16s ease;
 }
 .global-search-box:focus-within {
