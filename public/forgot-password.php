@@ -142,7 +142,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title><?= htmlspecialchars(t('recovery.page_title')) ?> - <?= htmlspecialchars($appName) ?></title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-<link rel="stylesheet" href="assets/css/app.css?v=1.4.0-ui16">    </head>
+<link rel="stylesheet" href="assets/css/app.css?v=1.4.0-ui17">    </head>
 <body class="auth-page tf-recovery-page tf-recovery-pro">
 <main class="tf-recovery-layout">
 <aside class="tf-recovery-brand" aria-label="TicketFlow">
@@ -151,8 +151,8 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
   </div>
   <div class="tf-recovery-brand-content">
     <span class="tf-recovery-brand-eyebrow"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> <?= htmlspecialchars(t('recovery.security')) ?></span>
-    <h2><?= htmlspecialchars(t('recovery.title')) ?></h2>
-    <p><?= htmlspecialchars(t('recovery.choose_help')) ?></p>
+    <h2><?= htmlspecialchars(t('recovery.brand_heading')) ?></h2>
+    <p><?= htmlspecialchars(t('recovery.brand_description')) ?></p>
   </div>
   <div class="tf-recovery-brand-bottom"><i class="fa-solid fa-lock" aria-hidden="true"></i> <?= htmlspecialchars(t('recovery.security')) ?></div>
 </aside>
