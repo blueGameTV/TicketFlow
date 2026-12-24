@@ -18,12 +18,12 @@ $groups = $pdo->query('SELECT id, name, active FROM groups_company ORDER BY acti
 
 $form = [
     'firstname' => '', 'lastname' => '', 'username' => '', 'email' => '', 'role_id' => '', 'group_id' => '',
-    'arrival_date' => '', 'active' => 1, 'must_change_password' => 1,
+    'arrival_date' => '', 'active' => 1, 'must_change_password' => 1, 'mfa_required' => 0,
 ];
 $errors = [];
 
 if ($isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $stmt = $pdo->prepare('SELECT id, firstname, lastname, username, email, role_id, group_id, arrival_date, active, must_change_password FROM users WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT id, firstname, lastname, username, email, role_id, group_id, arrival_date, active, must_change_password, mfa_required FROM users WHERE id = :id');
     $stmt->execute(['id' => $id]);
     $existing = $stmt->fetch();
     if (!$existing) {
@@ -163,6 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['arrival_date'] = trim((string) ($_POST['arrival_date'] ?? ''));
     $form['active'] = isset($_POST['active']) ? 1 : 0;
     $form['must_change_password'] = isset($_POST['must_change_password']) ? 1 : 0;
+    $form['mfa_required'] = isset($_POST['mfa_required']) ? 1 : 0;
     $password = (string) ($_POST['password'] ?? '');
     $passwordConfirm = (string) ($_POST['password_confirm'] ?? '');
 
@@ -206,12 +207,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         if ($isEdit) {
-            $beforeStmt=$pdo->prepare('SELECT firstname,lastname,username,email,role_id,group_id,active,must_change_password FROM users WHERE id=:id'); $beforeStmt->execute(['id'=>$id]); $before=$beforeStmt->fetch();
-            $sql = 'UPDATE users SET firstname=:firstname, lastname=:lastname, username=:username, email=:email, role_id=:role_id, group_id=:group_id, arrival_date=:arrival_date, active=:active, must_change_password=:must_change_password';
+            $beforeStmt=$pdo->prepare('SELECT firstname,lastname,username,email,role_id,group_id,active,must_change_password,mfa_required FROM users WHERE id=:id'); $beforeStmt->execute(['id'=>$id]); $before=$beforeStmt->fetch();
+            $sql = 'UPDATE users SET firstname=:firstname, lastname=:lastname, username=:username, email=:email, role_id=:role_id, group_id=:group_id, arrival_date=:arrival_date, active=:active, must_change_password=:must_change_password, mfa_required=:mfa_required';
             $params = [
                 'firstname' => $form['firstname'], 'lastname' => $form['lastname'], 'username' => $form['username'], 'email' => $form['email'],
                 'role_id' => $form['role_id'], 'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'],
-                'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'id' => $id,
+                'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'mfa_required'=>$form['mfa_required'], 'id' => $id,
             ];
             if ($password !== '') {
                 $sql .= ', password_hash=:password_hash';
@@ -224,11 +225,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $auditService->log((int)$user['id'],'user_updated','user',$id,['before'=>$before,'after'=>$form,'password_reset'=>$password!=='' ]);
             $_SESSION['flash_success'] = 'Utilisateur modifié avec succès.';
         } else {
-            $stmt = $pdo->prepare('INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, password_changed_at) VALUES (:firstname,:lastname,:username,:email,:password_hash,:role_id,:group_id,:arrival_date,:active,:must_change_password,NOW())');
+            $stmt = $pdo->prepare('INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, mfa_required, password_changed_at) VALUES (:firstname,:lastname,:username,:email,:password_hash,:role_id,:group_id,:arrival_date,:active,:must_change_password,:mfa_required,NOW())');
             $stmt->execute([
                 'firstname' => $form['firstname'], 'lastname' => $form['lastname'], 'username' => $form['username'], 'email' => $form['email'],
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT), 'role_id' => $form['role_id'],
-                'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'], 'active' => $form['active'], 'must_change_password'=>$form['must_change_password'],
+                'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'], 'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'mfa_required'=>$form['mfa_required'],
             ]);
             $newId=(int)$pdo->lastInsertId(); $auditService->log((int)$user['id'],'user_created','user',$newId,['email'=>$form['email'],'role_id'=>$form['role_id']]);
             $_SESSION['flash_success'] = 'Utilisateur créé avec succès.';
@@ -275,6 +276,7 @@ require __DIR__ . '/../templates/shared/header.php';
         <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum, majuscule, minuscule, chiffre et symbole.' ?></small></div>
             <div class="field"><label for="password_confirm">Confirmation<?= $isEdit ? '' : ' *' ?></label><input id="password_confirm" name="password_confirm" type="password" minlength="12" <?=$isEdit?'':'required'?>></div>
+            <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="mfa_required" value="1" <?= !empty($form['mfa_required']) ? 'checked' : '' ?>><span class="switch-copy"><strong><?= htmlspecialchars(t('user_form.mfa_required')) ?></strong><small><?= htmlspecialchars(t('user_form.mfa_required_help')) ?></small></span></label></div>
             <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="must_change_password" value="1" <?=!empty($form['must_change_password'])?'checked':''?>><span class="switch-copy"><strong>Forcer le changement de mot de passe</strong><small>L’utilisateur devra définir un nouveau mot de passe à sa prochaine connexion.</small></span></label></div>
         </div>
     </section>
