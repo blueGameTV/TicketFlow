@@ -30,7 +30,13 @@ $requiredFiles = [
     'docs/roles-permissions.md',
     'docs/ticket-workflow.md',
     'deploy/apache/ticketflow.conf.example',
-    'docs/release-candidate-checklist.md',
+    'docs/v1.4.0/RELEASE-GATES.fr.md',
+    'public/admin-services.php',
+    'public/mfa-challenge.php',
+    'src/Security/PasswordPolicy.php',
+    'src/Security/TotpService.php',
+    'scripts/tfmc.php',
+    'scripts/mfa-migrate.php',
     'docs/release-notes-v110.md',
     'docs/release-notes-v120.md',
     'database/migrations/v110_service_alerts_maintenance.sql',
@@ -57,8 +63,8 @@ if (!$errors) {
     $ok[] = 'Documentation et fichiers de release principaux présents';
 }
 
-if ($version !== '1.2.0') {
-    $warnings[] = 'VERSION vaut « ' . $version . ' » au lieu de 1.2.0.';
+if ($version !== '1.4.0') {
+    $warnings[] = 'VERSION vaut « ' . $version . ' » au lieu de 1.4.0.';
 } else {
     $ok[] = 'Version : ' . $version;
 }

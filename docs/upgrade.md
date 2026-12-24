@@ -1,92 +1,47 @@
-# Mise à jour de TicketFlow
+# Mettre TicketFlow à jour vers 1.4.0
 
-> **Attention v1.3.0 :** le script `update.sh` de la branche examinée traite explicitement les migrations jusqu'à v1.2.0, mais pas la nouvelle table `password_recovery_requests`. De plus, `VERSION` indique encore `1.2.0`. Ne pas utiliser ces instructions comme preuve d'une mise à niveau v1.3.0 entièrement prise en charge tant que les scripts et les tests n'ont pas été finalisés.
+Ce guide concerne un serveur **sur lequel TicketFlow est déjà installé**. Si vous installez TicketFlow pour la première fois, consultez plutôt le [guide d'installation](installation.md).
 
-Pour les nouveautés et les prérequis, voir [Notes de version v1.3.0](release-notes-v130.md).
+## Avant de lancer la mise à jour
 
-## Commande officielle
+Une mise à jour ne doit pas faire disparaître les comptes, les tickets, les groupes, les pièces jointes ou la configuration. Avant de commencer, préparez une **sauvegarde restaurable**, de préférence accompagnée d'un instantané de la machine virtuelle.
 
-Pour une installation existante en **v1.0.0**, **v1.1.0** ou une préversion v1.2 :
+Si TicketFlow est utilisé en entreprise, testez la mise à jour sur une copie de votre installation avant de la réaliser sur le serveur utilisé par les collaborateurs.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/update.sh | sudo bash
-```
+## Lancer la mise à jour
 
-Il n'est pas nécessaire de réinstaller Apache, PHP ou MariaDB.
-
-## Données conservées
-
-La mise à jour conserve :
-
-- `config/config.php` ;
-- la base MariaDB/MySQL ;
-- les utilisateurs ;
-- les groupes ;
-- les tickets et leur historique ;
-- les paramètres et préférences ;
-- les pièces jointes et avatars.
-
-## Sauvegarde automatique
-
-Avant toute migration, `update.sh` crée une sauvegarde dans :
-
-```text
-/var/backups/ticketflow/
-```
-
-Elle contient notamment :
-
-```text
-config.php
-database.sql
-uploads.tar.gz
-VERSION
-git-commit.txt
-```
-
-## Chemins de migration (documentés pour v1.2.0)
-
-### v1.0.0 → v1.2.0
-
-1. sauvegarde ;
-2. récupération du code v1.2.0 ;
-3. migration v1.1.0 ;
-4. migration v1.2.0 ;
-5. permissions et contrôles.
-
-### v1.1.0 → v1.2.0
-
-1. sauvegarde ;
-2. récupération du code v1.2.0 ;
-3. migration v1.2.0 ;
-4. permissions et contrôles.
-
-### Préversion v1.2 → v1.2.0
-
-La migration v1.2 est conçue pour compléter les éléments manquants sans réinitialiser les données.
-
-## Fichiers locaux modifiés
-
-Si de vrais fichiers applicatifs suivis par Git ont été modifiés localement, la mise à jour s'arrête afin d'éviter de les écraser.
-
-Les anciens changements de permissions sur les fichiers `storage/**/.gitkeep` sont corrigés automatiquement.
-
-## Contrôles après mise à jour
-
-Le script exécute notamment :
+Depuis une **session administrateur du serveur** :
 
 ```bash
+bash /var/www/ticketflow/update.sh
+```
+
+Le gestionnaire reconnaît le mode d'installation existant :
+
+- Installation récente par archive : téléchargement des nouveaux fichiers sans Git.
+- Installation historique avec Git : synchronisation de la branche prévue par la version.
+
+Il effectue une sauvegarde dans `/var/backups/ticketflow/` (ou dans le chemin configuré), puis applique les migrations nécessaires.
+
+**Attention :** la mise à jour vers la branche stable `main` doit avoir lieu seulement après la publication de la version 1.4.0 sur cette branche. Tant que la release n'est pas fusionnée, la branche `v1.4.0` sert aux essais et à la validation.
+
+## Vérifier que tout fonctionne
+
+Depuis le navigateur, contrôlez la connexion, la création de tickets, les listes selon les rôles, les validations Manager, les fichiers joints et les paramètres de sécurité. Testez également un compte utilisant MFA/TOTP.
+
+Pour une personne administrant techniquement le serveur :
+
+```bash
+cd /var/www/ticketflow
 php scripts/healthcheck.php
 php scripts/route_check.php
-apache2ctl configtest
+php scripts/security_audit.php
 ```
 
-Apache est ensuite rechargé lorsqu'il est actif.
+Vérifiez aussi l'accès à TFMC et la présence de la clé MFA restaurable.
 
-## Nouvelle installation
+## Si une étape échoue
 
-Pour une nouvelle VM, utilisez `install.sh` et non `update.sh` :
+Ne supprimez pas la base de données et ne relancez pas les migrations de façon répétée sans diagnostic. Conservez le journal et les sauvegardes. Restaurez votre snapshot ou sollicitez l'administrateur du serveur pour une restauration contrôlée.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | sudo bash
-```
+Consultez [SECURITY.md](../SECURITY.md) pour les précautions de sécurité.

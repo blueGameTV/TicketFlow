@@ -71,7 +71,7 @@ if ($isEnglish) {
     <title><?= htmlspecialchars($labels['page_title']) ?></title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/app.css?v=1.3.0-dev.7-fix1">
+    <link rel="stylesheet" href="assets/css/app.css?v=1.4.0-fix10">
 </head>
 
 <body class="tf-maintenance-page">

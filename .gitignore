@@ -32,3 +32,19 @@ Thumbs.db
 *.swp
 *.swo
 *.log
+
+# TicketFlow V1.4.0 — Secrets MFA et données temporaires
+/config/mfa.key
+/config/*.key
+/config/*.pem
+/storage/cache/
+/storage/sessions/
+/storage/installed.lock
+/storage/install-token
+/storage/tmp/
+/storage/backups/
+*.sqlite
+*.p12
+*.pfx
+*.pem
+*.key

@@ -1,5 +1,43 @@
 # Changelog
 
+## [1.4.0] — Security Update
+
+**Version précédente :** V1.3.2 — **Branche :** `v1.4.0` — **Type :** Security Update.
+
+### Sécurité et authentification
+- Renforcement du serveur Apache/MariaDB et de la procédure d'installation.
+- Initialisation du premier Administrateur depuis la CLI, sans `setup.php?token`.
+- Politique des mots de passe : minimum 12 caractères, complexité activée par défaut et configurable dans Services.
+- Limitation des tentatives de connexion, session à expiration configurable et renouvellement administrable des mots de passe.
+- **MFA/TOTP** : QR code, codes de récupération et vérification au login.
+- Politiques MFA globales et par rôle contrôlées côté serveur.
+- MFA par e-mail **reportée**, le système e-mail restant BETA.
+
+### Administration
+- **TicketFlow Management Console (TFMC)** pour les opérations locales privilégiées.
+- Diagnostic, sauvegardes et outils liés aux mises à jour.
+- Nouvelle section **Services** consacrée aux politiques d'entreprise.
+- Présence en direct sur les tickets, avec contrôle d'accès.
+- Journal d'audit enrichi : filtres, pagination et export CSV.
+
+### Interface et ergonomie
+- Refonte des pages Connexion, Vérification MFA et Assistance aux accès.
+- Réorganisation responsive de la sidebar et des menus Statut/Importance.
+- Harmonisation des pages Dashboard, À propos et Paramètres.
+- **Dashboard V1.4.0** : listes de tickets créés, prises en charge IT et validations Manager en attente ; graphiques en anneau des états des tickets pour tous les rôles et des niveaux d'importance pour Administrateur/IT, avec filtrage selon les droits.
+- Ajout de codes d'erreur et d'informations de diagnostic.
+- Consolidation de l'interface autour de `public/assets/css/app.css`.
+
+### Installation et compatibilité
+- Nouvelle installation sur Debian/Ubuntu prééquipé avec Apache, MariaDB et PHP 8.4+.
+- Migration depuis V1.3.2 avec sauvegarde préalable des données et configuration.
+- Migrations additives des composants MFA et Ticket Presence.
+- Tester l'installation vierge, la montée de version et la restauration sur machine de recette avant tout déploiement.
+
+**Version :** 1.4.0 — **Statut du code :** branche de version V1.4.0.
+
+---
+
 ## v1.3.2 — Stable
 
 **TicketFlow v1.3.2 — Bug Fixes & UI Update**

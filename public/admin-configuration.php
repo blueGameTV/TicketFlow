@@ -24,6 +24,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $resolutionReminder = max(1, min(720, (int) ($_POST['resolution_reminder_hours'] ?? 24)));
             $autoCloseHours = max(24, min(2160, (int) ($_POST['auto_close_hours'] ?? 72)));
             $digestHour = max(0, min(23, (int) ($_POST['daily_digest_hour'] ?? 8)));
+            // DEV6_SESSION_POLICY : durée d'inactivité globale, entre 5 et 480 minutes.
+            $idleRaw = (string) ($_POST['session_idle_minutes'] ?? '30');
+            $idleValue = filter_var($idleRaw, FILTER_VALIDATE_INT);
+            $sessionIdleMinutes = ($idleValue !== false && $idleValue >= 5 && $idleValue <= 480) ? $idleValue : null;
             $defaultLanguage = (string)($_POST['default_language'] ?? 'fr');
             if (!in_array($defaultLanguage, ['fr','en'], true)) $defaultLanguage = 'fr';
 
@@ -34,6 +38,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors[] = 'L’adresse e-mail du support n’est pas valide.';
             }
 
+            if ($sessionIdleMinutes === null) {
+                $errors[] = 'La durée de session doit être comprise entre 5 et 480 minutes.';
+            }
             if (!$errors) {
                 $appSettingService->setMany([
                     'company_name' => $companyName,
@@ -46,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'daily_digest_enabled' => !empty($_POST['daily_digest_enabled']) ? '1' : '0',
                     'daily_digest_hour' => (string) $digestHour,
                     'default_language' => $defaultLanguage,
+                    'session_idle_minutes' => (string) $sessionIdleMinutes,
                 ]);
                 $auditService->log((int) $user['id'], 'configuration_updated', 'application', null, [
                     'company_name' => $companyName,
@@ -125,7 +133,8 @@ require __DIR__ . '/../templates/shared/header.php';
                 <label class="switch-row"><input type="checkbox" name="auto_close_enabled" value="1" <?= !empty($settings['auto_close_enabled']) ? 'checked' : '' ?>><span class="switch-copy"><strong><?= htmlspecialchars(t('config.auto_close')) ?></strong><small><?= htmlspecialchars(t('config.auto_close_help')) ?></small></span></label>
                 <label class="switch-row"><input type="checkbox" name="daily_digest_enabled" value="1" <?= !empty($settings['daily_digest_enabled']) ? 'checked' : '' ?>><span class="switch-copy"><strong><?= htmlspecialchars(t('config.daily_digest')) ?></strong><small><?= htmlspecialchars(t('config.daily_digest_help')) ?></small></span></label>
             </div>
-            <div class="form-actions"><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= htmlspecialchars(t('admin.save_configuration')) ?></button></div>
+                            <div class="field"><label for="session_idle_minutes">Expiration après inactivité</label><div class="input-with-unit-v014"><input id="session_idle_minutes" name="session_idle_minutes" type="number" min="5" max="480" step="1" required value="<?= (int) ($settings['session_idle_minutes'] ?? 30) ?>"><span>min</span></div><small>5 à 480 minutes, valeur par défaut : 30. S'applique à tous les rôles.</small></div>
+<div class="form-actions"><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= htmlspecialchars(t('admin.save_configuration')) ?></button></div>
         </form>
     </section>
 

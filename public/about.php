@@ -19,6 +19,18 @@ $version = $releaseNoteService->currentVersion();
 $releases = $releaseNoteService->releases();
 if ($translator->locale() === 'en') {
     $releaseTranslations = [
+        'Version en validation' => 'Version under validation',
+        'TicketFlow v1.4.0 — Security Update' => 'TicketFlow v1.4.0 — Security Update',
+        'MFA TOTP, codes de récupération et contrôles de connexion renforcés.' => 'TOTP MFA, recovery codes and stronger sign-in protection.',
+        'Assistant d’installation simplifié, console TFMC et configuration de sécurité.' => 'Simplified installation wizard, TFMC console and security configuration.',
+        'Dashboard par rôle avec graphiques, tickets suivis et validations en attente.' => 'Role-specific dashboard with charts, ticket lists and pending approvals.',
+        'Améliorations de l’interface, du mode sombre et des traductions.' => 'Improvements to the interface, dark mode and translations.',
+        'Maintenance des sessions et politiques de mots de passe configurables.' => 'Session security and configurable password policies.',
+        'TicketFlow v1.3.2 — Corrections et responsive' => 'TicketFlow v1.3.2 — Fixes and responsive layout',
+        'Corrections de la barre latérale et des problèmes d’affichage.' => 'Fixed sidebar positioning and layout problems.',
+        'Amélioration des résolutions 1920 × 1080 et 2560 × 1290.' => 'Improved layouts at 1920 × 1080 and 2560 × 1290.',
+        'Ajustements des pages de connexion et d’installation.' => 'Refined login and setup interfaces.',
+        'Corrections visuelles de l’assistance aux mots de passe.' => 'Visual fixes for password assistance.',
         'TicketFlow v1.3.1 — Corrections de l’interface' => 'TicketFlow v1.3.1 — Interface fixes',
         'Correction de l’alignement du badge BETA dans la configuration e-mail.' => 'Fixed BETA badge alignment in email configuration.',
         'Suppression de l’indicateur « Compte actif » dans les paramètres.' => 'Removed the Active account indicator from settings.',
@@ -100,7 +112,7 @@ require __DIR__ . '/../templates/shared/header.php';
     <div class="tf-about-version-card">
         <span><?= htmlspecialchars(t('about.installed_version')) ?></span>
         <strong><?= htmlspecialchars($version) ?></strong>
-        <small><?= htmlspecialchars(t('about.current_stable')) ?></small>
+        <small><?= htmlspecialchars(t('about.release_branch')) ?></small>
     </div>
 </section>
 
@@ -109,8 +121,8 @@ require __DIR__ . '/../templates/shared/header.php';
 <section class="tf-about-facts">
     <article><i class="fa-solid fa-user-gear"></i><div><span><?= htmlspecialchars(t('about.creator')) ?></span><strong>blueGameTV</strong></div></article>
     <article><i class="fa-solid fa-code"></i><div><span><?= htmlspecialchars(t('about.technologies')) ?></span><strong>PHP · MariaDB · Apache · JavaScript</strong></div></article>
-    <article><i class="fa-solid fa-shield-halved"></i><div><span><?= htmlspecialchars(t('about.previous_version')) ?></span><strong>v1.3.0</strong></div></article>
-    <article><i class="fa-solid fa-circle-check"></i><div><span><?= htmlspecialchars(t('about.current_status')) ?></span><strong>Stable v<?= htmlspecialchars($version) ?></strong></div></article>
+    <article><i class="fa-solid fa-shield-halved"></i><div><span><?= htmlspecialchars(t('about.previous_version')) ?></span><strong>v1.3.2</strong></div></article>
+    <article><i class="fa-solid fa-circle-check"></i><div><span><?= htmlspecialchars(t('about.current_status')) ?></span><strong><?= htmlspecialchars(t('about.release_branch')) ?></strong></div></article>
 </section>
 
 <section class="panel tf-about-journal" id="nouveautes">

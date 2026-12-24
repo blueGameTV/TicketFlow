@@ -3,6 +3,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
+require_once __DIR__ . '/../src/Security/ServiceSecurityPolicy.php';
 
 $auth->requireRole('Administrateur');
 $user = $auth->user();
@@ -17,12 +19,12 @@ $groups = $pdo->query('SELECT id, name, active FROM groups_company ORDER BY acti
 
 $form = [
     'firstname' => '', 'lastname' => '', 'username' => '', 'email' => '', 'role_id' => '', 'group_id' => '',
-    'arrival_date' => '', 'active' => 1, 'must_change_password' => 1,
+    'arrival_date' => '', 'active' => 1, 'must_change_password' => 1, 'mfa_required' => 0,
 ];
 $errors = [];
 
 if ($isEdit && $_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $stmt = $pdo->prepare('SELECT id, firstname, lastname, username, email, role_id, group_id, arrival_date, active, must_change_password FROM users WHERE id = :id');
+    $stmt = $pdo->prepare('SELECT id, firstname, lastname, username, email, role_id, group_id, arrival_date, active, must_change_password, mfa_required FROM users WHERE id = :id');
     $stmt->execute(['id' => $id]);
     $existing = $stmt->fetch();
     if (!$existing) {
@@ -162,6 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['arrival_date'] = trim((string) ($_POST['arrival_date'] ?? ''));
     $form['active'] = isset($_POST['active']) ? 1 : 0;
     $form['must_change_password'] = isset($_POST['must_change_password']) ? 1 : 0;
+    $form['mfa_required'] = (string) ($_POST['mfa_required'] ?? '0') === '1' ? 1 : 0;
     $password = (string) ($_POST['password'] ?? '');
     $passwordConfirm = (string) ($_POST['password_confirm'] ?? '');
 
@@ -185,8 +188,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $form['arrival_date'] = null;
     }
 
-    if (!$isEdit && mb_strlen($password) < 12) $errors[] = 'Le mot de passe doit contenir au minimum 12 caractères.';
-    if ($password !== '' && mb_strlen($password) < 12) $errors[] = 'Le nouveau mot de passe doit contenir au minimum 12 caractères.';
+    if (!$isEdit && $password === '') $errors[] = 'Le mot de passe est obligatoire.';
+    if ($password !== '' && !\App\Security\PasswordPolicy::valid($password)) $errors[] = \App\Security\PasswordPolicy::error();
     if ($password !== $passwordConfirm) $errors[] = 'Les deux mots de passe ne correspondent pas.';
 
     $emailCheck = $pdo->prepare('SELECT id FROM users WHERE email = :email AND id <> :id LIMIT 1');
@@ -205,12 +208,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (!$errors) {
         if ($isEdit) {
-            $beforeStmt=$pdo->prepare('SELECT firstname,lastname,username,email,role_id,group_id,active,must_change_password FROM users WHERE id=:id'); $beforeStmt->execute(['id'=>$id]); $before=$beforeStmt->fetch();
-            $sql = 'UPDATE users SET firstname=:firstname, lastname=:lastname, username=:username, email=:email, role_id=:role_id, group_id=:group_id, arrival_date=:arrival_date, active=:active, must_change_password=:must_change_password';
+            $beforeStmt=$pdo->prepare('SELECT firstname,lastname,username,email,role_id,group_id,active,must_change_password,mfa_required FROM users WHERE id=:id'); $beforeStmt->execute(['id'=>$id]); $before=$beforeStmt->fetch();
+            $sql = 'UPDATE users SET firstname=:firstname, lastname=:lastname, username=:username, email=:email, role_id=:role_id, group_id=:group_id, arrival_date=:arrival_date, active=:active, must_change_password=:must_change_password, mfa_required=:mfa_required';
             $params = [
                 'firstname' => $form['firstname'], 'lastname' => $form['lastname'], 'username' => $form['username'], 'email' => $form['email'],
                 'role_id' => $form['role_id'], 'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'],
-                'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'id' => $id,
+                'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'mfa_required'=>$form['mfa_required'], 'id' => $id,
             ];
             if ($password !== '') {
                 $sql .= ', password_hash=:password_hash';
@@ -220,14 +223,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sql .= ' WHERE id=:id';
             $stmt = $pdo->prepare($sql);
             $stmt->execute($params);
+            // Enabling individual MFA invalidates existing authenticated
+            // sessions. The next login will require TOTP enrollment/check.
+            if (empty($before['mfa_required']) && !empty($form['mfa_required'])) {
+                $pdo->prepare('UPDATE user_sessions SET revoked_at=COALESCE(revoked_at,NOW()) WHERE user_id=:uid AND revoked_at IS NULL')
+                    ->execute(['uid' => $id]);
+            }
             $auditService->log((int)$user['id'],'user_updated','user',$id,['before'=>$before,'after'=>$form,'password_reset'=>$password!=='' ]);
             $_SESSION['flash_success'] = 'Utilisateur modifié avec succès.';
         } else {
-            $stmt = $pdo->prepare('INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, password_changed_at) VALUES (:firstname,:lastname,:username,:email,:password_hash,:role_id,:group_id,:arrival_date,:active,:must_change_password,NOW())');
+            $stmt = $pdo->prepare('INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, mfa_required, password_changed_at) VALUES (:firstname,:lastname,:username,:email,:password_hash,:role_id,:group_id,:arrival_date,:active,:must_change_password,:mfa_required,NOW())');
             $stmt->execute([
                 'firstname' => $form['firstname'], 'lastname' => $form['lastname'], 'username' => $form['username'], 'email' => $form['email'],
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT), 'role_id' => $form['role_id'],
-                'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'], 'active' => $form['active'], 'must_change_password'=>$form['must_change_password'],
+                'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'], 'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'mfa_required'=>$form['mfa_required'],
             ]);
             $newId=(int)$pdo->lastInsertId(); $auditService->log((int)$user['id'],'user_created','user',$newId,['email'=>$form['email'],'role_id'=>$form['role_id']]);
             $_SESSION['flash_success'] = 'Utilisateur créé avec succès.';
@@ -238,20 +247,38 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Policies defined in Services override individual user choices.
+$mfaServiceForced = \App\Security\ServiceSecurityPolicy::mfaRequired($pdo);
+$selectedRoleName = '';
+foreach ($roles as $entry) {
+    if ((int) $entry['id'] === (int) ($form['role_id'] ?? 0)) {
+        $selectedRoleName = (string) $entry['name'];
+        break;
+    }
+}
+$rolePolicyKeys = [
+    'Administrateur' => 'security_mfa_required_admin',
+    'IT' => 'security_mfa_required_it',
+    'Manager' => 'security_mfa_required_manager',
+];
+if (isset($rolePolicyKeys[$selectedRoleName])) {
+    $mfaServiceForced = $mfaServiceForced
+        || \App\Security\ServiceSecurityPolicy::get($pdo, $rolePolicyKeys[$selectedRoleName], '0') === '1';
+}
 require __DIR__ . '/../templates/shared/header.php';
 ?>
-<section class="page-heading user-form-heading">
+<section class="page-heading user-form-heading tf-admin-edit-heading">
     <div><span class="badge">Administration</span><h1><?= htmlspecialchars($isEdit ? t('user_form.edit') : t('user_form.add')) ?></h1><p><?= htmlspecialchars(t('user_form.subtitle')) ?></p></div>
     <a class="btn secondary" href="admin-users.php"><i class="fa-solid fa-arrow-left"></i> Retour</a>
 </section>
 <?php if ($errors): ?><div class="alert error"><strong>Le formulaire contient des erreurs :</strong><ul><?php foreach ($errors as $e): ?><li><?= htmlspecialchars($e) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-<form method="post" class="user-admin-form" autocomplete="off">
+<form method="post" class="user-admin-form tf-admin-user-editor" autocomplete="off">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>">
     <?php if ($isEdit): ?><input type="hidden" name="id" value="<?= $id ?>"><?php endif; ?>
 
-    <section class="panel user-form-section">
+    <section class="panel user-form-section tf-admin-edit-panel">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-address-card"></i></span><div><h2><?= htmlspecialchars(t('user_form.identity')) ?></h2><p><?= htmlspecialchars(t('user_form.identity_help')) ?></p></div></div>
-        <div class="form-grid user-form-grid">
+        <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="firstname">Prénom *</label><input id="firstname" name="firstname" maxlength="80" required value="<?= htmlspecialchars((string)$form['firstname']) ?>"></div>
             <div class="field"><label for="lastname">Nom *</label><input id="lastname" name="lastname" maxlength="80" required value="<?= htmlspecialchars((string)$form['lastname']) ?>"></div>
             <div class="field"><label for="username">Identifiant *</label><input id="username" name="username" maxlength="50" required pattern="[a-z0-9._-]{3,50}" value="<?= htmlspecialchars((string)$form['username']) ?>"><small>Exemple : jdupont</small></div>
@@ -259,9 +286,9 @@ require __DIR__ . '/../templates/shared/header.php';
         </div>
     </section>
 
-    <section class="panel user-form-section">
+    <section class="panel user-form-section tf-admin-edit-panel">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-sitemap"></i></span><div><h2><?= htmlspecialchars(t('user_form.organization')) ?></h2><p><?= htmlspecialchars(t('user_form.organization_help')) ?></p></div></div>
-        <div class="form-grid user-form-grid">
+        <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="role_id">Rôle *</label><select id="role_id" name="role_id" required><option value="">Choisir…</option><?php foreach($roles as $role):?><option value="<?=(int)$role['id']?>" <?=(int)$form['role_id']===(int)$role['id']?'selected':''?>><?=htmlspecialchars($role['name'] === 'IT' ? 'Support IT' : $role['name'])?></option><?php endforeach;?></select></div>
             <div class="field"><label for="group_id">Groupe</label><select id="group_id" name="group_id"><option value="">Non attribué</option><?php foreach($groups as $group):?><option value="<?=(int)$group['id']?>" <?=(int)($form['group_id']??0)===(int)$group['id']?'selected':''?>><?=htmlspecialchars($group['name'])?><?=!$group['active']?' (désactivé)':''?></option><?php endforeach;?></select></div>
             <div class="field"><label for="arrival_date">Date d’arrivée</label><input id="arrival_date" name="arrival_date" type="date" value="<?=htmlspecialchars((string)($form['arrival_date']??''))?>"></div>
@@ -269,19 +296,25 @@ require __DIR__ . '/../templates/shared/header.php';
         </div>
     </section>
 
-    <section class="panel user-form-section">
+    <section class="panel user-form-section tf-admin-edit-panel">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-shield-halved"></i></span><div><h2><?= htmlspecialchars(t('user_form.security')) ?></h2><p><?= htmlspecialchars(t('user_form.security_help')) ?></p></div></div>
-        <div class="form-grid user-form-grid">
-            <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum.' ?></small></div>
+        <div class="form-grid user-form-grid tf-admin-edit-grid">
+            <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum, majuscule, minuscule, chiffre et symbole.' ?></small></div>
             <div class="field"><label for="password_confirm">Confirmation<?= $isEdit ? '' : ' *' ?></label><input id="password_confirm" name="password_confirm" type="password" minlength="12" <?=$isEdit?'':'required'?>></div>
+            <div class="field switch-field span-2">
+                <?php if ($mfaServiceForced): ?><input type="hidden" name="mfa_required" value="<?= !empty($form['mfa_required']) ? '1' : '0' ?>"><?php endif; ?>
+                <label class="switch-row"><input type="checkbox" name="mfa_required" value="1" <?= (!empty($form['mfa_required']) || $mfaServiceForced) ? 'checked' : '' ?> <?= $mfaServiceForced ? 'disabled' : '' ?>>
+                  <span class="switch-copy"><strong><?= htmlspecialchars(t('user_form.mfa_required')) ?></strong><small><?= htmlspecialchars(t($mfaServiceForced ? 'user_form.mfa_enforced_services' : 'user_form.mfa_required_help')) ?></small></span>
+                </label>
+            </div>
             <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="must_change_password" value="1" <?=!empty($form['must_change_password'])?'checked':''?>><span class="switch-copy"><strong>Forcer le changement de mot de passe</strong><small>L’utilisateur devra définir un nouveau mot de passe à sa prochaine connexion.</small></span></label></div>
         </div>
     </section>
 
-    <div class="user-form-actions"><a class="btn ghost" href="admin-users.php">Annuler</a><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= $isEdit ? 'Enregistrer les modifications' : 'Créer le compte' ?></button></div>
+    <div class="user-form-actions tf-admin-edit-actions"><a class="btn ghost" href="admin-users.php">Annuler</a><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= $isEdit ? 'Enregistrer les modifications' : 'Créer le compte' ?></button></div>
 </form>
 <?php if ($isEdit): ?>
-<section class="panel user-delete-zone-v1206">
+<section class="panel user-delete-zone-v1206 tf-admin-danger-zone">
     <div class="user-delete-zone-copy-v1206"><span class="user-delete-zone-icon-v1206"><i class="fa-solid fa-user-xmark"></i></span><div><h2>Supprimer l’utilisateur</h2><p>La suppression est disponible uniquement si le compte ne possède aucun historique métier. Sinon, utilisez la désactivation pour préserver la traçabilité.</p></div></div>
     <form method="post" onsubmit="return confirm('Supprimer définitivement cet utilisateur ? Cette action est irréversible.');">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>">

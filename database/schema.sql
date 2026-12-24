@@ -33,6 +33,7 @@ CREATE TABLE users (
     active BOOLEAN NOT NULL DEFAULT TRUE,
     last_login_at DATETIME NULL,
     must_change_password BOOLEAN NOT NULL DEFAULT FALSE,
+    mfa_required BOOLEAN NOT NULL DEFAULT FALSE,
     password_changed_at DATETIME NULL,
     locked_until DATETIME NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

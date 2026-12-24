@@ -38,8 +38,31 @@ final class ReleaseNoteService
 
     public function releases(): array
     {
-        // Le journal public affiche uniquement les versions stables.
+        // Historique des versions, dont la version actuellement installée.
         return [
+            [
+                'version' => '1.4.0',
+                'date' => 'Version en validation',
+                'title' => 'TicketFlow v1.4.0 — Security Update',
+                'items' => [
+                    'MFA TOTP, codes de récupération et contrôles de connexion renforcés.',
+                    'Assistant d’installation simplifié, console TFMC et configuration de sécurité.',
+                    'Dashboard par rôle avec graphiques, tickets suivis et validations en attente.',
+                    'Améliorations de l’interface, du mode sombre et des traductions.',
+                    'Maintenance des sessions et politiques de mots de passe configurables.',
+                ],
+            ],
+            [
+                'version' => '1.3.2',
+                'date' => 'Stable',
+                'title' => 'TicketFlow v1.3.2 — Corrections et responsive',
+                'items' => [
+                    'Corrections de la barre latérale et des problèmes d’affichage.',
+                    'Amélioration des résolutions 1920 × 1080 et 2560 × 1290.',
+                    'Ajustements des pages de connexion et d’installation.',
+                    'Corrections visuelles de l’assistance aux mots de passe.',
+                ],
+            ],
             [
                 'version' => '1.3.1',
                 'date' => 'Stable',

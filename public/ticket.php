@@ -338,6 +338,7 @@ if (!$isFragmentRequest) {
     require __DIR__ . '/../templates/shared/header.php';
 }
 ?>
+
 <div id="live-ticket-root" data-live-ticket-root>
 <section class="page-heading">
     <div>
@@ -358,6 +359,12 @@ if (!$isFragmentRequest) {
 
 <?php if ($flash): ?><div class="alert success"><?= htmlspecialchars($flash) ?></div><?php endif; ?>
 <?php if ($errors): ?><div class="alert error"><ul><?php foreach ($errors as $error): ?><li><?= htmlspecialchars($error) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+
+<!-- TICKETFLOW_DEV11_PRESENCE: présence des lecteurs du ticket -->
+<section class="panel tf-ticket-presence" data-ticket-presence aria-live="polite">
+  <div class="tf-ticket-presence-head"><i class="fa-solid fa-eye" aria-hidden="true"></i><h2>Personnes consultant ce ticket</h2></div>
+  <div class="tf-ticket-presence-list" data-presence-list><span class="tf-presence-muted">Actualisation de la présence…</span></div>
+</section>
 
 <div class="ticket-layout ticket-layout-wide">
     <div>
@@ -716,5 +723,7 @@ if (!$isFragmentRequest) {
 <?php if ($isFragmentRequest) { exit; } ?>
 <div id="live-toast" class="live-toast" hidden></div>
 <script>window.TICKETFLOW_TICKET_NUMBER=<?= json_encode($ticket['ticket_number']) ?>; window.TICKETFLOW_CURRENT_USER_ID=<?= json_encode((int) $user['id']) ?>;</script>
+<script>/* TICKETFLOW_DEV11_PRESENCE */ window.TICKETFLOW_PRESENCE_CSRF = <?= json_encode($csrf->token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 <script src="assets/js/live-ticket.js?v=0.15.2.1" defer></script>
+<script src="assets/js/ticket-presence.js?v=1.4.0-fix15" defer></script>
 <?php require __DIR__ . '/../templates/shared/footer.php'; ?>

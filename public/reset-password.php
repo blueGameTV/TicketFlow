@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
 
 $appName = $config['app']['name'] ?? 'TicketFlow';
 $token = trim((string) ($_GET['token'] ?? $_POST['token'] ?? ''));
@@ -24,10 +25,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $validToken) {
 
     if (!$csrf->validate($_POST['csrf_token'] ?? null)) {
         $error = 'La session du formulaire a expiré.';
-    } elseif (strlen($password) < 12) {
-        $error = 'Le mot de passe doit contenir au moins 12 caractères.';
-    } elseif (!preg_match('/[A-Z]/', $password) || !preg_match('/[a-z]/', $password) || !preg_match('/\d/', $password)) {
-        $error = 'Le mot de passe doit contenir au moins une majuscule, une minuscule et un chiffre.';
+    } elseif (!\App\Security\PasswordPolicy::valid($password)) {
+        $error = \App\Security\PasswordPolicy::error();
     } elseif ($password !== $confirm) {
         $error = 'Les deux mots de passe ne correspondent pas.';
     } else {
@@ -56,8 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $validToken) {
     <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Réinitialiser le mot de passe - <?= htmlspecialchars($appName) ?></title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-    <link rel="stylesheet" href="assets/css/app.css?v=1.3.0-dev.6-rework"><link rel="stylesheet" href="assets/css/v013.css?v=0.15.2.1">
-</head>
+    <link rel="stylesheet" href="assets/css/app.css?v=1.4.0-fix10"></head>
 <body class="auth-page auth-page-v013">
 <main class="auth-layout-v013 auth-layout-single"><section class="auth-panel-v013"><div class="auth-card-v013">
     <a class="auth-back" href="login.php"><i class="fa-solid fa-arrow-left"></i> Retour à la connexion</a>

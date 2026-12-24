@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/../src/bootstrap.php';
+require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
 $auth->requireLogin();
 $user = $auth->user();
 $appName = $config['app']['name'] ?? 'TicketFlow';
@@ -25,8 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute(['id'=>$user['id']]);
         $hash = (string)$stmt->fetchColumn();
         if (!password_verify($current, $hash)) $errors[]=t('password.error_current');
-        if (mb_strlen($new) < 12) $errors[]=t('password.error_length');
-        if (!preg_match('/[A-Z]/', $new) || !preg_match('/[a-z]/', $new) || !preg_match('/\d/', $new)) $errors[]=t('password.error_complexity');
+        if (!\App\Security\PasswordPolicy::valid($new)) $errors[] = \App\Security\PasswordPolicy::error();
         if ($new !== $confirm) $errors[]=t('password.error_match');
         if ($current !== '' && hash_equals($current, $new)) $errors[]=t('password.error_same');
         if (!$errors) {
@@ -63,6 +63,7 @@ require __DIR__ . '/../templates/shared/header.php';
             <span data-rule="upper"><i class="fa-regular fa-circle"></i> <?= htmlspecialchars(t('password.rule_upper')) ?></span>
             <span data-rule="lower"><i class="fa-regular fa-circle"></i> <?= htmlspecialchars(t('password.rule_lower')) ?></span>
             <span data-rule="digit"><i class="fa-regular fa-circle"></i> <?= htmlspecialchars(t('password.rule_digit')) ?></span>
+            <span data-rule="symbol"><i class="fa-regular fa-circle"></i> Symbole</span>
             <span data-rule="match"><i class="fa-regular fa-circle"></i> <?= htmlspecialchars(t('password.rule_match')) ?></span>
         </div>
         <div class="form-actions span-2"><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= htmlspecialchars(t('password.save')) ?></button><?php if(!$required): ?><a class="btn ghost" href="dashboard.php"><i class="fa-solid fa-arrow-left"></i> <?= htmlspecialchars(t('password.back')) ?></a><?php endif; ?></div>

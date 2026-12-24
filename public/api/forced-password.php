@@ -36,17 +36,10 @@ $new = (string)($_POST['new_password'] ?? '');
 $confirm = (string)($_POST['confirm_password'] ?? '');
 $errors = [];
 
-if (mb_strlen($new) < 12) {
-    $errors[] = 'Le mot de passe doit contenir au moins 12 caractères.';
-}
-if (!preg_match('/[A-Z]/', $new)) {
-    $errors[] = 'Ajoutez au moins une lettre majuscule.';
-}
-if (!preg_match('/[a-z]/', $new)) {
-    $errors[] = 'Ajoutez au moins une lettre minuscule.';
-}
-if (!preg_match('/\d/', $new)) {
-    $errors[] = 'Ajoutez au moins un chiffre.';
+// TICKETFLOW_FIX8_FORCED_PASSWORD: same policy as changes, imports and resets.
+require_once __DIR__ . '/../../src/Security/PasswordPolicy.php';
+if (!\App\Security\PasswordPolicy::valid($new)) {
+    $errors[] = \App\Security\PasswordPolicy::error();
 }
 if ($new !== $confirm) {
     $errors[] = 'Les deux mots de passe ne correspondent pas.';

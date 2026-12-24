@@ -5,7 +5,7 @@
 <script src="assets/js/ui.js?v=1.3.0-dev.2" defer></script>
 <script src="assets/js/live-global.js?v=1.2.0" defer></script>
 <script src="assets/js/global-search.js?v=1.2.0" defer></script>
-<script src="assets/js/custom-selects.js?v=1.2.0" defer></script>
+<script src="assets/js/custom-selects.js?v=1.4.0-fix10" defer></script>
 <script src="assets/js/theme-preferences.js?v=1.2.0" defer></script>
 <script src="assets/js/live-system-state.js?v=1.2.0" defer></script>
 <script src="assets/js/datetime-picker.js?v=1.2.0" defer></script>
@@ -74,5 +74,6 @@ document.querySelectorAll('[data-force-password-toggle]').forEach(function(butto
 <script src="assets/js/forced-password.js?v=1.2.0" defer></script>
 <?php endif; ?>
 
+<!-- Dropdowns managed by custom-selects.js (single controller, FIX10). -->
 </body>
 </html>
