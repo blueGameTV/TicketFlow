@@ -338,9 +338,7 @@ if (!$isFragmentRequest) {
     require __DIR__ . '/../templates/shared/header.php';
 }
 ?>
-<?php if (!$isFragmentRequest): ?>
-<link rel="stylesheet" href="assets/css/ticket-presence.css?v=1.4.0-dev11">
-<?php endif; ?>
+
 <div id="live-ticket-root" data-live-ticket-root>
 <section class="page-heading">
     <div>
