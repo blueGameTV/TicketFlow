@@ -164,7 +164,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form['arrival_date'] = trim((string) ($_POST['arrival_date'] ?? ''));
     $form['active'] = isset($_POST['active']) ? 1 : 0;
     $form['must_change_password'] = isset($_POST['must_change_password']) ? 1 : 0;
-    $form['mfa_required'] = isset($_POST['mfa_required']) ? 1 : 0;
+    $form['mfa_required'] = (string) ($_POST['mfa_required'] ?? '0') === '1' ? 1 : 0;
     $password = (string) ($_POST['password'] ?? '');
     $passwordConfirm = (string) ($_POST['password_confirm'] ?? '');
 
