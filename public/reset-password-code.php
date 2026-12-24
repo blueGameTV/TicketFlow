@@ -25,7 +25,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  }
 }
 ?>
-<!doctype html><html lang="<?= htmlspecialchars($translator->locale()) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title><?= htmlspecialchars(t('recovery.new_password_title')) ?> - <?= htmlspecialchars($appName) ?></title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"><link rel="stylesheet" href="assets/css/app.css?v=1.4.0-css9"></head>
+<!doctype html><html lang="<?= htmlspecialchars($translator->locale()) ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title><?= htmlspecialchars(t('recovery.new_password_title')) ?> - <?= htmlspecialchars($appName) ?></title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"><link rel="stylesheet" href="assets/css/app.css?v=1.4.0-fix10"></head>
 <body class="auth-page tf-recovery-page"><main class="tf-recovery-layout"><section class="tf-recovery-card"><header class="tf-recovery-heading"><span class="tf-recovery-icon"><i class="fa-solid fa-lock"></i></span><div><span class="eyebrow"><?= htmlspecialchars(t('recovery.code_verified')) ?></span><h1><?= htmlspecialchars(t('recovery.new_password_title')) ?></h1><p><?= htmlspecialchars(t('recovery.new_password_help')) ?></p></div></header>
 <?php if($error): ?><div class="alert error"><?= htmlspecialchars($error) ?></div><?php endif; ?>
 <form method="post" class="auth-form-v013"><input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>"><div class="tf-recovery-password-grid">
