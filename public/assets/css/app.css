@@ -10046,3 +10046,73 @@ html[data-theme="dark"] body.tf-mfa-page .tf-mfa-card {
   background-color: #152338 !important;
   color: #edf2fb !important;
 }
+
+
+/* ============================================================
+ * TicketFlow v1.4.0 — FIX10 : popup interactif + vague nocturne
+ * ============================================================ */
+
+/* Liste rendue dans document.body : évite le clipping des cartes
+   et les conflits de position fixed avec les contextes empilés. */
+body > .tf-select-menu.tf-select-popover {
+    display: block !important;
+    position: fixed !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+    box-sizing: border-box;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    overscroll-behavior: contain;
+    min-height: 0;
+    margin: 0;
+    padding: 6px;
+    z-index: 2147483000 !important;
+    border: 1px solid var(--tf-border, #d7dee8);
+    border-radius: 12px;
+    background: var(--tf-surface, #fff);
+    color: var(--tf-text, #172033);
+    box-shadow: 0 18px 42px rgba(13, 26, 48, .24);
+}
+body > .tf-select-menu.tf-select-popover .tf-select-option {
+    display: flex;
+    width: 100%;
+    min-height: 38px;
+    align-items: center;
+    cursor: pointer;
+}
+body > .tf-select-menu.tf-select-popover .tf-select-option:hover,
+body > .tf-select-menu.tf-select-popover .tf-select-option:focus-visible {
+    background: var(--tf-primary-soft, #eaf0ff) !important;
+    color: var(--tf-primary, #3156d9) !important;
+}
+html[data-theme="dark"] body > .tf-select-menu.tf-select-popover {
+    background: #1b2b43 !important;
+    color: #edf2fb !important;
+    border-color: #405573 !important;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, .38);
+}
+html[data-theme="dark"] body > .tf-select-menu.tf-select-popover .tf-select-option {
+    color: #edf2fb !important;
+}
+html[data-theme="dark"] body > .tf-select-menu.tf-select-popover .tf-select-option:hover,
+html[data-theme="dark"] body > .tf-select-menu.tf-select-popover .tf-select-option:focus-visible,
+html[data-theme="dark"] body > .tf-select-menu.tf-select-popover .tf-select-option.is-selected {
+    color: #fff !important;
+    background: #304b77 !important;
+}
+
+/* Le SVG de la séparation contenait une couleur #f3f4f6 fixe.
+   En mode nuit on le remplit avec la couleur du panneau connexion.
+   Cette règle laisse inchangée la vague claire en mode jour. */
+html[data-theme="dark"] body.tf-login17-page .tf-login17-brand-panel::after {
+    background-color: transparent !important;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='1000' viewBox='0 0 180 1000' preserveAspectRatio='none'%3E%3Cpath fill='%23132137' d='M104 0 C56 85 155 150 102 242 C38 352 139 415 85 528 C30 640 139 700 91 805 C58 881 123 937 100 1000 L180 1000 L180 0 Z'/%3E%3C/svg%3E") !important;
+    background-size: 100% 100% !important;
+    background-repeat: no-repeat !important;
+}
+@media (max-width: 1180px) {
+    html[data-theme="dark"] body.tf-login17-page .tf-login17-brand-panel::after {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1000' height='100' viewBox='0 0 1000 100' preserveAspectRatio='none'%3E%3Cpath fill='%23132137' d='M0 56 C115 13 190 93 305 51 C436 3 510 92 635 51 C772 8 878 84 1000 49 L1000 100 L0 100 Z'/%3E%3C/svg%3E") !important;
+    }
+}
