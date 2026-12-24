@@ -8,10 +8,12 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-1.4.0-3156d9">
-  <img alt="Statut" src="https://img.shields.io/badge/status-stable-16a34a">
-  <img alt="PHP" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4">
-  <img alt="Licence" src="https://img.shields.io/github/license/blueGameTV/TicketFlow">
+  <img alt="Version TicketFlow" src="https://img.shields.io/badge/version-1.4.0-3156d9">
+  <img alt="PHP 8.4 ou supérieur" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4">
+  <img alt="Apache 2.4 ou supérieur" src="https://img.shields.io/badge/Apache-2.4%2B-D22128">
+  <img alt="MariaDB compatible" src="https://img.shields.io/badge/MariaDB-compatible-003545">
+  <img alt="Debian 13" src="https://img.shields.io/badge/Debian-13%20Trixie-A81D33">
+  <img alt="Statut prévu après publication sur main : stable" src="https://img.shields.io/badge/status-stable-16a34a">
 </p>
 
 # Découvrir TicketFlow
