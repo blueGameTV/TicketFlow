@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../src/bootstrap.php';
 require_once __DIR__ . '/../src/Security/PasswordPolicy.php';
+require_once __DIR__ . '/../src/Security/ServiceSecurityPolicy.php';
 
 $auth->requireRole('Administrateur');
 $user = $auth->user();
@@ -240,6 +241,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Policies defined in Services override individual user choices.
+$mfaServiceForced = \App\Security\ServiceSecurityPolicy::mfaRequired($pdo);
+$selectedRoleName = '';
+foreach ($roles as $entry) {
+    if ((int) $entry['id'] === (int) ($form['role_id'] ?? 0)) {
+        $selectedRoleName = (string) $entry['name'];
+        break;
+    }
+}
+$rolePolicyKeys = [
+    'Administrateur' => 'security_mfa_required_admin',
+    'IT' => 'security_mfa_required_it',
+    'Manager' => 'security_mfa_required_manager',
+];
+if (isset($rolePolicyKeys[$selectedRoleName])) {
+    $mfaServiceForced = $mfaServiceForced
+        || \App\Security\ServiceSecurityPolicy::get($pdo, $rolePolicyKeys[$selectedRoleName], '0') === '1';
+}
 require __DIR__ . '/../templates/shared/header.php';
 ?>
 <section class="page-heading user-form-heading tf-admin-edit-heading">
@@ -276,7 +295,12 @@ require __DIR__ . '/../templates/shared/header.php';
         <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum, majuscule, minuscule, chiffre et symbole.' ?></small></div>
             <div class="field"><label for="password_confirm">Confirmation<?= $isEdit ? '' : ' *' ?></label><input id="password_confirm" name="password_confirm" type="password" minlength="12" <?=$isEdit?'':'required'?>></div>
-            <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="mfa_required" value="1" <?= !empty($form['mfa_required']) ? 'checked' : '' ?>><span class="switch-copy"><strong><?= htmlspecialchars(t('user_form.mfa_required')) ?></strong><small><?= htmlspecialchars(t('user_form.mfa_required_help')) ?></small></span></label></div>
+            <div class="field switch-field span-2">
+                <?php if ($mfaServiceForced): ?><input type="hidden" name="mfa_required" value="<?= !empty($form['mfa_required']) ? '1' : '0' ?>"><?php endif; ?>
+                <label class="switch-row"><input type="checkbox" name="mfa_required" value="1" <?= (!empty($form['mfa_required']) || $mfaServiceForced) ? 'checked' : '' ?> <?= $mfaServiceForced ? 'disabled' : '' ?>>
+                  <span class="switch-copy"><strong><?= htmlspecialchars(t('user_form.mfa_required')) ?></strong><small><?= htmlspecialchars(t($mfaServiceForced ? 'user_form.mfa_enforced_services' : 'user_form.mfa_required_help')) ?></small></span>
+                </label>
+            </div>
             <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="must_change_password" value="1" <?=!empty($form['must_change_password'])?'checked':''?>><span class="switch-copy"><strong>Forcer le changement de mot de passe</strong><small>L’utilisateur devra définir un nouveau mot de passe à sa prochaine connexion.</small></span></label></div>
         </div>
     </section>
