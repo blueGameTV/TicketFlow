@@ -203,13 +203,13 @@ $dashboardPriorityParts = array_map(static function (array $item) use ($dashboar
 }, $dashboardPriorityCounts);
 $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value'));
 ?>
-<section class="dashboard-hero-v013">
-    <div><span class="eyebrow"><?= htmlspecialchars(t('role.'.$role)) ?></span><h1><?= htmlspecialchars(t('dashboard.hello', ['name'=>$user['firstname']])) ?></h1><p><?= htmlspecialchars(t('dashboard.overview')) ?></p></div>
+<section class="dashboard-hero-v013 tf-dash-header" aria-label="<?= htmlspecialchars(t('nav.dashboard')) ?>">
+    <div class="tf-dash-header-copy"><span class="eyebrow"><?= htmlspecialchars(t('role.'.$role)) ?></span><h1><?= htmlspecialchars(t('dashboard.hello', ['name'=>$user['firstname']])) ?></h1><p><?= htmlspecialchars(t('dashboard.overview')) ?></p></div>
     <?php if (in_array($role,['Collaborateur','Manager'],true)): ?><a class="btn primary" href="ticket-create.php"><i class="fa-solid fa-plus"></i> <?= htmlspecialchars(t('nav.new_ticket')) ?></a><?php endif; ?>
 </section>
 
-<div class="tf-dashboard-main">
-<section class="metric-grid-v013">
+<div class="tf-dashboard-main tf-dash-layout-v140">
+<section class="metric-grid-v013 tf-dash-summary" aria-label="<?= htmlspecialchars(t('dashboard.analytics.kicker')) ?>">
 <?php foreach ($quickCards as $card): ?>
     <a class="metric-card-v013" href="<?= htmlspecialchars($card['href']) ?>">
         <div class="metric-icon-v013"><i class="fa-solid <?= htmlspecialchars($card['icon']) ?>"></i></div>
@@ -220,7 +220,7 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
 </section>
 
 
-<section class="tf-dash-v140" aria-label="<?= $dashboardEscape(t('dashboard.analytics.title')) ?>">
+<section class="tf-dash-v140 tf-dash-analytics" aria-label="<?= $dashboardEscape(t('dashboard.analytics.title')) ?>">
     <div class="tf-dash-section-heading">
         <div><span class="tf-dash-kicker"><?= $dashboardEscape(t('dashboard.analytics.kicker')) ?></span><h2><?= $dashboardEscape(t('dashboard.analytics.title')) ?></h2></div>
         <span class="tf-dash-data-note"><i class="fa-solid fa-circle-check"></i> <?= $dashboardEscape(t('dashboard.analytics.live')) ?></span>
@@ -259,7 +259,7 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
 
 </section>
 </div>
-<section class="tf-dash-v140 tf-dash-lower" aria-label="<?= $dashboardEscape(t('dashboard.lists.title')) ?>">
+<section class="tf-dash-v140 tf-dash-lower tf-dash-worklists" aria-label="<?= $dashboardEscape(t('dashboard.lists.title')) ?>">
     <div class="tf-dash-section-heading tf-dash-lists-heading">
         <div><span class="tf-dash-kicker"><?= $dashboardEscape(t('dashboard.lists.kicker')) ?></span><h2><?= $dashboardEscape(t('dashboard.lists.title')) ?></h2></div>
     </div>
@@ -330,7 +330,7 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
     </div>
 </section>
 
-<section class="panel panel-v013 dashboard-actions-panel">
+<section class="panel panel-v013 dashboard-actions-panel tf-dash-shortcuts">
     <div class="panel-heading-v013"><div><span class="eyebrow"><?= htmlspecialchars(t('dashboard.quick_access')) ?></span><h2><?= htmlspecialchars(t('dashboard.actions')) ?></h2></div></div>
     <div class="quick-action-grid-v013">
     <?php foreach ($secondaryActions as $action): ?>
