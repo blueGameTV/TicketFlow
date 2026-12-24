@@ -52,6 +52,7 @@ $xlsxRows = static function(string $file): array {
             if (!$ss) throw new RuntimeException('Invalid shared strings');
             $ss->registerXPathNamespace('x', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
             foreach ($ss->xpath('//x:si') ?: [] as $node) {
+                $node->registerXPathNamespace('x', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
                 $chunks = $node->xpath('.//x:t') ?: [];
                 $shared[] = implode('', array_map('strval', $chunks));
             }
@@ -61,9 +62,11 @@ $xlsxRows = static function(string $file): array {
         $xml->registerXPathNamespace('x', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
         $data = [];
         foreach ($xml->xpath('//x:sheetData/x:row') ?: [] as $row) {
+            $row->registerXPathNamespace('x', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
             if (count($data) >= 301) throw new RuntimeException('Too many rows');
             $cells = [];
             foreach ($row->xpath('./x:c') ?: [] as $cell) {
+                $cell->registerXPathNamespace('x', 'http://schemas.openxmlformats.org/spreadsheetml/2006/main');
                 $ref = (string) $cell['r'];
                 if (!preg_match('/^([A-Z]{1,2})[0-9]+$/', $ref, $m)) continue;
                 $column = 0;
