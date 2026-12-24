@@ -1,5 +1,14 @@
 <?php
 return [
+'groups.form.information' => 'Informations du groupe',
+'groups.form.description' => 'Nom, responsable et disponibilité du groupe.',
+'groups.form.manager_required' => 'Choisissez un Manager actif pour gérer ce groupe.',
+'groups.form.name' => 'Nom du groupe',
+'groups.form.name_example' => 'Exemple : Commerce',
+'groups.form.manager' => 'Manager responsable',
+'groups.form.manager_hint' => 'Seuls les Managers actifs peuvent être responsables d’un groupe.',
+'groups.form.active' => 'Groupe actif',
+
 'groups.export.title' => 'Exporter les groupes',
 'groups.export.csv' => 'Télécharger le CSV',
 'groups.export.xlsx' => 'Télécharger le fichier Excel',
