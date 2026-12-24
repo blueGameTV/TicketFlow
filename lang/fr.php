@@ -1,5 +1,8 @@
 <?php
 return [
+'recovery.brand_heading' => 'Retrouvez l’accès à votre espace.',
+'recovery.brand_description' => 'Choisissez une méthode sécurisée pour récupérer votre compte et reprendre vos demandes.',
+
 'groups.form.information' => 'Informations du groupe',
 'groups.form.description' => 'Nom, responsable et disponibilité du groupe.',
 'groups.form.manager_required' => 'Choisissez un Manager actif pour gérer ce groupe.',
