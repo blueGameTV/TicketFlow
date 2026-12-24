@@ -29,13 +29,13 @@ jobs:
           $fr = require "lang/fr.php";
           $en = require "lang/en.php";
           foreach ($fr as $key => $value) {
-              if (preg_match("/^(dashboard\\.|manager_approvals\\.|mfa_challenge\\.|admin_services\\.)/", $key) && !array_key_exists($key, $en)) {
+              if (preg_match("/^(dashboard\\.|manager_approvals\\.|mfa_challenge\\.|admin_services\\.|groups\\.|user_form\\.mfa_)/", $key) && !array_key_exists($key, $en)) {
                   fwrite(STDERR, "Missing EN key: " . $key . PHP_EOL);
                   exit(1);
               }
           }
           foreach ($en as $key => $value) {
-              if (preg_match("/^(dashboard\\.|manager_approvals\\.|mfa_challenge\\.|admin_services\\.)/", $key) && !array_key_exists($key, $fr)) {
+              if (preg_match("/^(dashboard\\.|manager_approvals\\.|mfa_challenge\\.|admin_services\\.|groups\\.|user_form\\.mfa_)/", $key) && !array_key_exists($key, $fr)) {
                   fwrite(STDERR, "Missing FR key: " . $key . PHP_EOL);
                   exit(1);
               }
@@ -67,6 +67,15 @@ jobs:
           }
           echo count($codes) . " bilingual diagnostic codes covered." . PHP_EOL;
           '
+      - name: Check account MFA migration and group import wiring
+        run: |
+          set -euo pipefail
+          grep -q 'ADD COLUMN mfa_required' scripts/mfa-migrate.php
+          grep -q 'mfaRequiredForUser' src/Security/ServiceSecurityPolicy.php
+          grep -q 'mfa_required' public/admin-user-form.php
+          grep -q 'import-groups.php' public/admin-groups.php
+          grep -q 'name="member_ids\[\]"' public/admin-group-form.php
+          test -s public/import-groups.php
       - name: Check installer and updater Bash syntax
         run: |
           set -euo pipefail
