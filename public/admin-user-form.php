@@ -241,18 +241,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 require __DIR__ . '/../templates/shared/header.php';
 ?>
-<section class="page-heading user-form-heading">
+<section class="page-heading user-form-heading tf-admin-edit-heading">
     <div><span class="badge">Administration</span><h1><?= htmlspecialchars($isEdit ? t('user_form.edit') : t('user_form.add')) ?></h1><p><?= htmlspecialchars(t('user_form.subtitle')) ?></p></div>
     <a class="btn secondary" href="admin-users.php"><i class="fa-solid fa-arrow-left"></i> Retour</a>
 </section>
 <?php if ($errors): ?><div class="alert error"><strong>Le formulaire contient des erreurs :</strong><ul><?php foreach ($errors as $e): ?><li><?= htmlspecialchars($e) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
-<form method="post" class="user-admin-form" autocomplete="off">
+<form method="post" class="user-admin-form tf-admin-user-editor" autocomplete="off">
     <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>">
     <?php if ($isEdit): ?><input type="hidden" name="id" value="<?= $id ?>"><?php endif; ?>
 
-    <section class="panel user-form-section">
+    <section class="panel user-form-section tf-admin-edit-panel">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-address-card"></i></span><div><h2><?= htmlspecialchars(t('user_form.identity')) ?></h2><p><?= htmlspecialchars(t('user_form.identity_help')) ?></p></div></div>
-        <div class="form-grid user-form-grid">
+        <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="firstname">Prénom *</label><input id="firstname" name="firstname" maxlength="80" required value="<?= htmlspecialchars((string)$form['firstname']) ?>"></div>
             <div class="field"><label for="lastname">Nom *</label><input id="lastname" name="lastname" maxlength="80" required value="<?= htmlspecialchars((string)$form['lastname']) ?>"></div>
             <div class="field"><label for="username">Identifiant *</label><input id="username" name="username" maxlength="50" required pattern="[a-z0-9._-]{3,50}" value="<?= htmlspecialchars((string)$form['username']) ?>"><small>Exemple : jdupont</small></div>
@@ -260,9 +260,9 @@ require __DIR__ . '/../templates/shared/header.php';
         </div>
     </section>
 
-    <section class="panel user-form-section">
+    <section class="panel user-form-section tf-admin-edit-panel">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-sitemap"></i></span><div><h2><?= htmlspecialchars(t('user_form.organization')) ?></h2><p><?= htmlspecialchars(t('user_form.organization_help')) ?></p></div></div>
-        <div class="form-grid user-form-grid">
+        <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="role_id">Rôle *</label><select id="role_id" name="role_id" required><option value="">Choisir…</option><?php foreach($roles as $role):?><option value="<?=(int)$role['id']?>" <?=(int)$form['role_id']===(int)$role['id']?'selected':''?>><?=htmlspecialchars($role['name'] === 'IT' ? 'Support IT' : $role['name'])?></option><?php endforeach;?></select></div>
             <div class="field"><label for="group_id">Groupe</label><select id="group_id" name="group_id"><option value="">Non attribué</option><?php foreach($groups as $group):?><option value="<?=(int)$group['id']?>" <?=(int)($form['group_id']??0)===(int)$group['id']?'selected':''?>><?=htmlspecialchars($group['name'])?><?=!$group['active']?' (désactivé)':''?></option><?php endforeach;?></select></div>
             <div class="field"><label for="arrival_date">Date d’arrivée</label><input id="arrival_date" name="arrival_date" type="date" value="<?=htmlspecialchars((string)($form['arrival_date']??''))?>"></div>
@@ -270,19 +270,19 @@ require __DIR__ . '/../templates/shared/header.php';
         </div>
     </section>
 
-    <section class="panel user-form-section">
+    <section class="panel user-form-section tf-admin-edit-panel">
         <div class="form-section-heading"><span class="form-section-icon"><i class="fa-solid fa-shield-halved"></i></span><div><h2><?= htmlspecialchars(t('user_form.security')) ?></h2><p><?= htmlspecialchars(t('user_form.security_help')) ?></p></div></div>
-        <div class="form-grid user-form-grid">
+        <div class="form-grid user-form-grid tf-admin-edit-grid">
             <div class="field"><label for="password"><?= $isEdit ? 'Nouveau mot de passe' : 'Mot de passe *' ?></label><input id="password" name="password" type="password" minlength="12" <?=$isEdit?'':'required'?>> <small><?= $isEdit ? 'Laisser vide pour conserver le mot de passe actuel.' : '12 caractères minimum, majuscule, minuscule, chiffre et symbole.' ?></small></div>
             <div class="field"><label for="password_confirm">Confirmation<?= $isEdit ? '' : ' *' ?></label><input id="password_confirm" name="password_confirm" type="password" minlength="12" <?=$isEdit?'':'required'?>></div>
             <div class="field switch-field span-2"><label class="switch-row"><input type="checkbox" name="must_change_password" value="1" <?=!empty($form['must_change_password'])?'checked':''?>><span class="switch-copy"><strong>Forcer le changement de mot de passe</strong><small>L’utilisateur devra définir un nouveau mot de passe à sa prochaine connexion.</small></span></label></div>
         </div>
     </section>
 
-    <div class="user-form-actions"><a class="btn ghost" href="admin-users.php">Annuler</a><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= $isEdit ? 'Enregistrer les modifications' : 'Créer le compte' ?></button></div>
+    <div class="user-form-actions tf-admin-edit-actions"><a class="btn ghost" href="admin-users.php">Annuler</a><button class="btn primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> <?= $isEdit ? 'Enregistrer les modifications' : 'Créer le compte' ?></button></div>
 </form>
 <?php if ($isEdit): ?>
-<section class="panel user-delete-zone-v1206">
+<section class="panel user-delete-zone-v1206 tf-admin-danger-zone">
     <div class="user-delete-zone-copy-v1206"><span class="user-delete-zone-icon-v1206"><i class="fa-solid fa-user-xmark"></i></span><div><h2>Supprimer l’utilisateur</h2><p>La suppression est disponible uniquement si le compte ne possède aucun historique métier. Sinon, utilisez la désactivation pour préserver la traçabilité.</p></div></div>
     <form method="post" onsubmit="return confirm('Supprimer définitivement cet utilisateur ? Cette action est irréversible.');">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf->token()) ?>">
