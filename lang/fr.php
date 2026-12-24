@@ -1,6 +1,33 @@
 <?php
 return [
 
+/* Validations Manager — 1.4.0 */
+'manager_approvals.title' => 'Validations Manager',
+'manager_approvals.subtitle' => 'Validations N+1 et décisions finales',
+'manager_approvals.pending' => 'En attente',
+'manager_approvals.approved' => 'Validée',
+'manager_approvals.rejected' => 'Refusée',
+'manager_approvals.more_info' => 'Plus d’informations',
+'manager_approvals.pending_count' => 'en attente',
+'manager_approvals.history' => 'Historique',
+'manager_approvals.history_title' => 'Historique des validations',
+'manager_approvals.to_review' => 'À traiter',
+'manager_approvals.results' => '{count} résultat(s)',
+'manager_approvals.empty' => 'Aucune validation',
+'manager_approvals.empty_pending' => 'Aucune décision en attente.',
+'manager_approvals.empty_history' => 'Aucun historique à afficher.',
+'manager_approvals.requested_by' => 'Demandée par',
+'manager_approvals.then' => 'Puis',
+'manager_approvals.n1_done' => 'N+1 déjà validé',
+'manager_approvals.step_one' => 'Étape 1',
+'manager_approvals.step_two' => 'Étape 2',
+'manager_approvals.decision' => 'Décision',
+'manager_approvals.awaiting_reply' => 'En attente de votre réponse',
+'manager_approvals.no_comment' => 'Aucun commentaire',
+'manager_approvals.reply' => 'Répondre',
+'manager_approvals.view' => 'Voir',
+
+
 /* TicketFlow v1.4.0 — tableau de bord / analyses */
 'dashboard.analytics.kicker' => 'Activité',
 'dashboard.analytics.title' => 'Répartition des tickets',
