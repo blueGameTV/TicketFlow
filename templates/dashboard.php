@@ -204,7 +204,7 @@ $dashboardPriorityParts = array_map(static function (array $item) use ($dashboar
 $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value'));
 ?>
 <section class="dashboard-hero-v013 tf-dash-header" aria-label="<?= htmlspecialchars(t('nav.dashboard')) ?>">
-    <div class="tf-dash-header-copy"><span class="eyebrow"><?= htmlspecialchars(t('role.' . $role)) ?></span><h1><?= htmlspecialchars(t('nav.dashboard')) ?></h1></div>
+    <div class="tf-dash-header-copy"><span class="eyebrow"><?= htmlspecialchars(t('role.' . $role)) ?></span><h1><?= htmlspecialchars(t('dashboard.hello', ['name' => $user['firstname']])) ?></h1></div>
     <?php if (in_array($role,['Collaborateur','Manager'],true)): ?><a class="btn primary" href="ticket-create.php"><i class="fa-solid fa-plus"></i> <?= htmlspecialchars(t('nav.new_ticket')) ?></a><?php endif; ?>
 </section>
 
@@ -327,16 +327,16 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
             </div>
         </section>
         <?php endif; ?>
+        <section class="panel panel-v013 dashboard-actions-panel tf-dash-shortcuts tf-dash-worklist-actions">
+            <div class="panel-heading-v013"><div><span class="eyebrow"><?= htmlspecialchars(t('dashboard.quick_access')) ?></span><h2><?= htmlspecialchars(t('dashboard.actions')) ?></h2></div></div>
+            <div class="quick-action-grid-v013">
+            <?php foreach ($secondaryActions as $action): ?>
+                <a href="<?= htmlspecialchars($action['href']) ?>" class="quick-action-v013"><span><i class="fa-solid <?= htmlspecialchars($action['icon']) ?>"></i></span><div><strong><?= htmlspecialchars($action['label']) ?></strong><small><?= htmlspecialchars($action['text']) ?></small></div><i class="fa-solid fa-chevron-right"></i></a>
+            <?php endforeach; ?>
+                <a href="notifications.php" class="quick-action-v013"><span><i class="fa-regular fa-bell"></i></span><div><strong><?= htmlspecialchars(t('nav.notifications')) ?></strong><small><?= htmlspecialchars(t('dashboard.notifications_help')) ?></small></div><i class="fa-solid fa-chevron-right"></i></a>
+                <a href="settings.php" class="quick-action-v013"><span><i class="fa-solid fa-gear"></i></span><div><strong><?= htmlspecialchars(t('nav.settings')) ?></strong><small><?= htmlspecialchars(t('dashboard.settings_help')) ?></small></div><i class="fa-solid fa-chevron-right"></i></a>
+            </div>
+        </section>
     </div>
 </section>
 
-<section class="panel panel-v013 dashboard-actions-panel tf-dash-shortcuts">
-    <div class="panel-heading-v013"><div><span class="eyebrow"><?= htmlspecialchars(t('dashboard.quick_access')) ?></span><h2><?= htmlspecialchars(t('dashboard.actions')) ?></h2></div></div>
-    <div class="quick-action-grid-v013">
-    <?php foreach ($secondaryActions as $action): ?>
-        <a href="<?= htmlspecialchars($action['href']) ?>" class="quick-action-v013"><span><i class="fa-solid <?= htmlspecialchars($action['icon']) ?>"></i></span><div><strong><?= htmlspecialchars($action['label']) ?></strong><small><?= htmlspecialchars($action['text']) ?></small></div><i class="fa-solid fa-chevron-right"></i></a>
-    <?php endforeach; ?>
-        <a href="notifications.php" class="quick-action-v013"><span><i class="fa-regular fa-bell"></i></span><div><strong><?= htmlspecialchars(t('nav.notifications')) ?></strong><small><?= htmlspecialchars(t('dashboard.notifications_help')) ?></small></div><i class="fa-solid fa-chevron-right"></i></a>
-        <a href="settings.php" class="quick-action-v013"><span><i class="fa-solid fa-gear"></i></span><div><strong><?= htmlspecialchars(t('nav.settings')) ?></strong><small><?= htmlspecialchars(t('dashboard.settings_help')) ?></small></div><i class="fa-solid fa-chevron-right"></i></a>
-    </div>
-</section>
