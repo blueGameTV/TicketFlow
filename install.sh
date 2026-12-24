@@ -291,6 +291,9 @@ if [[ -r /dev/tty ]]; then
   # Sous curl | sudo bash, stdin est le script ; /dev/tty est le clavier.
   php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Compte Administrateur non créé. Reprenez avec : sudo php $APP_DIR/scripts/setup-admin.php"
   ok "Premier compte Administrateur créé."
+  # Une fois tous les contrôles et la création du compte réussis,
+  # supprimer uniquement les documents et sources SQL inutiles au runtime.
+  run_quiet "Nettoyage des fichiers non nécessaires" bash "$APP_DIR/scripts/cleanup-install.sh"
 else
   fail "Aucun terminal interactif disponible. Ouvrez la console de Debian et exécutez : sudo php $APP_DIR/scripts/setup-admin.php"
 fi
