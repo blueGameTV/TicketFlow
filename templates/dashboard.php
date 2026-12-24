@@ -175,14 +175,14 @@ $dashboardDonut = static function (array $parts, int $total): string {
     return $pieces ? 'conic-gradient(' . implode(', ', $pieces) . ')' : 'conic-gradient(#d7dfeb 0 100%)';
 };
 $dashboardStatusParts = [
-    ['label' => 'Créés', 'value' => $dashboardStatusCounts['new'], 'color' => '#5785ef'],
-    ['label' => 'En cours', 'value' => $dashboardStatusCounts['active'], 'color' => '#eead53'],
-    ['label' => 'Traités / clos', 'value' => $dashboardStatusCounts['done'], 'color' => '#36a686'],
+    ['label' => t('dashboard.chart.created'), 'value' => $dashboardStatusCounts['new'], 'color' => '#5785ef'],
+    ['label' => t('dashboard.chart.in_progress'), 'value' => $dashboardStatusCounts['active'], 'color' => '#eead53'],
+    ['label' => t('dashboard.chart.processed'), 'value' => $dashboardStatusCounts['done'], 'color' => '#36a686'],
 ];
 $dashboardPriorityPalette = [1 => '#5c9fe9', 2 => '#36aa99', 3 => '#e8a44b', 4 => '#db6978'];
 $dashboardPriorityParts = array_map(static function (array $item) use ($dashboardPriorityPalette): array {
     return [
-        'label' => $item['label'],
+        'label' => t('priority.' . match ((int) $item['level']) { 1 => 'faible', 2 => 'normale', 3 => 'haute', default => 'critique' }),
         'value' => $item['value'],
         'color' => $dashboardPriorityPalette[$item['level']] ?? '#8d82d9',
     ];
@@ -205,17 +205,17 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
 </section>
 
 
-<section class="tf-dash-v140" aria-label="Vue d'ensemble des tickets">
+<section class="tf-dash-v140" aria-label="<?= $dashboardEscape(t('dashboard.analytics.title')) ?>">
     <div class="tf-dash-section-heading">
-        <div><span class="tf-dash-kicker">Analyse de l'activité</span><h2>Répartition des tickets</h2><p><?= $dashboardStaff ? 'Vue des tickets de votre périmètre de support.' : 'Vue de vos demandes personnelles.' ?></p></div>
-        <span class="tf-dash-data-note"><i class="fa-solid fa-database"></i> Données actuelles</span>
+        <div><span class="tf-dash-kicker"><?= $dashboardEscape(t('dashboard.analytics.kicker')) ?></span><h2><?= $dashboardEscape(t('dashboard.analytics.title')) ?></h2></div>
+        <span class="tf-dash-data-note"><i class="fa-solid fa-circle-check"></i> <?= $dashboardEscape(t('dashboard.analytics.live')) ?></span>
     </div>
     <div class="tf-dash-charts<?= $dashboardStaff ? ' has-priority' : '' ?>">
-        <section class="tf-dash-card tf-dash-chart-card" aria-label="Répartition par état">
-            <div class="tf-dash-card-header"><div><h3>État des tickets</h3><p>Créés, en traitement et traités</p></div><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
+        <section class="tf-dash-card tf-dash-chart-card" aria-label="<?= $dashboardEscape(t('dashboard.chart.status_title')) ?>">
+            <div class="tf-dash-card-header"><div><h3><?= $dashboardEscape(t('dashboard.chart.status_title')) ?></h3></div><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
             <div class="tf-dash-chart-body">
-                <div class="tf-dash-donut" role="img" aria-label="Sur <?= $dashboardStatusTotal ?> tickets : <?= $dashboardStatusCounts['new'] ?> créés, <?= $dashboardStatusCounts['active'] ?> en cours, <?= $dashboardStatusCounts['done'] ?> traités ou clos" style="--tf-donut-fill: <?= $dashboardEscape($dashboardDonut($dashboardStatusParts, $dashboardStatusTotal)) ?>">
-                    <div class="tf-dash-donut-center"><strong><?= $dashboardStatusTotal ?></strong><span>tickets</span></div>
+                <div class="tf-dash-donut" role="img" aria-label="<?= $dashboardEscape(t('dashboard.chart.status_title') . ' : ' . implode(', ', array_map(static fn(array $p): string => $p['label'] . ' ' . $p['value'], $dashboardStatusParts))) ?>" style="--tf-donut-fill: <?= $dashboardEscape($dashboardDonut($dashboardStatusParts, $dashboardStatusTotal)) ?>">
+                    <div class="tf-dash-donut-center"><strong><?= $dashboardStatusTotal ?></strong><span><?= $dashboardEscape(t('dashboard.chart.tickets')) ?></span></div>
                 </div>
                 <div class="tf-dash-legend">
                     <?php foreach ($dashboardStatusParts as $item): ?>
@@ -225,17 +225,17 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
             </div>
         </section>
         <?php if ($dashboardStaff): ?>
-        <section class="tf-dash-card tf-dash-chart-card" aria-label="Répartition par importance">
-            <div class="tf-dash-card-header"><div><h3>Importance des tickets</h3><p>Répartition selon le niveau défini</p></div><i class="fa-solid fa-flag" aria-hidden="true"></i></div>
+        <section class="tf-dash-card tf-dash-chart-card" aria-label="<?= $dashboardEscape(t('dashboard.chart.priority_title')) ?>">
+            <div class="tf-dash-card-header"><div><h3><?= $dashboardEscape(t('dashboard.chart.priority_title')) ?></h3></div><i class="fa-solid fa-flag" aria-hidden="true"></i></div>
             <div class="tf-dash-chart-body">
-                <div class="tf-dash-donut" role="img" aria-label="<?= $dashboardPriorityTotal ?> tickets répartis par niveau d'importance" style="--tf-donut-fill: <?= $dashboardEscape($dashboardDonut($dashboardPriorityParts, $dashboardPriorityTotal)) ?>">
-                    <div class="tf-dash-donut-center"><strong><?= $dashboardPriorityTotal ?></strong><span>tickets</span></div>
+                <div class="tf-dash-donut" role="img" aria-label="<?= $dashboardEscape(t('dashboard.chart.priority_title') . ' : ' . implode(', ', array_map(static fn(array $p): string => $p['label'] . ' ' . $p['value'], $dashboardPriorityParts))) ?>" style="--tf-donut-fill: <?= $dashboardEscape($dashboardDonut($dashboardPriorityParts, $dashboardPriorityTotal)) ?>">
+                    <div class="tf-dash-donut-center"><strong><?= $dashboardPriorityTotal ?></strong><span><?= $dashboardEscape(t('dashboard.chart.tickets')) ?></span></div>
                 </div>
                 <div class="tf-dash-legend">
                     <?php foreach ($dashboardPriorityParts as $item): ?>
                         <div class="tf-dash-legend-row"><span class="tf-dash-legend-dot" style="--tf-dot: <?= $item['color'] ?>"></span><span><?= $dashboardEscape($item['label']) ?></span><strong><?= (int) $item['value'] ?></strong></div>
                     <?php endforeach; ?>
-                    <?php if (!$dashboardPriorityParts): ?><p class="tf-dash-empty-inline">Aucun ticket à répartir.</p><?php endif; ?>
+                    <?php if (!$dashboardPriorityParts): ?><p class="tf-dash-empty-inline"><?= $dashboardEscape(t('dashboard.chart.empty')) ?></p><?php endif; ?>
                 </div>
             </div>
         </section>
@@ -243,17 +243,17 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
     </div>
 
     <div class="tf-dash-section-heading tf-dash-lists-heading">
-        <div><span class="tf-dash-kicker">Suivi opérationnel</span><h2>Vos files de travail</h2><p>Retrouvez les demandes importantes sans quitter votre tableau de bord.</p></div>
+        <div><span class="tf-dash-kicker"><?= $dashboardEscape(t('dashboard.lists.kicker')) ?></span><h2><?= $dashboardEscape(t('dashboard.lists.title')) ?></h2></div>
     </div>
     <div class="tf-dash-lists">
         <section class="tf-dash-card tf-dash-list-card">
             <div class="tf-dash-card-header">
-                <div><h3><?= $dashboardStaff ? 'Derniers tickets créés' : 'Mes tickets créés' ?></h3><p><?= $dashboardStaff ? 'Demandes récemment ouvertes dans votre périmètre' : 'Vos demandes les plus récentes' ?></p></div>
-                <a class="tf-dash-see-all" href="<?= $dashboardStaff ? ($role === 'IT' ? 'it-tickets.php?scope=unassigned' : 'it-tickets.php?scope=all') : 'my-tickets.php' ?>">Consulter <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
+                <div><h3><?= $dashboardEscape(t($dashboardStaff ? 'dashboard.lists.recent_staff' : 'dashboard.lists.recent_personal')) ?></h3></div>
+                <a class="tf-dash-see-all" href="<?= $dashboardStaff ? ($role === 'IT' ? 'it-tickets.php?scope=unassigned' : 'it-tickets.php?scope=all') : 'my-tickets.php' ?>"> <?= $dashboardEscape(t('dashboard.lists.see_all')) ?> <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
             </div>
             <div class="tf-dash-ticket-list">
             <?php if (!$dashboardRecentTickets): ?>
-                <div class="tf-dash-empty"><i class="fa-regular fa-folder-open"></i><strong>Aucun ticket pour le moment</strong><span>Les nouvelles demandes apparaîtront ici.</span></div>
+                <div class="tf-dash-empty"><i class="fa-regular fa-folder-open"></i><strong><?= $dashboardEscape(t('dashboard.lists.empty_recent')) ?></strong></div>
             <?php else: foreach ($dashboardRecentTickets as $item): ?>
                 <a class="tf-dash-ticket-row" href="ticket.php?number=<?= rawurlencode((string) $item['ticket_number']) ?>">
                     <span class="tf-dash-ticket-icon"><i class="fa-regular fa-file-lines"></i></span>
@@ -265,10 +265,10 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
         </section>
         <?php if ($dashboardStaff): ?>
         <section class="tf-dash-card tf-dash-list-card">
-            <div class="tf-dash-card-header"><div><h3><?= $role === 'IT' ? 'Tickets pris en charge par moi' : 'Tickets pris en charge' ?></h3><p>Demandes attribuées et encore ouvertes</p></div><a class="tf-dash-see-all" href="<?= $role === 'IT' ? 'it-tickets.php?scope=mine' : 'it-tickets.php?scope=all' ?>">Voir la file <i class="fa-solid fa-arrow-right"></i></a></div>
+            <div class="tf-dash-card-header"><div><h3><?= $dashboardEscape(t($role === 'IT' ? 'dashboard.lists.assigned_mine' : 'dashboard.lists.assigned_all')) ?></h3></div><a class="tf-dash-see-all" href="<?= $role === 'IT' ? 'it-tickets.php?scope=mine' : 'it-tickets.php?scope=all' ?>"> <?= $dashboardEscape(t('dashboard.lists.see_queue')) ?> <i class="fa-solid fa-arrow-right"></i></a></div>
             <div class="tf-dash-ticket-list">
             <?php if (!$dashboardAssignedTickets): ?>
-                <div class="tf-dash-empty"><i class="fa-solid fa-user-check"></i><strong>Aucune prise en charge active</strong><span>Les tickets attribués apparaîtront ici.</span></div>
+                <div class="tf-dash-empty"><i class="fa-solid fa-user-check"></i><strong><?= $dashboardEscape(t('dashboard.lists.empty_assigned')) ?></strong></div>
             <?php else: foreach ($dashboardAssignedTickets as $item): ?>
                 <a class="tf-dash-ticket-row" href="ticket.php?number=<?= rawurlencode((string) $item['ticket_number']) ?>">
                     <span class="tf-dash-ticket-icon is-assigned"><i class="fa-solid fa-headset"></i></span>
@@ -280,15 +280,15 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
         </section>
         <?php elseif ($dashboardIsManager): ?>
         <section class="tf-dash-card tf-dash-list-card">
-            <div class="tf-dash-card-header"><div><h3>Validations en attente</h3><p>Décisions à prendre pour les demandes de votre équipe</p></div><a class="tf-dash-see-all" href="manager-approvals.php?scope=pending">Tout voir <i class="fa-solid fa-arrow-right"></i></a></div>
+            <div class="tf-dash-card-header"><div><h3><?= $dashboardEscape(t('dashboard.lists.pending_approvals')) ?></h3></div><a class="tf-dash-see-all" href="manager-approvals.php?scope=pending"> <?= $dashboardEscape(t('dashboard.lists.see_all')) ?> <i class="fa-solid fa-arrow-right"></i></a></div>
             <div class="tf-dash-ticket-list">
             <?php if (!$dashboardApprovals): ?>
-                <div class="tf-dash-empty"><i class="fa-regular fa-circle-check"></i><strong>Aucune validation en attente</strong><span>Vous êtes à jour dans vos validations.</span></div>
+                <div class="tf-dash-empty"><i class="fa-regular fa-circle-check"></i><strong><?= $dashboardEscape(t('dashboard.lists.empty_approvals')) ?></strong></div>
             <?php else: foreach ($dashboardApprovals as $approval): ?>
                 <a class="tf-dash-ticket-row" href="ticket.php?number=<?= rawurlencode((string) $approval['ticket_number']) ?>">
                     <span class="tf-dash-ticket-icon is-approval"><i class="fa-solid fa-clipboard-check"></i></span>
                     <span class="tf-dash-ticket-main"><strong><?= $dashboardEscape($approval['title']) ?></strong><small><?= $dashboardEscape($approval['ticket_number']) ?> · <?= $dashboardEscape($approval['requester_name']) ?></small></span>
-                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-active"><?= $approval['stage'] === 'target' ? 'Validation finale' : 'Validation N+1' ?></span><time datetime="<?= $dashboardEscape($approval['requested_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $approval['requested_at']))) ?></time></span>
+                    <span class="tf-dash-ticket-end"><span class="tf-dash-state tf-dash-state-active"><?= $dashboardEscape(t($approval['stage'] === 'target' ? 'dashboard.lists.approval_final' : 'dashboard.lists.approval_n1')) ?></span><time datetime="<?= $dashboardEscape($approval['requested_at']) ?>"><?= $dashboardEscape(date('d/m/Y', strtotime((string) $approval['requested_at']))) ?></time></span>
                 </a>
             <?php endforeach; endif; ?>
             </div>
