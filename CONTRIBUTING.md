@@ -1,298 +1,133 @@
 # Contribuer à TicketFlow
 
-Merci de vouloir aider à améliorer **TicketFlow**.
+Bienvenue ! **Toutes les contributions utiles sont les bienvenues**, même si vous n'avez jamais écrit une ligne de code.
 
-Il n'est pas nécessaire d'être un développeur expérimenté pour contribuer.
+TicketFlow est un projet public de gestion des demandes informatiques. Ce document explique comment **signaler un problème**, **proposer une amélioration**, **améliorer la documentation** ou **envoyer du code**.
 
-Vous pouvez aider en :
+## Je ne suis pas informaticien : comment aider ?
 
-- signalant un bug ;
-- proposant une idée ;
-- améliorant une explication ;
-- corrigeant une faute ;
-- améliorant l'interface ;
-- proposant du code.
+Vous pouvez participer directement sur GitHub, sans installer d'outil :
 
-Ce guide explique simplement comment procéder.
+- **Signaler un bug** : [ouvrir une Issue](https://github.com/blueGameTV/TicketFlow/issues/new).
+- **Proposer une fonctionnalité** : expliquer ce qui manque et pourquoi ce serait utile.
+- **Corriger une explication** : ouvrir un fichier Markdown sur GitHub, cliquer sur le crayon de modification et proposer votre changement.
+- **Aider à traduire** : vérifier les textes français et anglais et signaler ceux qui ne correspondent pas.
 
-# J'ai trouvé un bug
+Avant de créer un signalement, consultez les [Issues existantes](https://github.com/blueGameTV/TicketFlow/issues) pour éviter les doublons.
 
-Avant de créer un nouveau signalement, vérifiez rapidement si le problème n'a pas déjà été signalé.
-
-Dans votre message, essayez d'indiquer :
-
-- la version de TicketFlow ;
-- ce que vous étiez en train de faire ;
-- ce que vous pensiez qu'il allait se passer ;
-- ce qui s'est réellement passé ;
-- le message d'erreur, s'il y en a un ;
-- une capture d'écran si elle aide à comprendre.
-
-Exemple :
+### Exemple de signalement
 
 ```text
-Version : TicketFlow v1.4.0
-Rôle : Collaborateur
-Page : Création d'un ticket
+Version de TicketFlow : 1.4.0
+Mon rôle : Collaborateur
+Page : Nouveau ticket
 
-Problème :
-Lorsque je clique sur « Envoyer », la page affiche une erreur.
+Ce que je fais : je clique sur Envoyer après avoir rempli le formulaire.
+Ce qui devrait se passer : mon ticket est enregistré.
+Ce qui se passe : un message d'erreur apparaît.
 
-Résultat attendu :
-Le ticket devrait être créé.
+Message d'erreur : [copier le code, sans informations sensibles]
 ```
 
-Vous n'avez pas besoin de connaître PHP ou MariaDB pour signaler un bug.
+Une capture d'écran peut être utile, mais **masquez** les noms, e-mails, identifiants, contenus de tickets et toutes les données d'entreprise.
 
-# J'ai une idée
+## J'ai une idée
 
-Vous pouvez proposer une amélioration en expliquant simplement :
+Décrivez simplement le besoin, à qui cela servirait et le résultat souhaité. Vous n'avez pas besoin de proposer une technologie particulière. Par exemple : « En tant que Manager, je souhaite voir toutes les validations en attente sur une seule page ».
 
-1. le problème actuel ;
-2. ce que vous aimeriez pouvoir faire ;
-3. à qui cette fonction serait utile ;
-4. éventuellement un exemple.
+## Je souhaite modifier le code
 
-Une bonne proposition décrit surtout **le besoin**, pas uniquement la solution technique.
+La branche **`main` est la branche de distribution stable**. Les modifications doivent passer par une **Pull Request (PR)** : c'est une proposition de changement vérifiable avant son intégration.
 
-# Je veux modifier le code
+Une contribution classique suit ce parcours :
 
-La branche **`v1.4.0`** est la branche de travail pour la Security Update. La branche `main` conserve le code stable précédent (V1.3.2) jusqu'à validation de la release. Les contributions doivent être proposées via des branches dédiées et des Pull Requests ciblant `v1.4.0`.
+1. Ouvrir le dépôt [TicketFlow](https://github.com/blueGameTV/TicketFlow).
+2. Créer une copie du dépôt (*Fork*) ou une branche de travail.
+3. Modifier les fichiers nécessaires.
+4. Tester les modifications sur une machine ou un environnement de développement.
+5. Ouvrir une Pull Request vers **`main`**, sauf si le mainteneur demande une autre branche pour un futur développement.
 
-Évitez de modifier directement `main`. Les correctifs V1.4.0 doivent être proposés par Pull Request vers `v1.4.0`.
+Exemples de noms de branches : `fix/affichage-tickets`, `feature/export-groupes`, `docs/guide-debutant`, `security/controle-sessions`.
 
-Commencez par créer une branche :
+**Important :** une version peut aussi posséder un tag Git portant le même nom qu'une branche. Lorsque vous utilisez Git dans le terminal, indiquez explicitement la branche ou le tag voulu afin d'éviter les références ambiguës.
+
+### Pour les développeurs : démarrage
+
+Une méthode possible depuis une copie du dépôt :
 
 ```bash
-git fetch origin refs/heads/v1.4.0:refs/remotes/origin/v1.4.0
-git switch v1.4.0
-git pull --ff-only origin refs/heads/v1.4.0
-git switch -c feature/nom-de-ma-modification
+git switch main
+git pull --ff-only origin main
+git switch -c fix/ma-correction
 ```
 
-Exemples :
+Envoyez ensuite votre branche sur votre copie du dépôt et ouvrez une PR. L'installation de Git est **uniquement utile pour contribuer au code**, pas pour installer TicketFlow en tant qu'utilisateur.
 
-```text
-feature/import-users
-fix/ticket-display
-ui/settings-page
-docs/installation
-security/session-check
-```
+## Règles à respecter
 
-# Faire une modification simple
+### Une PR = un sujet identifiable
 
-Essayez de garder une contribution centrée sur un seul sujet.
+Une bonne contribution décrit le problème, le changement proposé, les tests effectués et, si nécessaire, les captures avant/après. Évitez de mélanger une modification de sécurité, un changement de base de données et une refonte complète de l'interface sans lien fonctionnel.
 
-Par exemple :
+### Respecter les rôles et les données
 
-✅ une correction du calendrier
+TicketFlow utilise quatre rôles : Administrateur, Support IT (`IT` dans le code), Manager et Collaborateur. Les autorisations doivent être vérifiées **côté serveur**, pas uniquement en cachant un bouton.
 
-✅ une amélioration de la page Utilisateurs
+Pour les actions sensibles :
 
-✅ une correction de documentation
+- Vérifier l'authentification, les permissions et la protection CSRF.
+- Valider les champs envoyés par le navigateur et utiliser des requêtes SQL préparées.
+- Ne pas afficher les données d'un autre utilisateur sans autorisation.
+- Ne jamais stocker de mot de passe, code MFA ou secret en clair.
+- Conserver les pièces jointes dans un espace protégé et contrôler les téléchargements.
 
-Évitez si possible :
+### Conserver la compatibilité des installations
 
-❌ refaire le calendrier + le système d'e-mail + les statistiques dans la même Pull Request
+Une modification ne doit pas obliger les utilisateurs à réinstaller TicketFlow et perdre leurs tickets. Toute nouvelle table ou colonne doit être accompagnée d'une **migration additive** et testée sur une base déjà remplie.
 
-Cela rend les changements plus faciles à vérifier.
+Les migrations SQL du projet sont conservées dans `database/migrations/`. Les fichiers sensibles d'une installation réelle ne doivent jamais être ajoutés au dépôt.
 
-# Quelques règles importantes pour le code
+### Conventions PHP et interface
 
-## Sécurité
-
-TicketFlow contient des comptes utilisateurs, des tickets et parfois des pièces jointes internes.
-
-Il faut donc toujours :
-
-- vérifier les droits côté serveur ;
-- protéger les formulaires sensibles contre les attaques CSRF ;
-- valider les données envoyées par les utilisateurs ;
-- utiliser des requêtes PDO préparées ;
-- ne jamais enregistrer un mot de passe en clair ;
-- ne jamais exposer les fichiers de configuration ;
-- conserver les pièces jointes hors du dossier public.
-
-Un bouton caché dans l'interface **n'est pas une protection de sécurité**. Le serveur doit toujours vérifier les permissions.
-
-## PHP
-
-Pour les nouveaux fichiers PHP :
-
-Les fonctionnalités V1.4.0 utilisent aussi des politiques de session, MFA/TOTP, récupération et complexité des mots de passe configurables via Services. Toute modification de sécurité doit être testée côté serveur sur **tous** les parcours concernés, et non uniquement dans l'interface.
-
-
+TicketFlow 1.4.0 nécessite **PHP 8.4+**, Apache et MariaDB. Pour un nouveau fichier PHP, utilisez généralement :
 
 ```php
 <?php
-
 declare(strict_types=1);
 ```
 
-TicketFlow doit rester compatible avec **PHP 8.4 ou plus récent**.
+Tous les nouveaux styles applicatifs doivent être intégrés dans **`public/assets/css/app.css`** : ne réintroduisez pas des fichiers CSS séparés pour chaque correction.
 
-Pour les mots de passe, utilisez les fonctions prévues par PHP :
+Vérifiez les deux langues (`lang/fr.php` et `lang/en.php`), le thème clair/sombre et la lisibilité à **1920 × 1080**, **1366 × 768** et sur mobile. Les interfaces dynamiques ne doivent pas exiger une actualisation complète pour afficher des notifications, des statuts ou la présence sur les tickets lorsque ces fonctionnalités sont prévues pour s'actualiser automatiquement.
 
-```php
-password_hash()
-password_verify()
-```
+## Tester avant une Pull Request
 
-## Base de données
-
-Si une modification nécessite une nouvelle colonne ou une nouvelle table, ajoutez une migration dans :
-
-```text
-database/migrations/
-```
-
-Une migration doit autant que possible :
-
-- conserver les données existantes ;
-- fonctionner sur une installation déjà utilisée ;
-- pouvoir être exécutée sans remettre TicketFlow à zéro ;
-- ne jamais contenir de données réelles d'une entreprise.
-
-## Interface
-
-Essayez de conserver le style actuel de TicketFlow.
-
-Pour les corrections d'interface, préservez les styles de `public/assets/css/app.css` et vérifiez l'absence de chevauchement entre la sidebar et le contenu du dashboard, notamment à 1920 × 1080 et 2560 × 1290.
-
-Pensez notamment à vérifier :
-
-- thème clair ;
-- thème sombre ;
-- écran 1920 px ;
-- écran 1366 px ;
-- affichage mobile ;
-- textes Français / English lorsqu'une page est traduite.
-
-Lorsque TicketFlow utilise déjà AJAX ou `fetch()` sur une page, évitez de réintroduire un rechargement complet sans raison.
-
-# Tester avant d'envoyer une modification
-
-Pour vérifier rapidement la syntaxe PHP :
+Les commandes suivantes s'adressent aux personnes ayant un environnement de développement :
 
 ```bash
-find public src templates scripts -name '*.php' -print0 | xargs -0 -n1 php -l
-```
-
-TicketFlow fournit aussi plusieurs outils :
-
-```bash
+find public src templates scripts -name '*.php' -print0 | xargs -0 -r -n1 php -l
+bash -n install.sh
+bash -n update.sh
 php scripts/healthcheck.php
-php scripts/security_audit.php
 php scripts/route_check.php
-php scripts/release_check.php
 ```
 
-Pour une grosse modification, testez également les rôles concernés :
+Ces contrôles ne remplacent pas des tests fonctionnels. Selon votre modification, vérifiez l'installation vierge, la mise à jour, les quatre rôles, la MFA, les imports/exports et les droits sur les tickets. Les vérifications GitHub Actions sont utiles, mais **un contrôle de syntaxe réussi ne garantit pas qu'une fonctionnalité marche en production**.
 
-- Administrateur ;
-- Support IT ;
-- Manager ;
-- Collaborateur.
+Indiquez dans votre PR comment vous avez testé le changement. Si vous ne pouvez pas le tester, précisez-le explicitement.
 
-Exemple : si vous modifiez une validation Manager, testez au minimum le Support IT, le Manager N+1 et le Manager final.
+## Proposer une correction de sécurité
 
-# Envoyer une Pull Request
+**Ne publiez jamais de détails permettant d'exploiter une vulnérabilité dans une Issue ou une PR publique.**
 
-Une Pull Request est simplement une proposition de modification du projet.
+Utilisez le [signalement privé de vulnérabilité GitHub](https://github.com/blueGameTV/TicketFlow/security/advisories/new) si l'option est disponible ; sinon, contactez le mainteneur en privé avant toute divulgation. Consultez [SECURITY.md](SECURITY.md).
 
-Dans la description, indiquez :
+## Ce qu'il ne faut jamais partager
 
-- ce qui a été modifié ;
-- pourquoi ;
-- comment vous avez testé ;
-- s'il y a une migration de base de données ;
-- des captures d'écran si l'interface change.
+Le dépôt et les Issues sont publics. Ne téléversez jamais de vrais mots de passe, clés MFA, jetons, fichiers `config/config.php`, pièces jointes d'entreprise, sauvegardes SQL ou journaux contenant des informations personnelles.
 
-Exemple :
+## Questions et suivi
 
-```text
-Correction de l'affichage des priorités dans ticket.php.
+Expliquez ce que vous voulez faire et ce qui vous bloque dans une Issue non sensible. Une petite correction de documentation ou une explication plus claire peut être aussi utile qu'une nouvelle fonctionnalité.
 
-Testé avec :
-- Administrateur
-- Support IT
-- thème clair
-- thème sombre
-
-Aucune migration SQL.
-```
-
-# Messages de commit
-
-Utilisez un message court qui explique le changement.
-
-Exemples :
-
-```text
-fix: repair ticket priority selector
-ui: improve settings page
-docs: simplify installation guide
-security: harden session validation
-feat: add user import
-```
-
-Préfixes utiles :
-
-```text
-feat:      nouvelle fonction
-fix:       correction de bug
-ui:        interface
-security:  sécurité
-docs:      documentation
-refactor:  réorganisation du code
-test:      tests
-chore:     maintenance du projet
-```
-
-# Ne jamais envoyer sur GitHub
-
-Ne publiez jamais :
-
-- `config/config.php` réel ;
-- un fichier `.env` avec des secrets ;
-- un mot de passe ;
-- un jeton ;
-- une clé API ;
-- un dump de base de données de production ;
-- les fichiers réels de `storage/uploads/` ;
-- des logs contenant des informations sensibles.
-
-Si vous pensez avoir trouvé une faille de sécurité, **ne créez pas une Issue publique avec les détails permettant de l'exploiter**.
-
-Consultez [SECURITY.md](SECURITY.md).
-
-# Compatibilité des mises à jour
-
-Une contribution ne doit pas obliger les utilisateurs à réinstaller TicketFlow depuis zéro.
-
-Lorsqu'une modification touche la base de données ou la configuration, pensez aux utilisateurs qui possèdent déjà :
-
-- v1.0.0 ;
-- v1.1.0 ;
-- une version stable récente.
-
-L'objectif est de conserver autant que possible :
-
-- leurs comptes ;
-- leurs tickets ;
-- leurs groupes ;
-- leur configuration ;
-- leurs pièces jointes.
-
-# Besoin d'aide ?
-
-Si vous débutez, ce n'est pas un problème.
-
-Expliquez simplement :
-
-- ce que vous voulez modifier ;
-- où vous êtes bloqué ;
-- ce que vous avez déjà essayé.
-
-Une contribution claire, même petite, peut être utile au projet.
+Merci de participer à TicketFlow.
