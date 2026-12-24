@@ -35,7 +35,7 @@ jobs:
           set -euo pipefail
           test -s public/assets/css/app.css
           test "$(find public/assets/css -maxdepth 1 -type f -name '*.css' | wc -l)" -eq 1
-          if grep -R -nE 'assets/css/(enterprise-refresh|fix8|mfa-wave-fix5|security-refresh|ticket-presence|v013)\\.css' public templates --include='*.php'; then
+          if grep -R -nE 'assets/css/(enterprise-refresh|fix8|mfa-wave-fix5|security-refresh|ticket-presence|v013)\.css' public templates --include='*.php'; then
             echo "A page still references an obsolete stylesheet." >&2
             exit 1
           fi
