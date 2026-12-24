@@ -99,4 +99,9 @@ if command -v apache2ctl >/dev/null; then apache2ctl configtest >>"$LOG" 2>&1 ||
 if command -v systemctl >/dev/null && systemctl is-active --quiet apache2; then
   systemctl reload apache2 >>"$LOG" 2>&1 || die "Recharge Apache impossible."
 fi
+# Nettoyage après sauvegarde, migrations et vérification de l'application.
+# Les futures mises à jour redéploient les scripts SQL depuis leur archive.
+if [[ -f "$APP_DIR/scripts/cleanup-install.sh" ]]; then
+  bash "$APP_DIR/scripts/cleanup-install.sh" >>"$LOG" 2>&1 || die "Nettoyage non terminé : voir $LOG"
+fi
 printf '\n[OK] TicketFlow est à jour : %s\nSauvegarde : %s\nJournal : %s\n' "$NEW_VERSION" "$BACKUP_DIR" "$LOG"
