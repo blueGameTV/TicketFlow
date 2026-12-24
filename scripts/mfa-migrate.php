@@ -19,4 +19,9 @@ $pdo->exec('CREATE TABLE IF NOT EXISTS user_totp_recovery (
  PRIMARY KEY (user_id, code_hash),
  CONSTRAINT fk_user_totp_recovery_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4');
-echo "[OK] Tables MFA présentes. Aucun compte modifié.\n";
+// Per-account MFA policy is additive and idempotent on existing databases.
+$check = $pdo->query("SHOW COLUMNS FROM users LIKE 'mfa_required'");
+if (!$check->fetch(PDO::FETCH_ASSOC)) {
+    $pdo->exec('ALTER TABLE users ADD COLUMN mfa_required TINYINT(1) NOT NULL DEFAULT 0');
+}
+echo "[OK] Tables MFA et politique MFA par utilisateur présentes.\\n";
