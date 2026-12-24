@@ -22,6 +22,26 @@ jobs:
         run: |
           set -euo pipefail
           find public src scripts templates config -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Check dashboard and security translations
+        run: |
+          set -euo pipefail
+          php -r '
+          $fr = require "lang/fr.php";
+          $en = require "lang/en.php";
+          foreach ($fr as $key => $value) {
+              if (preg_match("/^(dashboard\\.|manager_approvals\\.|mfa_challenge\\.|admin_services\\.)/", $key) && !array_key_exists($key, $en)) {
+                  fwrite(STDERR, "Missing EN key: " . $key . PHP_EOL);
+                  exit(1);
+              }
+          }
+          foreach ($en as $key => $value) {
+              if (preg_match("/^(dashboard\\.|manager_approvals\\.|mfa_challenge\\.|admin_services\\.)/", $key) && !array_key_exists($key, $fr)) {
+                  fwrite(STDERR, "Missing FR key: " . $key . PHP_EOL);
+                  exit(1);
+              }
+          }
+          echo "Dashboard and security translation keys matched." . PHP_EOL;
+          '
       - name: Check dropdown JavaScript syntax
         run: |
           set -euo pipefail
