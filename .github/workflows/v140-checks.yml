@@ -22,6 +22,14 @@ jobs:
         run: |
           set -euo pipefail
           find public src scripts templates config -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
+      - name: Check dropdown JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check public/assets/js/custom-selects.js
+          if grep -R -n 'tf-select-fix7.js' public templates --include='*.php'; then
+            echo "Old dropdown script must not be loaded." >&2
+            exit 1
+          fi
       - name: Check installer and updater Bash syntax
         run: |
           set -euo pipefail
