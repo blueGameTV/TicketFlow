@@ -11005,3 +11005,300 @@ html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-method-head p { color:
   .tf-recovery-pro .tf-recovery-form-side { padding: 22px 14px; }
   .tf-recovery-pro .tf-recovery-card { padding: 22px 17px !important; }
 }
+
+
+/* ===========================================================
+   TicketFlow v1.4.0 — UI16 : authentication layout and dashboard
+   Refine existing styles; keep all CSS in app.css.
+   =========================================================== */
+
+/* Prevent legacy .auth-page centering from shrinking the two-pane
+   password recovery layout into narrow columns. */
+html:has(body.tf-recovery-pro) { min-width: 320px; }
+body.auth-page.tf-recovery-page.tf-recovery-pro {
+  display: block !important;
+  width: 100% !important;
+  min-width: 320px;
+  min-height: 100vh;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow-x: hidden;
+  color: #17243b;
+  background: #eef2f8 !important;
+}
+body.tf-recovery-pro > main.tf-recovery-layout {
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 100vh !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 47fr) minmax(0, 53fr) !important;
+  align-items: stretch !important;
+  justify-items: stretch !important;
+  gap: 0 !important;
+}
+body.tf-recovery-pro .tf-recovery-brand {
+  width: 100%;
+  min-width: 0;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  padding: clamp(32px, 4vw, 72px) clamp(30px, 5vw, 90px) !important;
+  color: #fff !important;
+  background: linear-gradient(145deg, #17365e 0%, #194879 58%, #1b568b 100%) !important;
+}
+body.tf-recovery-pro .tf-recovery-brand-top,
+body.tf-recovery-pro .tf-recovery-brand-bottom { width: 100%; }
+body.tf-recovery-pro .tf-recovery-brand-content {
+  width: min(100%, 520px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  margin: auto 0;
+  padding-block: 36px;
+}
+body.tf-recovery-pro .tf-recovery-brand-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 13px;
+  border: 1px solid rgba(213, 230, 255, .25);
+  border-radius: 999px;
+  background: rgba(255,255,255,.09);
+  color: #e6f0ff;
+  font-size: .73rem;
+  font-weight: 680;
+  letter-spacing: .025em;
+}
+body.tf-recovery-pro .tf-recovery-brand .tf-recovery-logo {
+  color: #fff !important;
+  gap: 12px;
+}
+body.tf-recovery-pro .tf-recovery-brand .tf-recovery-logo strong {
+  color: #fff !important;
+  font-size: 1rem;
+  letter-spacing: -.015em;
+}
+body.tf-recovery-pro .tf-recovery-brand h2 {
+  margin: 0 !important;
+  max-width: 530px;
+  color: #fff !important;
+  font-size: clamp(2.1rem, 3.2vw, 3.35rem) !important;
+  line-height: 1.13;
+  letter-spacing: -.035em;
+  font-weight: 760;
+}
+body.tf-recovery-pro .tf-recovery-brand p {
+  margin: 0 !important;
+  color: #d7e5f7 !important;
+  font-size: .94rem !important;
+  max-width: 470px;
+  line-height: 1.7;
+}
+body.tf-recovery-pro .tf-recovery-brand-bottom {
+  color: #c5dbf3;
+  font-size: .76rem;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  opacity: .9;
+}
+body.tf-recovery-pro .tf-recovery-form-side {
+  min-width: 0 !important;
+  width: 100% !important;
+  min-height: 100vh !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 44px clamp(22px, 4vw, 82px) !important;
+  background: #f3f6fa !important;
+}
+body.tf-recovery-pro .tf-recovery-form-side > .tf-recovery-card {
+  width: min(100%, 560px) !important;
+  max-width: 560px !important;
+  min-width: 0 !important;
+  margin: 0 auto !important;
+  padding: clamp(26px, 3vw, 40px) !important;
+  border: 1px solid #e0e6f0 !important;
+  border-radius: 16px !important;
+  background: #fff !important;
+  box-shadow: 0 14px 42px rgba(27, 46, 75, .075) !important;
+  color: #17243b !important;
+}
+body.tf-recovery-pro .tf-recovery-card .auth-back {
+  color: #546882 !important;
+  margin-bottom: 27px !important;
+  font-size: .79rem !important;
+  font-weight: 650;
+}
+body.tf-recovery-pro .tf-recovery-heading {
+  display: grid !important;
+  grid-template-columns: 48px minmax(0, 1fr) !important;
+  gap: 16px !important;
+  align-items: center !important;
+  margin: 0 0 25px !important;
+}
+body.tf-recovery-pro .tf-recovery-icon {
+  width: 48px !important;
+  height: 48px !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+body.tf-recovery-pro .tf-recovery-heading .eyebrow {
+  display: block;
+  margin: 0 0 6px;
+  color: #3158b1;
+  letter-spacing: .065em;
+  font-size: .69rem;
+}
+body.tf-recovery-pro .tf-recovery-heading h1 {
+  margin: 0 0 8px !important;
+  color: #14213a !important;
+  font-size: clamp(1.3rem, 1.8vw, 1.75rem) !important;
+  font-weight: 750;
+  line-height: 1.2;
+}
+body.tf-recovery-pro .tf-recovery-heading p {
+  margin: 0 !important;
+  color: #6a788b !important;
+  font-size: .8rem;
+  line-height: 1.6;
+}
+body.tf-recovery-pro .tf-recovery-choice-grid {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  width: 100%;
+  gap: 12px !important;
+}
+body.tf-recovery-pro .tf-recovery-choice-grid > .tf-recovery-choice {
+  display: grid !important;
+  grid-template-columns: 44px minmax(0,1fr) 16px !important;
+  column-gap: 13px !important;
+  row-gap: 5px !important;
+  min-height: 104px !important;
+  padding: 18px !important;
+  align-content: center !important;
+  align-items: center !important;
+  border-radius: 12px !important;
+  border: 1px solid #e2e8f0 !important;
+  background: #fff !important;
+  box-shadow: none !important;
+  color: #1d2b42 !important;
+}
+body.tf-recovery-pro .tf-recovery-choice:hover {
+  border-color: #a9bbe3 !important;
+  background: #f7f9ff !important;
+  box-shadow: 0 5px 15px rgba(40,70,115,.055) !important;
+  transform: none !important;
+}
+body.tf-recovery-pro .tf-recovery-choice strong {
+  grid-column: 2;
+  grid-row: 1;
+  font-size: .85rem;
+  line-height: 1.35;
+  color: #16243b !important;
+}
+body.tf-recovery-pro .tf-recovery-choice > span:not(.tf-recovery-choice-icon) {
+  grid-column: 2;
+  grid-row: 2;
+  color: #64748b !important;
+  font-size: .76rem !important;
+  line-height: 1.5;
+}
+body.tf-recovery-pro .tf-recovery-choice-icon { grid-column: 1; grid-row: 1 / 3; }
+body.tf-recovery-pro .tf-recovery-choice > .fa-arrow-right { grid-column: 3; grid-row: 1 / 3; color: #4c70c7; }
+body.tf-recovery-pro .tf-recovery-method-head { margin: 12px 0 20px; }
+body.tf-recovery-pro .auth-form-v013 { width: 100%; }
+body.tf-recovery-pro input,
+body.tf-recovery-pro .input-icon { max-width: 100%; }
+html[data-theme="dark"] body.tf-recovery-page.tf-recovery-pro { background: #101b2c !important; color: #edf2fb !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-form-side { background: #101b2c !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-form-side > .tf-recovery-card { background: #1b2b43 !important; border-color: #334862 !important; color: #edf2fb !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-heading h1,
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-choice strong { color: #f0f5ff !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-heading p,
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-choice > span:not(.tf-recovery-choice-icon) { color: #b7c8e0 !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-choice-grid > .tf-recovery-choice {
+  background: #213550 !important;
+  border-color: #3a5071 !important;
+  color: #edf2fb !important;
+}
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-choice:hover { background: #2a4262 !important; border-color: #6f94d4 !important; }
+html[data-theme="dark"] body.tf-recovery-pro .tf-recovery-card .auth-back { color: #b8c8df !important; }
+
+/* Dashboard polish: quieter header and more evenly aligned panels. */
+.tf-dash-header.dashboard-hero-v013 {
+  padding: 16px 21px !important;
+  border-radius: 10px !important;
+  margin-bottom: 17px !important;
+}
+.tf-dash-header .eyebrow {
+  color: var(--tf-primary, #3156d9);
+  font-size: .65rem;
+  letter-spacing: .055em;
+}
+.tf-dash-header h1 { font-size: clamp(1.28rem, 1.65vw, 1.65rem) !important; }
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013 {
+  transition: background .15s ease !important;
+  gap: 11px !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013:hover {
+  box-shadow: none !important;
+  border-left: none !important;
+}
+.tf-dash-layout-v140 .tf-dash-summary .metric-icon-v013 { background: var(--tf-primary-soft, #edf2fe); box-shadow: none; }
+.tf-dash-layout-v140 .tf-dash-summary .metric-card-v013 h2 { font-size: .78rem !important; font-weight: 650 !important; }
+.tf-dash-layout-v140 .tf-dash-chart-card { min-height: 285px !important; }
+.tf-dash-layout-v140 .tf-dash-chart-body {
+  padding-top: 20px !important;
+  padding-bottom: 23px !important;
+  gap: 12px !important;
+}
+.tf-dash-layout-v140 .tf-dash-donut { width: min(100%, 155px) !important; max-width: 155px !important; }
+.tf-dash-v140 .tf-dash-card-header { min-height: 55px !important; padding: 15px 18px !important; }
+.tf-dash-v140 .tf-dash-card-header > i { opacity: .65 !important; }
+.tf-dash-worklists.tf-dash-lower { margin-top: 18px !important; }
+.tf-dash-worklists .tf-dash-lists { gap: 14px !important; }
+.tf-dash-worklists .tf-dash-list-card { min-height: 262px !important; }
+.tf-dash-worklists .tf-dash-empty { min-height: 175px !important; }
+.tf-dash-worklists .tf-dash-worklist-actions { min-height: 262px !important; }
+.tf-dash-worklists .tf-dash-worklist-actions .quick-action-v013 {
+  min-height: 40px !important;
+  padding-block: 6px !important;
+}
+.tf-dash-worklists .tf-dash-worklist-actions .quick-action-v013 > span {
+  width: 28px !important; height: 28px !important;
+  flex: 0 0 28px !important;
+}
+html[data-theme="dark"] .tf-dash-header.dashboard-hero-v013,
+html[data-theme="dark"] .tf-dash-layout-v140 > .tf-dash-summary.metric-grid-v013,
+html[data-theme="dark"] .tf-dash-v140 .tf-dash-card {
+  border-color: #33465e !important;
+}
+@media (max-width: 1050px) {
+  body.tf-recovery-pro > main.tf-recovery-layout { grid-template-columns: minmax(0, 42fr) minmax(0, 58fr) !important; }
+  body.tf-recovery-pro .tf-recovery-brand { padding: 35px !important; }
+}
+@media (max-width: 780px) {
+  body.tf-recovery-pro > main.tf-recovery-layout { grid-template-columns: 1fr !important; }
+  body.tf-recovery-pro .tf-recovery-brand {
+    min-height: 200px;
+    padding: 26px 23px !important;
+    gap: 15px;
+  }
+  body.tf-recovery-pro .tf-recovery-brand-content { padding: 10px 0 5px; gap: 9px; }
+  body.tf-recovery-pro .tf-recovery-brand h2 { font-size: 1.7rem !important; }
+  body.tf-recovery-pro .tf-recovery-brand-bottom { display: none; }
+  body.tf-recovery-pro .tf-recovery-form-side { min-height: 0 !important; padding: 26px 18px 45px !important; }
+}
+@media (max-width: 480px) {
+  body.tf-recovery-pro .tf-recovery-form-side > .tf-recovery-card { padding: 22px 18px !important; }
+  body.tf-recovery-pro .tf-recovery-choice-grid > .tf-recovery-choice {
+    grid-template-columns: 36px minmax(0,1fr) 12px !important;
+    padding: 14px !important;
+  }
+  body.tf-recovery-pro .tf-recovery-heading { grid-template-columns: 42px minmax(0,1fr) !important; gap: 11px !important; }
+}
