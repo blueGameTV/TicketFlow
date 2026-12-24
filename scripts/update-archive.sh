@@ -72,6 +72,13 @@ for file in VERSION README.md SECURITY.md CHANGELOG.md CONTRIBUTING.md install.s
   [[ ! -f "$TMP_DIR/new/$file" ]] || cp -a "$TMP_DIR/new/$file" "$APP_DIR/$file" >>"$LOG" 2>&1 \
     || die "Copie impossible : $file."
 done
+# Les anciens CSS ont été fusionnés dans app.css en V1.4.0 FIX9.
+# L'updater utilise cp -a : nettoyer les fichiers obsolètes qu'il ne supprime pas.
+if [[ -s "$APP_DIR/public/assets/css/app.css" ]]; then
+  for obsolete in enterprise-refresh.css fix8.css mfa-wave-fix5.css security-refresh.css ticket-presence.css; do
+    rm -f -- "$APP_DIR/public/assets/css/$obsolete"
+  done
+fi
 printf 'archive=github-codeload\nbranch=v1.4.0\n' > "$APP_DIR/.ticketflow-source"
 
 # Restore web-readable source directories and TFMC command after replacing files.
