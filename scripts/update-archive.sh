@@ -6,9 +6,9 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 BACKUP_ROOT="${TICKETFLOW_BACKUP_DIR:-/var/backups/ticketflow}"
 # Respecter la source d'installation : main en stable, v1.4.0 en recette.
 SOURCE_BRANCH="$(sed -n 's/^branch=//p' "$APP_DIR/.ticketflow-source" 2>/dev/null | head -n 1)"
-case "$SOURCE_BRANCH" in main|v1.4.0) ;; *) printf 'Source de mise à jour non reconnue.\\n' >&2; exit 1 ;; esac
+case "$SOURCE_BRANCH" in main|v1.4.0) ;; *) printf 'Source de mise à jour non reconnue.\n' >&2; exit 1 ;; esac
 ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$SOURCE_BRANCH"
-[[ "$(id -u)" -eq 0 ]] || { printf 'Utilisez sudo bash update.sh\n' >&2; exit 1; }
+[[ "$(id -u)" -eq 0 ]] || { printf 'Ouvrez une session administrateur du serveur pour mettre à jour TicketFlow.\n' >&2; exit 1; }
 [[ -f "$APP_DIR/.ticketflow-source" && -f "$APP_DIR/config/config.php" ]] || { printf 'Installation par archive introuvable.\n' >&2; exit 1; }
 for cmd in php curl tar mysql mysqldump; do command -v "$cmd" >/dev/null || { printf 'Composant manquant : %s\n' "$cmd"; exit 1; }; done
 say() { printf '\n[TicketFlow] %s\n' "$*"; }
