@@ -211,10 +211,10 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
 <div class="tf-dashboard-main tf-dash-layout-v140">
 <section class="metric-grid-v013 tf-dash-summary" aria-label="<?= htmlspecialchars(t('dashboard.analytics.kicker')) ?>">
 <?php foreach ($quickCards as $card): ?>
-    <a class="metric-card-v013" href="<?= htmlspecialchars($card['href']) ?>">
-        <div class="metric-icon-v013"><i class="fa-solid <?= htmlspecialchars($card['icon']) ?>"></i></div>
-        <div><span class="metric-value-v013"><?= (int)$card['value'] ?></span><h2><?= htmlspecialchars($card['label']) ?></h2><p><?= htmlspecialchars($card['text']) ?></p></div>
-        <i class="fa-solid fa-arrow-right metric-arrow"></i>
+    <a class="metric-card-v013 tf-kpi-item" href="<?= htmlspecialchars($card['href']) ?>">
+        <span class="metric-icon-v013" aria-hidden="true"><i class="fa-solid <?= htmlspecialchars($card['icon']) ?>"></i></span>
+        <span class="tf-kpi-label"><?= htmlspecialchars($card['label']) ?></span>
+        <strong class="tf-kpi-value" aria-label="<?= (int)$card['value'] ?>"><?= (int)$card['value'] ?></strong>
     </a>
 <?php endforeach; ?>
 </section>
