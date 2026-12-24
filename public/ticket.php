@@ -725,5 +725,5 @@ if (!$isFragmentRequest) {
 <script>window.TICKETFLOW_TICKET_NUMBER=<?= json_encode($ticket['ticket_number']) ?>; window.TICKETFLOW_CURRENT_USER_ID=<?= json_encode((int) $user['id']) ?>;</script>
 <script>/* TICKETFLOW_DEV11_PRESENCE */ window.TICKETFLOW_PRESENCE_CSRF = <?= json_encode($csrf->token(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;</script>
 <script src="assets/js/live-ticket.js?v=0.15.2.1" defer></script>
-<script src="assets/js/ticket-presence.js?v=1.4.0-dev11" defer></script>
+<script src="assets/js/ticket-presence.js?v=1.4.0-fix15" defer></script>
 <?php require __DIR__ . '/../templates/shared/footer.php'; ?>
