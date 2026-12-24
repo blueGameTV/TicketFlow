@@ -1,5 +1,8 @@
 <?php
 return [
+'about.release_branch' => 'V1.4.0 branch — validation in progress',
+'dashboard.lists.assigned_personal' => 'My tickets being handled',
+
 /* Services administration translations */
 'admin_services.kicker' => 'Organization administration',
 'admin_services.title' => 'Services and policies',
