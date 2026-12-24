@@ -221,10 +221,6 @@ $dashboardPriorityTotal = array_sum(array_column($dashboardPriorityParts, 'value
 
 
 <section class="tf-dash-v140 tf-dash-analytics" aria-label="<?= $dashboardEscape(t('dashboard.analytics.title')) ?>">
-    <div class="tf-dash-section-heading">
-        <div><span class="tf-dash-kicker"><?= $dashboardEscape(t('dashboard.analytics.kicker')) ?></span><h2><?= $dashboardEscape(t('dashboard.analytics.title')) ?></h2></div>
-        <span class="tf-dash-data-note"><i class="fa-solid fa-circle-check"></i> <?= $dashboardEscape(t('dashboard.analytics.live')) ?></span>
-    </div>
     <div class="tf-dash-charts<?= $dashboardStaff ? ' has-priority' : '' ?>">
         <section class="tf-dash-card tf-dash-chart-card" aria-label="<?= $dashboardEscape(t('dashboard.chart.status_title')) ?>">
             <div class="tf-dash-card-header"><div><h3><?= $dashboardEscape(t('dashboard.chart.status_title')) ?></h3></div><i class="fa-solid fa-chart-pie" aria-hidden="true"></i></div>
