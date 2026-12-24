@@ -1,5 +1,23 @@
 <?php
 return [
+/* MFA challenge translations — v1.4.0 */
+'mfa_challenge.form_expired' => 'Form expired.',
+'mfa_challenge.code_invalid' => 'Invalid, previously used, or temporarily blocked code.',
+'mfa_challenge.unavailable' => 'MFA verification is temporarily unavailable.',
+'mfa_challenge.title' => 'MFA verification',
+'mfa_challenge.back' => 'Back to sign in',
+'mfa_challenge.kicker' => 'Identity verification',
+'mfa_challenge.heading' => 'Secure your sign-in.',
+'mfa_challenge.subtitle' => 'Enter the six-digit code from your authenticator app, or use one of your recovery codes.',
+'mfa_challenge.code_label' => 'Authentication code',
+'mfa_challenge.help' => 'This code changes regularly. Never share it.',
+'mfa_challenge.verify' => 'Verify and continue',
+'mfa_challenge.aside_heading' => 'One more step to protect your data.',
+'mfa_challenge.aside_text' => 'TicketFlow protects your organization\'s information with stronger access controls.',
+'mfa_challenge.feature_totp' => 'TOTP authenticator verification',
+'mfa_challenge.feature_recovery' => 'Individual recovery codes',
+'mfa_challenge.feature_session' => 'Secure session after verification',
+
 
 /* Manager approvals — 1.4.0 */
 'manager_approvals.title' => 'Manager approvals',
