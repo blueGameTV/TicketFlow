@@ -34,8 +34,7 @@ header('Cache-Control: no-store');
 ?>
 <!doctype html>
 <html lang="fr" data-theme="<?= htmlspecialchars((string)($_COOKIE['ticketflow_theme'] ?? 'light'), ENT_QUOTES, 'UTF-8') ?>">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Vérification MFA — TicketFlow</title><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/security-refresh.css"><link rel="stylesheet" href="assets/css/mfa-wave-fix5.css?v=1.4.0-fix5.1">
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark"><title>Vérification MFA — TicketFlow</title><link rel="stylesheet" href="assets/css/app.css?v=1.4.0-css9"></head>
 <body class="tf-mfa-page" data-theme="<?= htmlspecialchars((string)($_COOKIE['ticketflow_theme'] ?? 'light'), ENT_QUOTES, 'UTF-8') ?>">
 <main class="tf-mfa-layout tf-mfa-stage">
 <section class="tf-mfa-form-side tf-mfa-card">
