@@ -1,5 +1,25 @@
 <?php
 return [
+/* Group imports */
+'groups.import.title' => 'Importer des groupes',
+'groups.import.subtitle' => 'Ajoutez plusieurs groupes en important un fichier CSV ou Excel.',
+'groups.import.csrf' => 'Session expirée : rechargez la page.',
+'groups.import.file_required' => 'Sélectionnez un fichier à importer.',
+'groups.import.file_large' => 'Le fichier ne doit pas dépasser 2 Mo.',
+'groups.import.invalid_type' => 'Seuls les fichiers CSV et XLSX sont acceptés.',
+'groups.import.invalid_file' => 'Le fichier est invalide ou trop volumineux.',
+'groups.import.invalid_columns' => 'Colonnes attendues : name, manager_email, active.',
+'groups.import.completed' => '{created} groupes créés, {skipped} groupes déjà existants ignorés.',
+'groups.import.failed' => 'Importation annulée : vérifiez les noms et les Managers actifs du fichier. Aucun groupe n’a été ajouté.',
+'groups.import.upload' => 'Importer un fichier',
+'groups.import.upload_help' => 'Import sécurisé : les groupes existants ne sont pas modifiés.',
+'groups.import.file_label' => 'Fichier CSV ou Excel (.xlsx)',
+'groups.import.file_hint' => '2 Mo maximum. Les Managers du fichier doivent exister et être actifs.',
+'groups.import.submit' => 'Importer les groupes',
+'groups.import.template' => 'Modèle d’importation',
+'groups.import.template_help' => 'Téléchargez un modèle contenant le nom du groupe, l’e-mail du Manager et son état.',
+'groups.import.safety' => 'Les groupes existants sont ignorés, les membres ne sont pas déplacés. Pour affecter plusieurs membres, ouvrez le formulaire d’un groupe.',
+
 /* Groups + per-account security settings */
 'groups.form.edit_title' => 'Modifier un groupe',
 'groups.form.create_title' => 'Créer un groupe',
