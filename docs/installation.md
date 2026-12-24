@@ -10,9 +10,22 @@ Il n'est pas nécessaire de connaître Git, PHP ou MariaDB : l'assistant install
 
 > **Droits administrateur :** l'installation modifie le serveur et doit être autorisée par le système. La commande ci-dessous ne contient pas de préfixe d'élévation des droits ; si nécessaire, le programme demande automatiquement les autorisations du compte administrateur. Si votre système n'autorise pas cette opération, connectez-vous d'abord en tant qu'administrateur du serveur.
 
-## Installation simple — une commande
+## 1. Préparer Debian : commandes APT à copier-coller
 
-Après la publication de la version 1.4.0 sur la branche stable `main` :
+Dans le terminal **Administrateur / root** de Debian 13, copiez exactement :
+
+```bash
+apt update
+apt install -y apache2 mariadb-server mariadb-client curl tar openssl ca-certificates php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
+```
+
+Si vous n'êtes pas connecté en root et que vous connaissez son mot de passe, `su -` permet d'ouvrir une session administrateur. Si votre compte n'y est pas autorisé, contactez l'administrateur du serveur. Ces commandes ne contiennent pas `sudo`, mais requièrent bien des **droits administrateur**.
+
+APT est le programme de Debian qui installe les logiciels : Apache sert à afficher TicketFlow, MariaDB à enregistrer les tickets, PHP à faire fonctionner l'application et curl à télécharger les fichiers.
+
+## 2. Installation simple — une commande
+
+Toujours dans ce terminal, après la publication de la version 1.4.0 sur la branche stable `main` :
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash
@@ -34,7 +47,7 @@ curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/instal
 
 Pour une installation d'entreprise, relisez le script avant de l'exécuter : toute commande qui télécharge un script et l'exécute doit provenir d'une source de confiance.
 
-## Après l'installation
+## 3. Après l'installation
 
 L'adresse affichée ressemble à :
 
@@ -46,7 +59,7 @@ Vous pouvez vous connecter avec l'Administrateur créé. **Configurez HTTPS avan
 
 Le journal technique est enregistré sous `/var/log/ticketflow/`.
 
-## Pour les administrateurs : dépendances
+## Pour comprendre les dépendances
 
 L'installateur utilise automatiquement APT pour installer les paquets adaptés :
 
