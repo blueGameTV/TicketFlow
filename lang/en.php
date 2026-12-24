@@ -1,5 +1,7 @@
 <?php
 return [
+'user_form.mfa_enforced_services' => 'MFA is mandatory for this role or all accounts under Services policy. You cannot disable it here.',
+
 /* Group imports */
 'groups.import.title' => 'Import groups',
 'groups.import.subtitle' => 'Add multiple groups by importing a CSV or Excel file.',
