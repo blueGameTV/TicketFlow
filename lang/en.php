@@ -1,5 +1,8 @@
 <?php
 return [
+'recovery.brand_heading' => 'Get back to your workspace.',
+'recovery.brand_description' => 'Choose a secure way to recover your account and return to your requests.',
+
 'groups.form.information' => 'Group information',
 'groups.form.description' => 'Group name, manager and availability.',
 'groups.form.manager_required' => 'Select an active Manager to lead this group.',
