@@ -30,6 +30,15 @@ jobs:
           bash -n scripts/update-archive.sh
           bash -n scripts/repair-install.sh
           bash -n scripts/prepare_installation.sh
+      - name: Check single stylesheet and page references
+        run: |
+          set -euo pipefail
+          test -s public/assets/css/app.css
+          test "$(find public/assets/css -maxdepth 1 -type f -name '*.css' | wc -l)" -eq 1
+          if grep -R -nE 'assets/css/(enterprise-refresh|fix8|mfa-wave-fix5|security-refresh|ticket-presence|v013)\\.css' public templates --include='*.php'; then
+            echo "A page still references an obsolete stylesheet." >&2
+            exit 1
+          fi
       - name: Ensure local secrets are not tracked
         run: |
           set -euo pipefail
