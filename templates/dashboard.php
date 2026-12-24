@@ -66,7 +66,6 @@ if ($role === 'Administrateur') {
     ];
     $secondaryActions = [['icon'=>'fa-plus','label'=>t('nav.new_ticket'),'text'=>t('dashboard.report_request'),'href'=>'ticket-create.php']];
 }
-<?php
 /* Dashboard V1.4.0 — agrégations ciblées et limitées.
  * Aucune donnée étrangère aux droits du rôle n'est envoyée au HTML.
  */
