@@ -46,10 +46,27 @@ jobs:
         run: |
           set -euo pipefail
           node --check public/assets/js/custom-selects.js
+          node --check public/assets/js/ticket-presence.js
           if grep -R -n 'assets/js/tf-select-fix7.js' public templates --include='*.php'; then
             echo "Old dropdown script must not be loaded." >&2
             exit 1
           fi
+      - name: Check bilingual error catalog parity
+        run: |
+          set -euo pipefail
+          php -r '
+          require "src/Support/ErrorCatalog.php";
+          $codes = array_keys(\App\Support\ErrorCatalog::all());
+          $source = file_get_contents("public/error-codes.php");
+          preg_match_all("/\x27(TE-[0-9]{3})\x27\s*=>/", $source, $matches);
+          $en = array_unique($matches[1]);
+          $missing = array_diff($codes, $en);
+          if ($missing) {
+              fwrite(STDERR, "Untranslated error codes: " . implode(", ", $missing) . PHP_EOL);
+              exit(1);
+          }
+          echo count($codes) . " bilingual diagnostic codes covered." . PHP_EOL;
+          '
       - name: Check installer and updater Bash syntax
         run: |
           set -euo pipefail
