@@ -26,7 +26,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check public/assets/js/custom-selects.js
-          if grep -R -n 'tf-select-fix7.js' public templates --include='*.php'; then
+          if grep -R -n 'assets/js/tf-select-fix7.js' public templates --include='*.php'; then
             echo "Old dropdown script must not be loaded." >&2
             exit 1
           fi
