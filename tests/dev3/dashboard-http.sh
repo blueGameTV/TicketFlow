@@ -3,24 +3,28 @@
 set -Eeuo pipefail
 [[ "${GITHUB_ACTIONS:-}" == true ]] || { echo "CI only"; exit 1; }
 tmp="$(mktemp -d)"
-php -S 127.0.0.1:8081 -t public > "$tmp/server.log" 2>&1 &
-pid=$!
+base="${TF_DASHBOARD_BASE_URL:-http://127.0.0.1:8081}"
+pid=""
+if [[ -z "${TF_DASHBOARD_BASE_URL:-}" ]]; then
+  php -S 127.0.0.1:8081 -t public > "$tmp/server.log" 2>&1 &
+  pid=$!
+fi
 cleanup() {
-  kill "$pid" 2>/dev/null || true
-  cat "$tmp/server.log"
+  if [[ -n "$pid" ]]; then kill "$pid" 2>/dev/null || true; fi
+  if [[ -f "$tmp/server.log" ]]; then cat "$tmp/server.log"; fi
   if [[ -f storage/logs/php-error.log ]]; then tail -n 40 storage/logs/php-error.log; fi
   rm -rf "$tmp"
 }
 trap cleanup EXIT
 for role in ciadmin ciit cimanager ciemployee; do
   cookie="$tmp/$role.cookie"
-  curl --retry 5 --retry-connrefused --retry-delay 1 -fsS -c "$cookie" http://127.0.0.1:8081/login.php -o "$tmp/login.html"
+  curl --retry 5 --retry-connrefused --retry-delay 1 -fsS -c "$cookie" "$base/login.php" -o "$tmp/login.html"
   csrf="$(sed -n 's/.*name="csrf_token" value="\([^"]*\)".*/\1/p' "$tmp/login.html" | head -n 1)"
   [[ -n "$csrf" ]]
-  code="$(curl -sS -b "$cookie" -c "$cookie" -D "$tmp/headers" -o "$tmp/post.html" -w '%{http_code}' --data-urlencode "csrf_token=$csrf" --data-urlencode "identifier=$role" --data-urlencode 'password=CI-test-Password!42' http://127.0.0.1:8081/login.php)"
+  code="$(curl -sS -b "$cookie" -c "$cookie" -D "$tmp/headers" -o "$tmp/post.html" -w '%{http_code}' --data-urlencode "csrf_token=$csrf" --data-urlencode "identifier=$role" --data-urlencode 'password=CI-test-Password!42' "$base/login.php")"
   [[ "$code" == 302 || "$code" == 303 ]] || { echo "Login failed for $role: HTTP $code"; exit 1; }
   grep -qi '^Location: dashboard.php' "$tmp/headers"
-  code="$(curl -sS -b "$cookie" -o "$tmp/dashboard.html" -w '%{http_code}' http://127.0.0.1:8081/dashboard.php)"
+  code="$(curl -sS -b "$cookie" -o "$tmp/dashboard.html" -w '%{http_code}' "$base/dashboard.php")"
   [[ "$code" == 200 ]] || { echo "Dashboard failed for $role: HTTP $code"; exit 1; }
   grep -q 'tf-dash-summary' "$tmp/dashboard.html"
   grep -q 'tf-dash-worklists' "$tmp/dashboard.html"

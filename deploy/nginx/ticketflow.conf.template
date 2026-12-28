@@ -1,0 +1,36 @@
+server {
+    listen __PORT__ default_server;
+    server_name __SERVER_NAME__;
+    root __APP_DIR__/public;
+    index index.php;
+    server_tokens off;
+    autoindex off;
+    client_max_body_size 64m;
+
+    access_log /var/log/nginx/ticketflow-access.log;
+    error_log /var/log/nginx/ticketflow-error.log;
+
+    location = /ticketflow { return 302 /; }
+    location = /ticketflow/ { return 302 /; }
+
+    # Never serve hidden files or any private application directory.
+    location ~ /\. { return 404; }
+    location ~ ^/(?:config|storage|src|templates|database|scripts|deploy|tests|docs|lang)(?:/|$) { return 404; }
+
+    # Only existing top-level PHP and API endpoints are executable.
+    location ~ ^/(?:api/)?[a-zA-Z0-9_-]+\.php$ {
+        try_files $uri =404;
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_param HTTP_PROXY "";
+        fastcgi_pass unix:__FPM_SOCKET__;
+    }
+    location ~* \.php(?:/|$) { return 404; }
+    location ~* ^/assets/[^?]+\.(?:css|js|svg|png|jpe?g|gif|webp|ico|woff2?|ttf)$ {
+        try_files $uri =404;
+        expires 1h;
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location = / { index index.php; }
+    location / { return 404; }
+}

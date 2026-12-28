@@ -42,7 +42,7 @@ if [[ -d "$APP_DIR/storage" ]]; then
   find "$APP_DIR/storage" -type d -exec chmod 770 {} +
   find "$APP_DIR/storage" -type f -exec chmod 660 {} +
 fi
-ok "Permissions Apache et PHP réparées, secrets protégés."
+ok "Permissions du serveur web et PHP réparées, secrets protégés."
 
 # Stable CLI entrypoint (instead of requiring a long PHP script path).
 mkdir -p /usr/local/bin
@@ -60,7 +60,18 @@ chown root:root /usr/local/bin/tfmc
 chmod 755 /usr/local/bin/tfmc
 ok "Commande sudo tfmc installée."
 
-if command -v apache2ctl >/dev/null 2>&1; then
+WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
+if [[ -z "$WEB_ENGINE" && -f "$APP_DIR/.ticketflow-source" ]]; then
+  WEB_ENGINE="$(sed -n 's/^web=//p' "$APP_DIR/.ticketflow-source" | head -n 1)"
+fi
+WEB_ENGINE="${WEB_ENGINE:-apache2}"
+if [[ "$WEB_ENGINE" == nginx ]]; then
+  nginx -t >/dev/null 2>&1 || fail "Configuration Nginx invalide."
+  if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet nginx; then
+    systemctl reload nginx || fail "Impossible de recharger Nginx."
+  fi
+  ok "Configuration Nginx vérifiée."
+elif [[ "$WEB_ENGINE" == apache2 ]] && command -v apache2ctl >/dev/null 2>&1; then
   # The existing TicketFlow vhost is retained; no other sites are removed.
   apache2ctl configtest >/dev/null 2>&1 || fail "Configuration Apache invalide. Consultez apache2ctl configtest."
   if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet apache2; then

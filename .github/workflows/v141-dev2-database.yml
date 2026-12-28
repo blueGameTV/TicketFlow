@@ -1,4 +1,4 @@
-name: TicketFlow — V1.4.1 DEV2 / DEV3 database compatibility
+name: TicketFlow — V1.4.1 DEV2 / DEV3 / DEV4 infrastructure compatibility
 
 on:
   push:
@@ -12,6 +12,8 @@ on:
       - 'tests/dev2/**'
       - 'database/postgresql/**'
       - 'tests/dev3/**'
+      - 'tests/dev4/**'
+      - 'deploy/**'
       - 'VERSION'
       - 'install.sh'
       - 'update.sh'
@@ -24,7 +26,7 @@ permissions:
 jobs:
   database:
     runs-on: ubuntu-latest
-    container: php:8.4-cli
+    container: php:8.4-fpm
     services:
       mariadb:
         image: mariadb:11.4
@@ -50,7 +52,7 @@ jobs:
       - name: Install PDO drivers
         run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends libpq-dev postgresql-client mariadb-client libonig-dev libzip-dev curl
+          apt-get install -y --no-install-recommends libpq-dev postgresql-client mariadb-client libonig-dev libzip-dev curl nginx
           docker-php-ext-install -j2 pdo_mysql pdo_pgsql mbstring zip
       - name: PHP and Bash syntax checks
         run: |
@@ -63,11 +65,16 @@ jobs:
       - name: Test-only branch installer guard
         run: |
           bash install.sh --source-info | grep -Fx 'branch=v1.4.1'
-          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.3'
+          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.4'
           bash install.sh --source-info | grep -Fx 'engine=mariadb'
           bash install.sh --source-info | grep -Fx 'archive=https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/v1.4.1'
           if TICKETFLOW_BRANCH=main bash install.sh --source-info; then exit 1; fi
           TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info | grep -Fx 'engine=postgresql'
+          bash install.sh --source-info | grep -Fx 'web=apache2'
+          TICKETFLOW_WEB_SERVER=nginx TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info | grep -Fx 'web=nginx'
+          if TICKETFLOW_WEB_SERVER=unsupported bash install.sh --source-info; then exit 1; fi
+          bash -n deploy/nginx/render-config.sh
+          bash -n tests/dev4/nginx-http.sh
           if TICKETFLOW_DB_ENGINE=unsupported bash install.sh --source-info; then exit 1; fi
       - name: Unit checks
         run: php tests/dev2/database-compatibility.php
@@ -111,6 +118,8 @@ jobs:
         run: |
           php tests/dev3/dashboard-fixtures.php postgresql
           bash tests/dev3/dashboard-http.sh
+      - name: Nginx and PHP-FPM with PostgreSQL
+        run: bash tests/dev4/nginx-http.sh
       - name: MariaDB authenticated Dashboards (all four roles)
         env:
           MYSQL_PWD: dev2-root-test-only
@@ -123,3 +132,5 @@ jobs:
           php scripts/mfa-migrate.php
           php scripts/healthcheck.php
           bash tests/dev3/dashboard-http.sh
+      - name: Nginx and PHP-FPM with MariaDB
+        run: bash tests/dev4/nginx-http.sh

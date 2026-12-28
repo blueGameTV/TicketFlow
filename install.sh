@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 — installateur de recette DEV3 (Apache2 / MariaDB ou PostgreSQL).
+# TicketFlow V1.4.1 — installateur de recette DEV4 (Apache2 ou Nginx / MariaDB ou PostgreSQL).
 # La branche de test est explicitement isolée de main ; ne pas utiliser en production.
 set -Eeuo pipefail
 
@@ -7,8 +7,27 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.1-dev.3"
+INSTALLER_BUILD="1.4.1-dev.4"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
+WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
+if [[ -z "$WEB_ENGINE" ]]; then
+  if [[ "${1:-}" != "--source-info" && -t 0 && -t 1 ]]; then
+    printf '\n  Choisissez le serveur web :\n  1. Apache2 (par défaut)\n  2. Nginx / PHP-FPM\n'
+    read -r -p '  Votre choix [1/2] : ' web_choice
+    case "$web_choice" in
+      ''|1) WEB_ENGINE=apache2 ;;
+      2) WEB_ENGINE=nginx ;;
+      *) printf '%s\n' 'Choix invalide.' >&2; exit 1 ;;
+    esac
+  else
+    WEB_ENGINE=apache2
+  fi
+fi
+case "$WEB_ENGINE" in
+  apache2|apache) WEB_ENGINE=apache2; WEB_LABEL=Apache2; WEB_PACKAGES=(apache2 libapache2-mod-php); WEB_COMMAND=apache2ctl; WEB_SAPI=apache2 ;;
+  nginx) WEB_LABEL="Nginx / PHP-FPM"; WEB_PACKAGES=(nginx php-fpm); WEB_COMMAND=nginx; WEB_SAPI=fpm ;;
+  *) printf '%s\n' 'Serveur web non pris en charge.' >&2; exit 1 ;;
+esac
 DB_ENGINE="${TICKETFLOW_DB_ENGINE:-}"
 if [[ -z "$DB_ENGINE" ]]; then
   if [[ "${1:-}" != "--source-info" && -t 0 && -t 1 ]]; then
@@ -51,7 +70,7 @@ ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads
 
 # Read-only check for CI and test operators; no root or downloads required.
 if [[ "${1:-}" == "--source-info" ]]; then
-  printf 'branch=%s\nversion=%s\nengine=%s\narchive=%s\n' "$BRANCH" "$INSTALLER_BUILD" "$DB_ENGINE" "$ARCHIVE_URL"
+  printf 'branch=%s\nversion=%s\nengine=%s\nweb=%s\narchive=%s\n' "$BRANCH" "$INSTALLER_BUILD" "$DB_ENGINE" "$WEB_ENGINE" "$ARCHIVE_URL"
   exit 0
 fi
 if [[ $# -ne 0 ]]; then
@@ -115,7 +134,7 @@ printf '\n'
 paint '1;36' '  T I C K E T F L O W'
 printf '\n'
 printf '  Installation de recette TicketFlow · v%s\n' "$INSTALLER_BUILD"
-printf '  Branche : %s | Apache2 / %s | TEST UNIQUEMENT\n' "$BRANCH" "$DB_LABEL"
+printf '  Branche : %s | %s / %s | TEST UNIQUEMENT\n' "$BRANCH" "$WEB_LABEL" "$DB_LABEL"
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Assistant de configuration pour Debian / Ubuntu\n'
 printf '  Une installation existante ne sera jamais remplacée.\n'
@@ -123,22 +142,46 @@ printf '  Une installation existante ne sera jamais remplacée.\n'
 say "Vérification de la machine"
 [[ "$BRANCH" == "v1.4.1" ]] || fail "Source de distribution non prise en charge."
 [[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; la mise à jour de recette sera traitée en DEV9."
+[[ "$APP_DIR" =~ ^/[a-zA-Z0-9_./-]+$ && "$APP_DIR" != *..* && "$APP_DIR" != / ]] || fail "Chemin d'installation invalide."
 command -v apt-get >/dev/null 2>&1 || fail "Debian ou Ubuntu avec apt-get est requis."
 command -v systemctl >/dev/null 2>&1 || fail "Le système doit utiliser systemd."
 [[ -f /etc/os-release ]] || fail "Distribution Linux non identifiée."
 . /etc/os-release
 case "$ID" in debian|ubuntu) ;; *) fail "Distribution non prise en charge : $ID." ;; esac
-[[ ! -e /etc/apache2/sites-enabled/ticketflow.conf ]] || fail "Un site TicketFlow existe déjà."
-for site in /etc/apache2/sites-enabled/*; do
-  [[ -e "$site" ]] || continue
-  case "$(basename "$site")" in
-    000-default.conf) ;;
-    *) fail "Site Apache détecté : $(basename "$site"). Installation arrêtée pour ne pas le modifier." ;;
-  esac
+# Do not take over a pre-existing server or site.
+if [[ "$WEB_ENGINE" == nginx ]]; then
+  if systemctl is-active --quiet apache2 || command -v apache2ctl >/dev/null 2>&1; then
+    fail "Apache2 est déjà installé : utilisez une machine vierge pour tester Nginx. Aucun service ne sera désactivé."
+  fi
+  SITE_DIR=/etc/nginx/sites-enabled
+  DEFAULT_SITE=default
+  [[ ! -e "$SITE_DIR/default" || -L "$SITE_DIR/default" ]] || fail "Site Nginx default non standard : aucun site ne sera modifié."
+  [[ ! -e /etc/nginx/sites-available/ticketflow.conf ]] || fail "Un site TicketFlow Nginx existe déjà."
+else
+  if systemctl is-active --quiet nginx || command -v nginx >/dev/null 2>&1; then
+    fail "Nginx est déjà installé : utilisez une machine vierge pour tester Apache2."
+  fi
+  SITE_DIR=/etc/apache2/sites-enabled
+  DEFAULT_SITE=000-default.conf
+  [[ ! -e /etc/apache2/sites-available/ticketflow.conf ]] || fail "Un site TicketFlow Apache existe déjà."
+fi
+for site in "$SITE_DIR"/*; do
+  [[ -e "$site" || -L "$site" ]] || continue
+  [[ "$(basename "$site")" == "$DEFAULT_SITE" ]] || fail "Site web existant : $(basename "$site"). Aucun site ne sera modifié."
 done
+if [[ "$WEB_ENGINE" == nginx ]]; then
+  for site in /etc/nginx/conf.d/*.conf; do
+    [[ ! -e "$site" ]] || fail "Configuration Nginx personnalisée détectée : $site."
+  done
+fi
+SERVER_IP="$(hostname -I 2>/dev/null | awk '{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/) {print $i; exit}}')"
+SERVER_IP="${SERVER_IP:-127.0.0.1}"
+SERVER_NAME="${TICKETFLOW_SERVER_NAME:-$SERVER_IP}"
+[[ "$SERVER_NAME" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]*$ ]] || fail "Nom de serveur invalide."
+BASE_URL="http://$SERVER_NAME"
 ok "Machine compatible, aucun TicketFlow préexistant détecté."
 if [[ -t 0 && -t 1 ]]; then
-  printf "\n  L'assistant prépare automatiquement Apache, $DB_LABEL et PHP.\n"
+  printf "\n  L'assistant prépare automatiquement $WEB_LABEL, $DB_LABEL et PHP.\n"
   read -r -p '  Démarrer l’installation ? [O/n] ' answer
   [[ "$answer" != 'n' && "$answer" != 'N' && "$answer" != 'non' ]] || { printf 'Installation annulée.\n'; exit 0; }
 fi
@@ -146,15 +189,22 @@ fi
 say "Préparation des composants nécessaires"
 run_quiet "Informations des paquets actualisées" apt-get update -qq
 run_quiet "Composants système installés" apt-get install -y -qq \
-  apache2 curl tar openssl ca-certificates cron "${DB_PACKAGES[@]}" \
-  php php-cli libapache2-mod-php php-mbstring php-xml php-zip php-curl
-for cmd in php curl tar "$DB_COMMAND" openssl apache2ctl systemctl; do
+  curl tar openssl ca-certificates cron "${DB_PACKAGES[@]}" "${WEB_PACKAGES[@]}" \
+  php-cli php-mbstring php-xml php-zip php-curl
+for cmd in php curl tar "$DB_COMMAND" openssl "$WEB_COMMAND" systemctl; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
 done
 if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_" . $argv[1]) || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' "$DB_DRIVER" >>"$LOG_FILE" 2>&1; then
   fail "PHP 8.4+ indisponible sur ce système. Utilisez Debian 13 (Trixie) ou une distribution avec PHP 8.4 et les extensions PDO du moteur choisi, mbstring et sodium."
 fi
-run_quiet "Serveur Apache démarré" systemctl enable --now apache2
+PHP_VERSION_SHORT="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
+if [[ "$WEB_ENGINE" == nginx ]]; then
+  FPM_SERVICE="php${PHP_VERSION_SHORT}-fpm"
+  FPM_SOCKET="/run/php/php${PHP_VERSION_SHORT}-fpm.sock"
+  run_quiet "PHP-FPM démarré" systemctl enable --now "$FPM_SERVICE"
+  [[ -S "$FPM_SOCKET" ]] || fail "Socket PHP-FPM introuvable : $FPM_SOCKET."
+fi
+run_quiet "Serveur $WEB_LABEL démarré" systemctl enable --now "$WEB_ENGINE"
 run_quiet "Base $DB_LABEL démarrée" systemctl enable --now "$DB_SERVICE"
 run_quiet "Service cron démarré" systemctl enable --now cron
 if [[ "$DB_ENGINE" == "postgresql" ]]; then
@@ -173,7 +223,7 @@ if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM mysql.use
   fail "Le compte SQL local ticketflow_user existe déjà ; aucun identifiant ne sera remplacé."
 fi
 fi
-ok "Apache, $DB_LABEL et PHP sont disponibles."
+ok "$WEB_LABEL, $DB_LABEL et PHP sont disponibles."
 
 say "Téléchargement de TicketFlow"
 # Téléchargement HTTPS d'une archive de branche (pas de client Git).
@@ -196,16 +246,13 @@ tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_FILE" \
   || fail "L'archive ne contient pas les fichiers attendus."
 [[ "$(tr -d '[:space:]' < "$APP_DIR/VERSION")" == "$INSTALLER_BUILD" ]] \
   || fail "La version téléchargée ne correspond pas à la recette $INSTALLER_BUILD."
-printf 'archive=github-codeload\nbranch=%s\n' "$BRANCH" > "$APP_DIR/.ticketflow-source"
+printf 'archive=github-codeload\nbranch=%s\nweb=%s\n' "$BRANCH" "$WEB_ENGINE" > "$APP_DIR/.ticketflow-source"
 chmod 600 "$APP_DIR/.ticketflow-source"
 rm -rf -- "$TMP_DIR"
 ok "TicketFlow $INSTALLER_BUILD a été récupéré depuis $BRANCH sans Git."
 
 DB_PASSWORD="$(openssl rand -hex 24)"
 
-SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
-[[ -n "$SERVER_IP" ]] || SERVER_IP="127.0.0.1"
-BASE_URL="http://$SERVER_IP"
 
 say "Création de la base de données"
 if [[ "$DB_ENGINE" == "postgresql" ]]; then
@@ -307,7 +354,7 @@ fi
 say "Configuration du serveur web"
 PHP_VERSION_SHORT="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 PHP_TICKETFLOW_INI_CONTENT=$'upload_max_filesize = 10M\npost_max_size = 64M\nmax_file_uploads = 10\nmemory_limit = 256M\n'
-for PHP_SAPI_DIR in apache2 cli; do
+for PHP_SAPI_DIR in "$WEB_SAPI" cli; do
   PHP_CONF_DIR="/etc/php/${PHP_VERSION_SHORT}/${PHP_SAPI_DIR}/conf.d"
   if [[ -d "$PHP_CONF_DIR" ]]; then
     printf '%s' "$PHP_TICKETFLOW_INI_CONTENT" > "$PHP_CONF_DIR/99-ticketflow.ini"
@@ -315,10 +362,27 @@ for PHP_SAPI_DIR in apache2 cli; do
 done
 ok "Limites PHP configurées pour TicketFlow."
 
+if [[ "$WEB_ENGINE" == nginx ]]; then
+  printf '\n  Préparation de Nginx et PHP-FPM…\n'
+  printf 'cgi.fix_pathinfo = 0\n' > "/etc/php/${PHP_VERSION_SHORT}/fpm/conf.d/98-ticketflow-pathinfo.ini"
+  bash "$APP_DIR/deploy/nginx/render-config.sh" "$APP_DIR" "$SERVER_NAME" "$FPM_SOCKET" 80 > /etc/nginx/sites-available/ticketflow.conf
+  chmod 644 /etc/nginx/sites-available/ticketflow.conf
+  ln -s /etc/nginx/sites-available/ticketflow.conf /etc/nginx/sites-enabled/ticketflow.conf
+  # Only the distribution default symlink is disabled; original file stays available.
+  if [[ -L /etc/nginx/sites-enabled/default ]]; then
+    rm /etc/nginx/sites-enabled/default
+  elif [[ -e /etc/nginx/sites-enabled/default ]]; then
+    fail "Site Nginx default non standard : configuration à vérifier manuellement."
+  fi
+  run_quiet "Configuration Nginx vérifiée" nginx -t
+  run_quiet "PHP-FPM actualisé" systemctl restart "$FPM_SERVICE"
+  run_quiet "Serveur Nginx actualisé" systemctl reload nginx
+  ok "Nginx pointe maintenant vers TicketFlow."
+else
 printf "\n  Préparation d’Apache…\n"
 cat > "/etc/apache2/sites-available/$APACHE_SITE" <<APACHE
 <VirtualHost *:80>
-    ServerName ${SERVER_IP}
+    ServerName ${SERVER_NAME}
     DocumentRoot ${APP_DIR}/public
     RedirectMatch 302 ^/ticketflow/?$ /
 
@@ -335,7 +399,7 @@ cat > "/etc/apache2/sites-available/$APACHE_SITE" <<APACHE
 APACHE
 
 cat > /etc/apache2/conf-available/ticketflow-servername.conf <<APACHEGLOBAL
-ServerName ${SERVER_IP}
+ServerName ${SERVER_NAME}
 APACHEGLOBAL
 
 a2enmod rewrite headers >>"$LOG_FILE" 2>&1
@@ -346,6 +410,7 @@ a2ensite "$APACHE_SITE" >>"$LOG_FILE" 2>&1
 run_quiet "Configuration Apache vérifiée" apache2ctl configtest
 run_quiet "Serveur web actualisé" systemctl restart apache2
 ok "Apache pointe maintenant vers TicketFlow."
+fi
 
 say "Activation des services automatiques"
 cat > /etc/cron.d/ticketflow <<CRON
@@ -356,15 +421,15 @@ ok "Cron TicketFlow activé toutes les 5 minutes."
 
 # Correction des droits créés lors de l'extraction de l'archive sous umask 077.
 # Installation de la commande tfmc. Ni la base ni les secrets ne sont remplacés.
-run_quiet "Permissions web et console TFMC configurées" bash "$APP_DIR/scripts/repair-install.sh" --runtime-only
+run_quiet "Permissions web et console TFMC configurées" env TICKETFLOW_WEB_SERVER="$WEB_ENGINE" bash "$APP_DIR/scripts/repair-install.sh" --runtime-only
 
 say "Contrôles de fonctionnement"
 php "$APP_DIR/scripts/healthcheck.php" >>"$LOG_FILE" 2>&1 || fail "Healthcheck échoué : installation NON validée."
 # Un HTTP 403 doit bloquer l'installation plutôt que passer inaperçu.
-HTTP_STATUS="$(curl --silent --output /dev/null --max-time 10 --write-out '%{http_code}' "http://127.0.0.1/login.php" || true)"
+HTTP_STATUS="$(curl --silent --output /dev/null --max-time 10 --header "Host: $SERVER_NAME" --write-out '%{http_code}' "http://127.0.0.1/login.php" || true)"
 case "$HTTP_STATUS" in
   200|302|303) ok "Page de connexion HTTP accessible." ;;
-  *) fail "La page de connexion ne répond pas correctement (HTTP $HTTP_STATUS). Vérifiez la configuration Apache et les permissions dans le journal." ;;
+  *) fail "La page de connexion ne répond pas correctement (HTTP $HTTP_STATUS). Vérifiez la configuration du serveur web et les permissions dans le journal." ;;
 esac
 
 
@@ -385,6 +450,7 @@ paint '1;32' '  ✓ INSTALLATION DE TICKETFLOW TERMINÉE'
 printf '\n'
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Version      : %s\n' "$(cat "$APP_DIR/VERSION")"
+printf '  Serveur web  : %s\n' "$WEB_LABEL"
 printf '  Base SQL     : %s\n' "$DB_LABEL"
 printf '  Application  : %s/login.php\n' "$BASE_URL"
 printf '  Journal      : %s\n' "$LOG_FILE"
