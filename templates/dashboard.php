@@ -121,7 +121,7 @@ if ($dashboardStaff) {
 
 $dashboardRecentQuery = $pdo->prepare(
     'SELECT t.ticket_number, t.title, t.created_at, ts.code AS status_code, ts.name AS status_name, '
-    . 'p.name AS priority_name, CONCAT(requester.firstname, " ", requester.lastname) AS requester_name'
+    . 'p.name AS priority_name, CONCAT(requester.firstname, \' \', requester.lastname) AS requester_name'
     . $dashboardTicketBase
     . ($dashboardStaff ? $dashboardScopeSql : ' AND t.requester_id = :d_uid ')
     . ' ORDER BY t.created_at DESC, t.id DESC LIMIT 6'
@@ -135,7 +135,7 @@ if ($dashboardStaff) {
     $dashboardAssignedWhere = $role === 'IT' ? ' AND t.assigned_it_id = :d_assigned ' : ' AND t.assigned_it_id IS NOT NULL ';
     $dashboardAssignedQuery = $pdo->prepare(
         'SELECT t.ticket_number, t.title, t.updated_at, ts.code AS status_code, '
-        . 'ts.name AS status_name, CONCAT(assigned.firstname, " ", assigned.lastname) AS assigned_name'
+        . 'ts.name AS status_name, CONCAT(assigned.firstname, \' \', assigned.lastname) AS assigned_name'
         . $dashboardTicketBase . $dashboardAssignedWhere
         . " AND ts.code NOT IN ('resolved','closed','cancelled') "
         . ' ORDER BY COALESCE(t.assigned_at, t.updated_at) DESC, t.id DESC LIMIT 6'
@@ -148,7 +148,7 @@ if ($dashboardStaff) {
 if ($role === 'Collaborateur') {
     $dashboardAssignedQuery = $pdo->prepare(
         'SELECT t.ticket_number, t.title, t.updated_at, ts.code AS status_code, '
-        . 'ts.name AS status_name, CONCAT(assigned.firstname, " ", assigned.lastname) AS assigned_name'
+        . 'ts.name AS status_name, CONCAT(assigned.firstname, \' \', assigned.lastname) AS assigned_name'
         . $dashboardTicketBase
         . ' AND t.requester_id = :d_uid AND t.assigned_it_id IS NOT NULL '
         . " AND ts.code NOT IN ('resolved','closed','cancelled') "

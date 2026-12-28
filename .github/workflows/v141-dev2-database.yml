@@ -6,6 +6,7 @@ on:
     paths:
       - 'src/**'
       - 'public/**'
+      - 'templates/**'
       - 'scripts/**'
       - 'config/**'
       - 'tests/dev2/**'
@@ -49,7 +50,7 @@ jobs:
       - name: Install PDO drivers
         run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends libpq-dev postgresql-client libonig-dev libzip-dev curl
+          apt-get install -y --no-install-recommends libpq-dev postgresql-client mariadb-client libonig-dev libzip-dev curl
           docker-php-ext-install -j2 pdo_mysql pdo_pgsql mbstring zip
       - name: PHP and Bash syntax checks
         run: |
@@ -106,3 +107,19 @@ jobs:
           trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/ticketflow-php-server.log' EXIT
           curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/login.php -o /tmp/ticketflow-login.html
           grep -q 'tf-login17-page' /tmp/ticketflow-login.html
+      - name: PostgreSQL authenticated Dashboards (all four roles)
+        run: |
+          php tests/dev3/dashboard-fixtures.php postgresql
+          bash tests/dev3/dashboard-http.sh
+      - name: MariaDB authenticated Dashboards (all four roles)
+        env:
+          MYSQL_PWD: dev2-root-test-only
+        run: |
+          mariadb -h mariadb -u root < database/schema.sql
+          mariadb -h mariadb -u root -e "GRANT ALL PRIVILEGES ON ticketflow.* TO 'ticketflow_test'@'%';"
+          mariadb -h mariadb -u root ticketflow < database/migrations/v130_dev6_password_recovery.sql
+          mariadb -h mariadb -u root ticketflow < database/migrations/v140_dev11_ticket_presence.sql
+          php tests/dev3/dashboard-fixtures.php mariadb
+          php scripts/mfa-migrate.php
+          php scripts/healthcheck.php
+          bash tests/dev3/dashboard-http.sh
