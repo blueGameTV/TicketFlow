@@ -89,7 +89,7 @@ final class AdminStatisticsService
         );
 
         $stmt = $this->pdo->prepare(
-            'SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, resolved_at))
+            'SELECT AVG(' . \App\Database\SqlDialect::forPdo($this->pdo)->minutesBetween('created_at', 'resolved_at') . ')
              FROM tickets
              WHERE deleted_at IS NULL
                AND resolved_at IS NOT NULL

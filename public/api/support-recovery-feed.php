@@ -8,7 +8,7 @@ $filter=(string)($_GET['status'] ?? 'pending');
 if(!in_array($filter,['pending','approved','rejected','completed','all'],true))$filter='pending';
 $where=["prr.method='support_code'"]; $params=[];
 if($filter!=='all'){ $where[]='prr.status=:status'; $params['status']=$filter; }
-$list=$pdo->prepare("SELECT prr.*,u.firstname,u.lastname,u.username,u.email,r.name role_name,g.name group_name,CONCAT(rv.firstname,' ',rv.lastname) reviewer_name FROM password_recovery_requests prr INNER JOIN users u ON u.id=prr.user_id INNER JOIN roles r ON r.id=u.role_id LEFT JOIN groups_company g ON g.id=u.group_id LEFT JOIN users rv ON rv.id=prr.reviewed_by WHERE ".implode(' AND ',$where)." ORDER BY FIELD(prr.status,'pending','approved','completed','rejected','expired'),prr.requested_at DESC LIMIT 200");
+$list=$pdo->prepare("SELECT prr.*,u.firstname,u.lastname,u.username,u.email,r.name role_name,g.name group_name,CONCAT(rv.firstname,' ',rv.lastname) reviewer_name FROM password_recovery_requests prr INNER JOIN users u ON u.id=prr.user_id INNER JOIN roles r ON r.id=u.role_id LEFT JOIN groups_company g ON g.id=u.group_id LEFT JOIN users rv ON rv.id=prr.reviewed_by WHERE ".implode(' AND ',$where)." ORDER BY CASE prr.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'completed' THEN 3 WHEN 'rejected' THEN 4 WHEN 'expired' THEN 5 ELSE 0 END,prr.requested_at DESC LIMIT 200");
 $list->execute($params); $requests=$list->fetchAll();
 if(!$requests): ?>
 <div class="tf-recovery-live-empty"><span class="tf-recovery-live-empty-icon"><i class="fa-solid fa-key"></i></span><strong><?= htmlspecialchars(t('recovery_support.empty')) ?></strong><span><?= htmlspecialchars(t('recovery_support.empty_help')) ?></span></div>

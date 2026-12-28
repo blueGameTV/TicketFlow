@@ -35,7 +35,7 @@ final class AutomationService
              FROM manager_approvals ma
              INNER JOIN tickets t ON t.id = ma.ticket_id
              WHERE ma.status='pending'
-               AND ma.requested_at <= DATE_SUB(NOW(), INTERVAL {$hours} HOUR)
+               AND ma.requested_at <= " . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", (int) $hours, 'HOUR', true) . "
                AND t.deleted_at IS NULL"
         );
         $count = 0;
@@ -65,7 +65,7 @@ final class AutomationService
              FROM tickets t
              INNER JOIN ticket_statuses ts ON ts.id=t.status_id
              WHERE ts.code='waiting_confirmation'
-               AND t.updated_at <= DATE_SUB(NOW(), INTERVAL {$hours} HOUR)
+               AND t.updated_at <= " . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", (int) $hours, 'HOUR', true) . "
                AND t.deleted_at IS NULL"
         );
         $count = 0;
@@ -104,7 +104,7 @@ final class AutomationService
              FROM tickets t
              INNER JOIN ticket_statuses ts ON ts.id=t.status_id
              WHERE ts.code='waiting_confirmation'
-               AND t.updated_at <= DATE_SUB(NOW(), INTERVAL {$hours} HOUR)
+               AND t.updated_at <= " . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", (int) $hours, 'HOUR', true) . "
                AND t.deleted_at IS NULL"
         );
         $count = 0;

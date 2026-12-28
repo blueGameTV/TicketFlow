@@ -23,6 +23,8 @@ fi
 [[ -d "$APP_DIR/.git" ]] || fail "$APP_DIR n'est pas une installation Git de TicketFlow."
 [[ -f "$APP_DIR/config/config.php" ]] || fail "config/config.php est introuvable."
 [[ -f "$APP_DIR/VERSION" ]] || fail "Le fichier VERSION est introuvable."
+# This historical updater is MariaDB-only. Never pass a PostgreSQL configuration to mysql tools.
+php -r '$c=require $argv[1]; $engine=$c["database"]["engine"] ?? "mariadb"; exit(is_string($engine) && in_array(strtolower(trim($engine)), ["mariadb", "mysql"], true) ? 0 : 1);' "$APP_DIR/config/config.php" || { printf '%s\n' 'Moteur non pris en charge par cet updater historique (DEV9 requis).' >&2; exit 1; }
 
 for cmd in git php mysql mysqldump tar; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Commande requise absente : $cmd"
@@ -152,16 +154,8 @@ if [[ "$(needs_migration '1.3.0')" == "1" ]]; then
   php -r '
 $config = require $argv[1];
 $db = $config["database"] ?? [];
-$dsn = sprintf(
-    "mysql:host=%s;port=%d;dbname=%s;charset=%s",
-    (string)($db["host"] ?? "127.0.0.1"),
-    (int)($db["port"] ?? 3306),
-    (string)($db["name"] ?? "ticketflow"),
-    (string)($db["charset"] ?? "utf8mb4")
-);
-$pdo = new PDO($dsn, (string)($db["user"] ?? ""), (string)($db["password"] ?? ""), [
-    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-]);
+require_once dirname($argv[1], 2)."/src/Database/Database.php";
+$pdo = (new \App\Database\Database($db))->pdo();
 $sql = file_get_contents($argv[2]);
 if ($sql === false || trim($sql) === "") {
     throw new RuntimeException("Fichier de migration v1.3.1 vide ou illisible.");

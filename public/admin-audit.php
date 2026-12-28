@@ -38,11 +38,11 @@ $tf7PerPage = 30;
 
 $q = trim((string) ($_GET['q'] ?? ''));
 $action = trim((string) ($_GET['action'] ?? ''));
-$sql = 'SELECT a.*, CONCAT(u.firstname," ",u.lastname) user_name,u.email FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE 1=1';
+$sql = 'SELECT a.*, CONCAT(u.firstname,\' \',u.lastname) user_name,u.email FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id WHERE 1=1';
 $params = [];
 if ($q !== '') {
     $term = '%' . $q . '%';
-    $sql .= ' AND (u.email LIKE :q_email OR u.firstname LIKE :q_firstname OR u.lastname LIKE :q_lastname OR CAST(a.entity_id AS CHAR) LIKE :q_entity OR a.details LIKE :q_details)';
+    $sql .= ' AND (u.email ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_email OR u.firstname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_firstname OR u.lastname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_lastname OR ' . \App\Database\SqlDialect::forPdo($pdo)->castText('a.entity_id') . ' ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_entity OR a.details ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_details)';
     $params['q_email'] = $term;
     $params['q_firstname'] = $term;
     $params['q_lastname'] = $term;
@@ -54,8 +54,8 @@ if ($action !== '') {
     $params['action'] = $action;
 }
 if ($tf7From !== '') { $sql .= ' AND a.created_at >= :tf7_from'; $params['tf7_from'] = $tf7From . ' 00:00:00'; }
-if ($tf7To !== '') { $sql .= ' AND a.created_at < DATE_ADD(:tf7_to, INTERVAL 1 DAY)'; $params['tf7_to'] = $tf7To; }
-$tf7CountSql = 'SELECT COUNT(*) FROM (' . str_replace('SELECT a.*, CONCAT(u.firstname," ",u.lastname) user_name,u.email', 'SELECT a.id', $sql) . ') tf7_count';
+if ($tf7To !== '') { $sql .= ' AND a.created_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset(":tf7_to", 1, 'DAY') . ''; $params['tf7_to'] = $tf7To; }
+$tf7CountSql = 'SELECT COUNT(*) FROM (' . str_replace('SELECT a.*, CONCAT(u.firstname,\' \',u.lastname) user_name,u.email', 'SELECT a.id', $sql) . ') tf7_count';
 $tf7CountStmt = $pdo->prepare($tf7CountSql);
 $tf7CountStmt->execute($params);
 $tf7Total = (int) $tf7CountStmt->fetchColumn();

@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!in_array($sidebarMode, ['expanded', 'compact'], true)) $sidebarMode = 'expanded';
             if (!in_array($language, ['fr', 'en'], true)) $language = 'fr';
 
-            $stmt = $pdo->prepare('INSERT INTO user_preferences (user_id, theme, density, sidebar_mode, language) VALUES (:uid,:theme,:density,:sidebar,:language) ON DUPLICATE KEY UPDATE theme=VALUES(theme), density=VALUES(density), sidebar_mode=VALUES(sidebar_mode), language=VALUES(language)');
+            $stmt = $pdo->prepare('INSERT INTO user_preferences (user_id, theme, density, sidebar_mode, language) VALUES (:uid,:theme,:density,:sidebar,:language) ' . \App\Database\SqlDialect::forPdo($pdo)->upsert(['user_id'], ['theme', 'density', 'sidebar_mode', 'language']));
             $stmt->execute(['uid' => $user['id'], 'theme' => $theme, 'density' => $density, 'sidebar' => $sidebarMode, 'language' => $language]);
             $auditService->log((int) $user['id'], 'preferences_updated', 'user', (int) $user['id'], compact('theme', 'density', 'sidebarMode', 'language'));
             $_SESSION['flash_success'] = t('settings.saved');

@@ -31,7 +31,7 @@ final class ReleaseNoteService
         $version ??= $this->currentVersion();
         $stmt = $this->pdo->prepare(
             'INSERT INTO user_release_views (user_id,version,seen_at) VALUES (:uid,:version,NOW())
-             ON DUPLICATE KEY UPDATE seen_at=VALUES(seen_at)'
+             ' . \App\Database\SqlDialect::forPdo($this->pdo)->upsert(['user_id', 'version'], ['seen_at'])
         );
         $stmt->execute(['uid' => $userId, 'version' => $version]);
     }

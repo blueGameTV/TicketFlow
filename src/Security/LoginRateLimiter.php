@@ -25,7 +25,7 @@ final class LoginRateLimiter
     {
         $stmt = $this->pdo->prepare(
             'SELECT COUNT(*) FROM login_attempts
-             WHERE success = 0 AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+             WHERE success = 0 AND created_at >= ' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", 15, 'MINUTE', true) . '
              AND ip_address = :ip'
         );
         $stmt->execute(['ip' => $ip]);
@@ -35,7 +35,7 @@ final class LoginRateLimiter
 
         $stmt = $this->pdo->prepare(
             'SELECT COUNT(*) FROM login_attempts
-             WHERE success = 0 AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+             WHERE success = 0 AND created_at >= ' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", 15, 'MINUTE', true) . '
              AND email = :identifier'
         );
         $stmt->execute(['identifier' => $identifier]);

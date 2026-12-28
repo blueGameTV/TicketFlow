@@ -44,7 +44,7 @@ function iniBytes(string $value): int
     };
 }
 
-foreach (['pdo', 'pdo_mysql', 'mbstring', 'fileinfo', 'zip'] as $extension) {
+foreach (['pdo', 'mbstring', 'fileinfo', 'zip'] as $extension) {
     if (!extension_loaded($extension)) {
         $errors[] = 'Extension PHP manquante : ' . $extension;
     } else {
@@ -96,9 +96,14 @@ if (is_file($configFile)) {
 if (!$errors && is_file($configFile)) {
     try {
         $config = require $configFile;
+        $driver = Database::driver($config['database'] ?? []);
+        if (!extension_loaded('pdo_' . $driver)) {
+            throw new RuntimeException('Extension PHP manquante : pdo_' . $driver);
+        }
         $db = new Database($config['database'] ?? []);
         $pdo = $db->pdo();
-        $success[] = 'Connexion MySQL réussie';
+        $dialect = \App\Database\SqlDialect::forPdo($pdo);
+        $success[] = 'Connexion ' . Database::engine($config['database'] ?? []) . ' réussie';
 
         $mail = $config['mail'] ?? [];
         $transport = strtolower((string) ($mail['transport'] ?? 'disabled'));
@@ -123,8 +128,7 @@ if (!$errors && is_file($configFile)) {
             'service_alerts', 'maintenance_windows', 'user_release_views',
         ];
 
-        $tableStmt = $pdo->query('SHOW TABLES');
-        $tables = array_map('strval', $tableStmt->fetchAll(PDO::FETCH_COLUMN));
+        $tables = $dialect->tables($pdo);
         foreach ($requiredTables as $table) {
             if (!in_array($table, $tables, true)) {
                 $errors[] = 'Table manquante : ' . $table;
@@ -162,8 +166,7 @@ if (!$errors && is_file($configFile)) {
             'notifications' => ['id','user_id','ticket_id','type','title','message','link_url','read_at','created_at'],
         ];
         foreach ($requiredColumns as $table => $columns) {
-            $columnStmt = $pdo->query('SHOW COLUMNS FROM `' . $table . '`');
-            $present = array_map(static fn(array $row): string => (string) $row['Field'], $columnStmt->fetchAll(PDO::FETCH_ASSOC));
+            $present = in_array($table, $tables, true) ? $dialect->columns($pdo, $table) : [];
             foreach ($columns as $column) {
                 if (!in_array($column, $present, true)) {
                     $errors[] = 'Colonne manquante : ' . $table . '.' . $column;

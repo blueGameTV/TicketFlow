@@ -78,7 +78,8 @@ if "$WITH_ADMIN"; then
     if php -r '
       $c=require $argv[1];
       $db=$c["database"];
-      $pdo=new PDO("mysql:host=".$db["host"].";port=".$db["port"].";dbname=".$db["name"].";charset=utf8mb4",$db["user"],$db["password"]);
+      require_once dirname($argv[1], 2)."/src/Database/Database.php";
+      $pdo=(new \App\Database\Database($db))->pdo();
       exit((int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn()===0?0:10);
     ' "$APP_DIR/config/config.php"; then
       php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Création Administrateur interrompue."

@@ -10,6 +10,8 @@ case "$SOURCE_BRANCH" in main|v1.4.0) ;; *) printf 'Source de mise à jour non r
 ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$SOURCE_BRANCH"
 [[ "$(id -u)" -eq 0 ]] || { printf 'Ouvrez une session administrateur du serveur pour mettre à jour TicketFlow.\n' >&2; exit 1; }
 [[ -f "$APP_DIR/.ticketflow-source" && -f "$APP_DIR/config/config.php" ]] || { printf 'Installation par archive introuvable.\n' >&2; exit 1; }
+# This historical updater is MariaDB-only. Never pass a PostgreSQL configuration to mysql tools.
+php -r '$c=require $argv[1]; $engine=$c["database"]["engine"] ?? "mariadb"; exit(is_string($engine) && in_array(strtolower(trim($engine)), ["mariadb", "mysql"], true) ? 0 : 1);' "$APP_DIR/config/config.php" || { printf '%s\n' 'Moteur non pris en charge par cet updater historique (DEV9 requis).' >&2; exit 1; }
 for cmd in php curl tar mysql mysqldump; do command -v "$cmd" >/dev/null || { printf 'Composant manquant : %s\n' "$cmd"; exit 1; }; done
 say() { printf '\n[TicketFlow] %s\n' "$*"; }
 die() { printf '\n[ERREUR] %s\n' "$*" >&2; exit 1; }

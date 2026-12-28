@@ -1,0 +1,78 @@
+name: TicketFlow — V1.4.1 DEV2 database compatibility
+
+on:
+  push:
+    branches: [v1.4.1]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'scripts/**'
+      - 'config/**'
+      - 'tests/dev2/**'
+      - 'install.sh'
+      - 'update.sh'
+      - '.github/workflows/v141-dev2-database.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    container: php:8.4-cli
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: ticketflow_dev2_test
+          MARIADB_USER: ticketflow_test
+          MARIADB_PASSWORD: dev2-test-only
+          MARIADB_ROOT_PASSWORD: dev2-root-test-only
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ticketflow_dev2_test
+          POSTGRES_USER: ticketflow_test
+          POSTGRES_PASSWORD: dev2-test-only
+        options: >-
+          --health-cmd="pg_isready -U ticketflow_test -d ticketflow_dev2_test"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDO drivers
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends libpq-dev
+          docker-php-ext-install pdo_mysql pdo_pgsql
+      - name: PHP and Bash syntax checks
+        run: |
+          php -v
+          find public src scripts templates config tests/dev2 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
+          bash -n install.sh
+          bash -n update.sh
+          bash -n scripts/update-archive.sh
+          bash -n scripts/repair-install.sh
+      - name: Unit checks
+        run: php tests/dev2/database-compatibility.php
+      - name: MariaDB integration
+        env:
+          TF_DEV2_INTEGRATION: '1'
+          TF_DEV2_ENGINE: mariadb
+          TF_DEV2_HOST: mariadb
+          TF_DEV2_DB_NAME: ticketflow_dev2_test
+          TF_DEV2_DB_USER: ticketflow_test
+          TF_DEV2_DB_PASSWORD: dev2-test-only
+        run: php tests/dev2/database-compatibility.php
+      - name: PostgreSQL integration
+        env:
+          TF_DEV2_INTEGRATION: '1'
+          TF_DEV2_ENGINE: postgresql
+          TF_DEV2_HOST: postgres
+          TF_DEV2_DB_NAME: ticketflow_dev2_test
+          TF_DEV2_DB_USER: ticketflow_test
+          TF_DEV2_DB_PASSWORD: dev2-test-only
+        run: php tests/dev2/database-compatibility.php

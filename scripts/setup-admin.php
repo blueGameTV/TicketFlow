@@ -18,6 +18,7 @@ if (function_exists('posix_geteuid') && posix_geteuid() !== 0) {
 }
 
 $root = dirname(__DIR__);
+require_once $root . '/src/Database/Database.php';
 $configFile = $root . '/config/config.php';
 $lockFile = $root . '/storage/installed.lock';
 
@@ -32,12 +33,7 @@ try {
             throw new RuntimeException('Configuration de la base de données incomplète.');
         }
     }
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], (int) $db['port'], $db['name']);
-    $pdo = new PDO($dsn, $db['user'], $db['password'], [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES => false,
-    ]);
+    $pdo = (new \App\Database\Database($db))->pdo();
     $count = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
     if ($count !== 0 || is_file($lockFile)) {
         throw new RuntimeException('Installation existante détectée : aucun compte ne sera créé ou modifié.');

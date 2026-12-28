@@ -66,7 +66,7 @@ final class AppSettingService
         $stmt = $this->pdo->prepare(
             'INSERT INTO app_settings (setting_key, setting_value)
              VALUES (:setting_key, :setting_value)
-             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)'
+             ' . \App\Database\SqlDialect::forPdo($this->pdo)->upsert(['setting_key'], ['setting_value'])
         );
         foreach ($settings as $key => $value) {
             $stmt->execute([

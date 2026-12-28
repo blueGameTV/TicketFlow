@@ -42,7 +42,7 @@ final class AttachmentService
     {
         $stmt = $this->pdo->prepare(
             'SELECT a.id, a.original_name, a.mime_type, a.size_bytes, a.created_at, a.uploaded_by,
-                    CONCAT(u.firstname, " ", u.lastname) AS uploader_name
+                    CONCAT(u.firstname, \' \', u.lastname) AS uploader_name
              FROM ticket_attachments a
              INNER JOIN users u ON u.id = a.uploaded_by
              WHERE a.ticket_id = :ticket_id

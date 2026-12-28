@@ -10,15 +10,15 @@ $automation = $automationService->run();
 $cleanup = $notificationService->purgeReadOlderThanDays(1);
 $mail = $mailQueueService->process(50);
 
-$cleanupStmt = $pdo->prepare('DELETE FROM login_attempts WHERE created_at < DATE_SUB(NOW(), INTERVAL 30 DAY)');
+$cleanupStmt = $pdo->prepare('DELETE FROM login_attempts WHERE created_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 30, 'DAY', true) . '');
 $cleanupStmt->execute();
 $loginAttemptsDeleted = $cleanupStmt->rowCount();
 
-$cleanupStmt = $pdo->prepare('DELETE FROM user_sessions WHERE (expires_at < DATE_SUB(NOW(), INTERVAL 7 DAY)) OR (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(NOW(), INTERVAL 7 DAY))');
+$cleanupStmt = $pdo->prepare('DELETE FROM user_sessions WHERE (expires_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 7, 'DAY', true) . ') OR (revoked_at IS NOT NULL AND revoked_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 7, 'DAY', true) . ')');
 $cleanupStmt->execute();
 $userSessionsDeleted = $cleanupStmt->rowCount();
 
-$cleanupStmt = $pdo->prepare('DELETE FROM password_reset_tokens WHERE expires_at < DATE_SUB(NOW(), INTERVAL 1 DAY) OR (used_at IS NOT NULL AND used_at < DATE_SUB(NOW(), INTERVAL 1 DAY))');
+$cleanupStmt = $pdo->prepare('DELETE FROM password_reset_tokens WHERE expires_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 1, 'DAY', true) . ' OR (used_at IS NOT NULL AND used_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 1, 'DAY', true) . ')');
 $cleanupStmt->execute();
 $passwordResetTokensDeleted = $cleanupStmt->rowCount();
 

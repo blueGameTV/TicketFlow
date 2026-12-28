@@ -19,13 +19,13 @@ $where = ' WHERE 1=1';
 $params = [];
 if ($q !== '') {
     $term = '%' . mb_substr($q, 0, 150) . '%';
-    $where .= ' AND (u.email LIKE :e OR u.firstname LIKE :f OR u.lastname LIKE :l OR CAST(a.entity_id AS CHAR) LIKE :n OR a.details LIKE :d)';
+    $where .= ' AND (u.email ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :e OR u.firstname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :f OR u.lastname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :l OR ' . \App\Database\SqlDialect::forPdo($pdo)->castText('a.entity_id') . ' ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :n OR a.details ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :d)';
     $params += ['e'=>$term,'f'=>$term,'l'=>$term,'n'=>$term,'d'=>$term];
 }
 if ($action !== '') { $where .= ' AND a.action=:a'; $params['a'] = mb_substr($action, 0, 150); }
 if ($from !== '') { $where .= ' AND a.created_at >= :dtf'; $params['dtf'] = $from . ' 00:00:00'; }
-if ($to !== '') { $where .= ' AND a.created_at < DATE_ADD(:dtt, INTERVAL 1 DAY)'; $params['dtt'] = $to; }
-$sql = 'SELECT a.*, CONCAT(u.firstname," ",u.lastname) AS user_name,u.email FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id' . $where . ' ORDER BY a.created_at DESC,a.id DESC LIMIT 10000';
+if ($to !== '') { $where .= ' AND a.created_at < ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset(":dtt", 1, 'DAY') . ''; $params['dtt'] = $to; }
+$sql = 'SELECT a.*, CONCAT(u.firstname,\' \',u.lastname) AS user_name,u.email FROM audit_logs a LEFT JOIN users u ON u.id=a.user_id' . $where . ' ORDER BY a.created_at DESC,a.id DESC LIMIT 10000';
 $st = $pdo->prepare($sql);
 $st->execute($params);
 header('Content-Type: text/csv; charset=utf-8');

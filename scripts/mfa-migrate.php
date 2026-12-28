@@ -2,8 +2,12 @@
 declare(strict_types=1);
 $config = require dirname(__DIR__) . '/config/config.php';
 $db = $config['database'];
-$dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], (int)$db['port'], $db['name']);
-$pdo = new PDO($dsn, $db['user'], $db['password'], [PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+require_once dirname(__DIR__) . '/src/Database/Database.php';
+if (\App\Database\Database::engine($db) !== 'mariadb') {
+    fwrite(STDERR, "[ERREUR] Migration historique MariaDB uniquement ; schéma PostgreSQL prévu en DEV3.\n");
+    exit(1);
+}
+$pdo = (new \App\Database\Database($db))->pdo();
 $pdo->exec('CREATE TABLE IF NOT EXISTS user_totp (
  user_id INT UNSIGNED NOT NULL PRIMARY KEY,
  secret_box TEXT NOT NULL,

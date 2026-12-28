@@ -7,6 +7,7 @@ if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
     fwrite(STDERR, "[ERREUR] TFMC nécessite sudo/root.\n"); exit(1);
 }
 $root = dirname(__DIR__);
+require_once $root . '/src/Database/Database.php';
 $cmd = $argv[1] ?? 'menu';
 $sub = $argv[2] ?? '';
 $arg = $argv[3] ?? '';
@@ -27,13 +28,7 @@ function tf_db(string $root): PDO {
     $db = $c['database'];
     foreach (['host','name','user','password'] as $k) if (!array_key_exists($k,$db)) tf_abort('Paramètre DB absent: '.$k);
     // DB name is read only from local config, never from untrusted CLI parameters.
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], (int)($db['port']??3306), $db['name']);
-    return new PDO($dsn,(string)$db['user'],(string)$db['password'],[
-        PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES=>false,
-        PDO::ATTR_TIMEOUT=>5,
-    ]);
+    return (new \App\Database\Database($db, 5))->pdo();
 }
 function tf_audit(PDO $pdo,string $action,array $details=[]): void {
     $stmt=$pdo->prepare('INSERT INTO audit_logs(user_id,action,entity_type,details,created_at) VALUES (NULL,:action,:entity,:details,NOW())');
@@ -44,7 +39,7 @@ function tf_setting(PDO $pdo,string $key,string $fallback=''): string {
     $s->execute(['k'=>$key]); $v=$s->fetchColumn(); return $v===false?$fallback:(string)$v;
 }
 function tf_set(PDO $pdo,array $pairs): void {
-    $s=$pdo->prepare('INSERT INTO app_settings (setting_key,setting_value) VALUES (:k,:v) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
+    $s=$pdo->prepare('INSERT INTO app_settings (setting_key,setting_value) VALUES (:k,:v) ' . \App\Database\SqlDialect::forPdo($pdo)->upsert(['setting_key'], ['setting_value']));
     $pdo->beginTransaction();
     try {
         foreach($pairs as $k=>$v) $s->execute(['k'=>$k,'v'=>$v]);

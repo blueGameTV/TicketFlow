@@ -47,14 +47,7 @@ final class NotificationPreferenceService
             'INSERT INTO notification_preferences
              (user_id, email_enabled, email_messages, email_ticket_updates, email_validations, email_resolution, email_sla, email_daily_digest)
              VALUES (:user_id, :email_enabled, :email_messages, :email_ticket_updates, :email_validations, :email_resolution, :email_sla, :email_daily_digest)
-             ON DUPLICATE KEY UPDATE
-                email_enabled = VALUES(email_enabled),
-                email_messages = VALUES(email_messages),
-                email_ticket_updates = VALUES(email_ticket_updates),
-                email_validations = VALUES(email_validations),
-                email_resolution = VALUES(email_resolution),
-                email_sla = VALUES(email_sla),
-                email_daily_digest = VALUES(email_daily_digest)'
+             ' . \App\Database\SqlDialect::forPdo($this->pdo)->upsert(['user_id'], array_keys(self::DEFAULTS))
         );
         $stmt->execute(['user_id' => $userId] + $normalized);
     }

@@ -164,7 +164,7 @@ final class MailQueueService
                 $retry = $this->pdo->prepare(
                     "UPDATE email_queue
                      SET status='failed', last_error=:error,
-                         available_at=DATE_ADD(NOW(), INTERVAL {$retryDelay} SECOND)
+                         available_at=" . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", (int) $retryDelay, 'SECOND') . "
                      WHERE id=:id"
                 );
                 $retry->bindValue(':error', mb_substr($e->getMessage(), 0, 500));
@@ -182,9 +182,9 @@ final class MailQueueService
         try {
             $row = $this->pdo->query(
                 "SELECT
-                    SUM(status='queued') queued,
-                    SUM(status='sent') sent,
-                    SUM(status='failed') failed
+                    SUM(CASE WHEN status='queued' THEN 1 ELSE 0 END) queued,
+                    SUM(CASE WHEN status='sent' THEN 1 ELSE 0 END) sent,
+                    SUM(CASE WHEN status='failed' THEN 1 ELSE 0 END) failed
                  FROM email_queue"
             )->fetch();
             return [

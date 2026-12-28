@@ -17,7 +17,7 @@ $params = ['requester_id' => $user['id']];
 if ($status !== '') { $where[] = 'ts.code = :status'; $params['status'] = $status; }
 if ($search !== '') {
     $term = '%' . $search . '%';
-    $where[] = '(t.ticket_number LIKE :search_number OR t.title LIKE :search_title)';
+    $where[] = '(t.ticket_number ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :search_number OR t.title ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :search_title)';
     $params['search_number'] = $term;
     $params['search_title'] = $term;
 }
@@ -39,7 +39,7 @@ $sql = 'SELECT t.ticket_number,t.title,t.created_at,t.updated_at,
                tt.code type_code,tt.name type_name,
                p.name priority_name,p.level priority_level,
                tc.name category_name,
-               CONCAT(ai.firstname," ",ai.lastname) assigned_it'
+               CONCAT(ai.firstname,\' \',ai.lastname) assigned_it'
       . $from . ' ORDER BY t.created_at DESC LIMIT ' . $perPage . ' OFFSET ' . $offset;
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);

@@ -232,13 +232,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $auditService->log((int)$user['id'],'user_updated','user',$id,['before'=>$before,'after'=>$form,'password_reset'=>$password!=='' ]);
             $_SESSION['flash_success'] = 'Utilisateur modifié avec succès.';
         } else {
-            $stmt = $pdo->prepare('INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, mfa_required, password_changed_at) VALUES (:firstname,:lastname,:username,:email,:password_hash,:role_id,:group_id,:arrival_date,:active,:must_change_password,:mfa_required,NOW())');
+            $stmt = \App\Database\SqlDialect::prepareInsert($pdo, 'INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, mfa_required, password_changed_at) VALUES (:firstname,:lastname,:username,:email,:password_hash,:role_id,:group_id,:arrival_date,:active,:must_change_password,:mfa_required,NOW())');
             $stmt->execute([
                 'firstname' => $form['firstname'], 'lastname' => $form['lastname'], 'username' => $form['username'], 'email' => $form['email'],
                 'password_hash' => password_hash($password, PASSWORD_DEFAULT), 'role_id' => $form['role_id'],
                 'group_id' => $form['group_id'], 'arrival_date' => $form['arrival_date'], 'active' => $form['active'], 'must_change_password'=>$form['must_change_password'], 'mfa_required'=>$form['mfa_required'],
             ]);
-            $newId=(int)$pdo->lastInsertId(); $auditService->log((int)$user['id'],'user_created','user',$newId,['email'=>$form['email'],'role_id'=>$form['role_id']]);
+            $newId=\App\Database\SqlDialect::insertedId($pdo, $stmt); $auditService->log((int)$user['id'],'user_created','user',$newId,['email'=>$form['email'],'role_id'=>$form['role_id']]);
             $_SESSION['flash_success'] = 'Utilisateur créé avec succès.';
         }
         header('Location: admin-users.php');

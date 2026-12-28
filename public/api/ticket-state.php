@@ -14,7 +14,7 @@ $number = trim((string) ($_GET['number'] ?? ''));
 $stmt = $pdo->prepare(
     'SELECT t.*, ts.code AS status_code, ts.name AS status_name,
             p.name AS priority_name, p.level AS priority_level,
-            CONCAT(ai.firstname, " ", ai.lastname) AS assigned_it_name
+            CONCAT(ai.firstname, \' \', ai.lastname) AS assigned_it_name
      FROM tickets t
      INNER JOIN ticket_statuses ts ON ts.id = t.status_id
      INNER JOIN priorities p ON p.id = t.priority_id
@@ -36,7 +36,7 @@ $notificationService->markTicketRead((int) $ticket['id'], (int) $user['id']);
 $messageSql =
     'SELECT m.id, m.message, m.internal, m.created_at,
             m.author_id,
-            CONCAT(u.firstname, " ", u.lastname) AS author_name,
+            CONCAT(u.firstname, \' \', u.lastname) AS author_name,
             r.name AS author_role
      FROM ticket_messages m
      INNER JOIN users u ON u.id = m.author_id
@@ -61,7 +61,7 @@ $stateStmt = $pdo->prepare(
         (SELECT COALESCE(MAX(m.id), 0) FROM ticket_messages m WHERE m.ticket_id = :ticket_id_2) AS message_max_id,
         (SELECT COALESCE(MAX(a.id), 0) FROM ticket_attachments a WHERE a.ticket_id = :ticket_id_3) AS attachment_max_id,
         (SELECT COALESCE(MAX(ma.id), 0) FROM manager_approvals ma WHERE ma.ticket_id = :ticket_id_4) AS approval_max_id,
-        (SELECT COALESCE(MAX(CONCAT(COALESCE(ma.responded_at, ma.requested_at), "|", ma.status, "|", COALESCE(ma.comment, ""))), "")
+        (SELECT COALESCE(MAX(CONCAT(COALESCE(ma.responded_at, ma.requested_at), \'|\', ma.status, \'|\', COALESCE(ma.comment, \'\'))), \'\')
            FROM manager_approvals ma WHERE ma.ticket_id = :ticket_id_5) AS approval_state
      FROM ticket_history h
      WHERE h.ticket_id = :ticket_id_1'

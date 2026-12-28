@@ -44,13 +44,13 @@ function loadTicket(PDO $pdo, string $number): array|false
                 tt.code AS type_code, tt.name AS type_name,
                 p.name AS priority_name, p.level AS priority_level,
                 tc.name AS category_name,
-                CONCAT(r.firstname, " ", r.lastname) AS requester_name,
+                CONCAT(r.firstname, \' \', r.lastname) AS requester_name,
                 r.email AS requester_email,
                 r.group_id AS requester_group_id,
                 rg.name AS requester_group_name,
                 rg.manager_id AS requester_manager_id,
-                CONCAT(manager.firstname, " ", manager.lastname) AS requester_manager_name,
-                CONCAT(ai.firstname, " ", ai.lastname) AS assigned_it_name,
+                CONCAT(manager.firstname, \' \', manager.lastname) AS requester_manager_name,
+                CONCAT(ai.firstname, \' \', ai.lastname) AS assigned_it_name,
                 ai.group_id AS assigned_it_group_id
          FROM tickets t
          INNER JOIN ticket_statuses ts ON ts.id = t.status_id
@@ -190,7 +190,7 @@ $pageTitle = $ticket['ticket_number'];
 
 $historyStmt = $pdo->prepare(
     'SELECT h.action, h.old_value, h.new_value, h.created_at,
-            CONCAT(u.firstname, " ", u.lastname) AS user_name
+            CONCAT(u.firstname, \' \', u.lastname) AS user_name
      FROM ticket_history h
      LEFT JOIN users u ON u.id = h.user_id
      WHERE h.ticket_id = :ticket_id
@@ -200,7 +200,7 @@ $historyStmt->execute(['ticket_id' => $ticket['id']]);
 $history = $historyStmt->fetchAll();
 
 $messageSql = 'SELECT m.id, m.message, m.internal, m.created_at,
-                      m.author_id, CONCAT(u.firstname, " ", u.lastname) AS author_name,
+                      m.author_id, CONCAT(u.firstname, \' \', u.lastname) AS author_name,
                       r.name AS author_role
                FROM ticket_messages m
                INNER JOIN users u ON u.id = m.author_id
@@ -227,9 +227,9 @@ $formatAttachmentSize = static function (int $bytes): string {
 $approvalStmt = $pdo->prepare(
     'SELECT ma.id, ma.status, ma.comment, ma.requested_at, ma.responded_at,
             ma.stage, ma.target_manager_id, ma.parent_approval_id,
-            CONCAT(m.firstname, " ", m.lastname) AS manager_name,
-            CONCAT(target.firstname, " ", target.lastname) AS target_manager_name,
-            CONCAT(rb.firstname, " ", rb.lastname) AS requested_by_name
+            CONCAT(m.firstname, \' \', m.lastname) AS manager_name,
+            CONCAT(target.firstname, \' \', target.lastname) AS target_manager_name,
+            CONCAT(rb.firstname, \' \', rb.lastname) AS requested_by_name
      FROM manager_approvals ma
      INNER JOIN users m ON m.id = ma.manager_id
      LEFT JOIN users target ON target.id = ma.target_manager_id
@@ -289,7 +289,9 @@ if (in_array($user['role'], ['IT', 'Administrateur'], true)) {
 
     $managerStmt = $pdo->prepare(
         "SELECT u.id, u.firstname, u.lastname,
-                GROUP_CONCAT(DISTINCT gc.name ORDER BY gc.name SEPARATOR ', ') AS managed_groups
+                " . (\App\Database\SqlDialect::forPdo($pdo)->isPostgreSQL()
+                    ? "STRING_AGG(DISTINCT gc.name, ', ' ORDER BY gc.name)"
+                    : "GROUP_CONCAT(DISTINCT gc.name ORDER BY gc.name SEPARATOR ', ')") . " AS managed_groups
          FROM users u
          INNER JOIN roles r ON r.id = u.role_id
          LEFT JOIN groups_company gc ON gc.manager_id = u.id AND gc.active = 1
