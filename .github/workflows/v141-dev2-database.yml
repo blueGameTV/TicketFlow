@@ -1,4 +1,4 @@
-name: TicketFlow — V1.4.1 DEV2 database compatibility
+name: TicketFlow — V1.4.1 DEV2 / DEV3 database compatibility
 
 on:
   push:
@@ -9,6 +9,9 @@ on:
       - 'scripts/**'
       - 'config/**'
       - 'tests/dev2/**'
+      - 'database/postgresql/**'
+      - 'tests/dev3/**'
+      - 'VERSION'
       - 'install.sh'
       - 'update.sh'
       - '.github/workflows/v141-dev2-database.yml'
@@ -46,12 +49,12 @@ jobs:
       - name: Install PDO drivers
         run: |
           apt-get update -qq
-          apt-get install -y --no-install-recommends libpq-dev
-          docker-php-ext-install pdo_mysql pdo_pgsql
+          apt-get install -y --no-install-recommends libpq-dev postgresql-client libonig-dev libzip-dev curl
+          docker-php-ext-install -j2 pdo_mysql pdo_pgsql mbstring zip
       - name: PHP and Bash syntax checks
         run: |
           php -v
-          find public src scripts templates config tests/dev2 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
+          find public src scripts templates config tests/dev2 tests/dev3 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
           bash -n install.sh
           bash -n update.sh
           bash -n scripts/update-archive.sh
@@ -59,11 +62,12 @@ jobs:
       - name: Test-only branch installer guard
         run: |
           bash install.sh --source-info | grep -Fx 'branch=v1.4.1'
-          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.2'
+          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.3'
           bash install.sh --source-info | grep -Fx 'engine=mariadb'
           bash install.sh --source-info | grep -Fx 'archive=https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/v1.4.1'
           if TICKETFLOW_BRANCH=main bash install.sh --source-info; then exit 1; fi
-          if TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info; then exit 1; fi
+          TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info | grep -Fx 'engine=postgresql'
+          if TICKETFLOW_DB_ENGINE=unsupported bash install.sh --source-info; then exit 1; fi
       - name: Unit checks
         run: php tests/dev2/database-compatibility.php
       - name: MariaDB integration
@@ -84,3 +88,21 @@ jobs:
           TF_DEV2_DB_USER: ticketflow_test
           TF_DEV2_DB_PASSWORD: dev2-test-only
         run: php tests/dev2/database-compatibility.php
+      - name: PostgreSQL full installation schema (non-superuser)
+        env:
+          PGPASSWORD: dev2-test-only
+        run: |
+          psql -h postgres -U ticketflow_test -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE ticketflow_dev3 LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'dev3-test-only';
+          CREATE DATABASE ticketflow_dev3 OWNER ticketflow_dev3;
+          REVOKE ALL ON DATABASE ticketflow_dev3 FROM PUBLIC;
+          SQL
+          PGPASSWORD=dev3-test-only psql -h postgres -U ticketflow_dev3 -d ticketflow_dev3 -v ON_ERROR_STOP=1 -f database/postgresql/schema.sql
+          mkdir -p storage/logs storage/uploads storage/cache storage/sessions
+          php tests/dev3/postgresql-install.php
+          php scripts/healthcheck.php
+          php -S 127.0.0.1:8080 -t public > /tmp/ticketflow-php-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/ticketflow-php-server.log' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/login.php -o /tmp/ticketflow-login.html
+          grep -q 'tf-login17-page' /tmp/ticketflow-login.html

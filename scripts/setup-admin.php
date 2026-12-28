@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * TicketFlow DEV2 — initialisation locale du premier administrateur.
+ * TicketFlow DEV3 — initialisation locale du premier administrateur.
  * NE PAS exposer ce script par HTTP. Exécution : sudo php scripts/setup-admin.php
  * Ce script ne peut PAS servir à ajouter un administrateur à une base existante.
  */
@@ -34,6 +34,7 @@ try {
         }
     }
     $pdo = (new \App\Database\Database($db))->pdo();
+    $postgres = \App\Database\Database::engine($db) === 'postgresql';
     $count = (int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
     if ($count !== 0 || is_file($lockFile)) {
         throw new RuntimeException('Installation existante détectée : aucun compte ne sera créé ou modifié.');
@@ -76,7 +77,7 @@ try {
         return rtrim($line, "\r\n");
     };
 
-    echo "\n  COMPTE ADMINISTRATEUR — TICKETFLOW V1.4.0\n";
+    echo "\n  COMPTE ADMINISTRATEUR — TICKETFLOW\n";
     echo "  ───────────────────────────────────────────\n";
     echo "  Le mot de passe n’apparaîtra pas à l’écran.\n\n";
     $first = $ask('Prénom : ');
@@ -105,7 +106,10 @@ try {
     // La transaction empêche les créations en double en cas d'exécution concurrente.
     $pdo->beginTransaction();
     try {
-        if ((int)$pdo->query("SELECT GET_LOCK('ticketflow_initial_admin', 10)")->fetchColumn() !== 1) {
+        if ($postgres) {
+            // Transaction-level advisory lock is automatically released on commit/rollback.
+            $pdo->query("SELECT pg_advisory_xact_lock(141, 1)");
+        } elseif ((int)$pdo->query("SELECT GET_LOCK('ticketflow_initial_admin', 10)")->fetchColumn() !== 1) {
             throw new RuntimeException('Initialisation déjà en cours.');
         }
         if ((int) $pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() !== 0 || is_file($lockFile)) {
@@ -123,7 +127,9 @@ try {
         }
         throw $e;
     } finally {
-        $pdo->query("SELECT RELEASE_LOCK('ticketflow_initial_admin')");
+        if (!$postgres) {
+            $pdo->query("SELECT RELEASE_LOCK('ticketflow_initial_admin')");
+        }
     }
     if (!is_dir(dirname($lockFile))) {
         mkdir(dirname($lockFile), 0770, true);

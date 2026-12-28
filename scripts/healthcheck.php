@@ -126,6 +126,7 @@ if (!$errors && is_file($configFile)) {
             'tickets', 'ticket_messages', 'ticket_history', 'manager_approvals', 'ticket_attachments', 'notifications',
             'app_settings', 'notification_preferences', 'email_queue', 'automation_events', 'saved_ticket_views',
             'service_alerts', 'maintenance_windows', 'user_release_views',
+            'password_recovery_requests', 'ticket_view_presence', 'user_totp', 'user_totp_recovery',
         ];
 
         $tables = $dialect->tables($pdo);
@@ -161,7 +162,7 @@ if (!$errors && is_file($configFile)) {
 
         $requiredColumns = [
             'tickets' => ['id','ticket_number','requester_id','assigned_it_id','type_id','category_id','priority_id','status_id','title','description','assigned_at','sla_response_due_at','sla_resolution_due_at','sla_response_alerted_at','sla_resolution_alerted_at','resolution','created_at','updated_at','resolved_at','closed_at','deleted_at'],
-            'users' => ['id','firstname','lastname','username','email','profile_photo','password_hash','role_id','group_id','arrival_date','active','last_login_at','must_change_password','password_changed_at','locked_until'],
+            'users' => ['id','firstname','lastname','username','email','profile_photo','password_hash','role_id','group_id','arrival_date','active','last_login_at','must_change_password','mfa_required','password_changed_at','locked_until'],
             'ticket_attachments' => ['id','ticket_id','uploaded_by','original_name','stored_name','mime_type','size_bytes','created_at'],
             'notifications' => ['id','user_id','ticket_id','type','title','message','link_url','read_at','created_at'],
         ];

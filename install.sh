@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 — installateur de recette DEV2 (Apache2 / MariaDB).
+# TicketFlow V1.4.1 — installateur de recette DEV3 (Apache2 / MariaDB ou PostgreSQL).
 # La branche de test est explicitement isolée de main ; ne pas utiliser en production.
 set -Eeuo pipefail
 
@@ -7,20 +7,46 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.1-dev.2"
+INSTALLER_BUILD="1.4.1-dev.3"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
-DB_ENGINE="${TICKETFLOW_DB_ENGINE:-mariadb}"
+DB_ENGINE="${TICKETFLOW_DB_ENGINE:-}"
+if [[ -z "$DB_ENGINE" ]]; then
+  if [[ "${1:-}" != "--source-info" && -t 0 && -t 1 ]]; then
+    printf '\n  Choisissez le moteur de base de données :\n  1. MariaDB (par défaut)\n  2. PostgreSQL\n'
+    read -r -p '  Votre choix [1/2] : ' db_choice
+    case "$db_choice" in
+      ''|1) DB_ENGINE=mariadb ;;
+      2) DB_ENGINE=postgresql ;;
+      *) printf '%s\n' 'Choix invalide.' >&2; exit 1 ;;
+    esac
+  else
+    DB_ENGINE=mariadb
+  fi
+fi
 if [[ "$BRANCH" != "v1.4.1" ]]; then
   printf '%s\n' 'Installateur de recette : seule la branche v1.4.1 est autorisée.' >&2
   exit 1
 fi
 case "$DB_ENGINE" in
   mariadb|mysql) DB_ENGINE="mariadb" ;;
-  postgresql|pgsql)
-    printf '%s\n' 'PostgreSQL : couche PDO disponible, mais schéma et migrations DEV3 non validés. Installation applicative refusée sans modification du système.' >&2
-    exit 1 ;;
+  postgresql|pgsql) DB_ENGINE="postgresql" ;;
   *) printf '%s\n' 'Moteur de base de données non pris en charge.' >&2; exit 1 ;;
 esac
+if [[ "$DB_ENGINE" == "postgresql" ]]; then
+  DB_LABEL=PostgreSQL
+  DB_PORT=5432
+  DB_DRIVER=pgsql
+  DB_SERVICE=postgresql
+  DB_PACKAGES=(postgresql postgresql-client postgresql-contrib php-pgsql)
+  DB_COMMAND=psql
+else
+  DB_LABEL=MariaDB
+  DB_PORT=3306
+  DB_DRIVER=mysql
+  DB_SERVICE=mariadb
+  DB_PACKAGES=(mariadb-server mariadb-client php-mysql)
+  DB_COMMAND=mysql
+fi
 ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$BRANCH"
 
 # Read-only check for CI and test operators; no root or downloads required.
@@ -89,7 +115,7 @@ printf '\n'
 paint '1;36' '  T I C K E T F L O W'
 printf '\n'
 printf '  Installation de recette TicketFlow · v%s\n' "$INSTALLER_BUILD"
-printf '  Branche : %s | Apache2 / MariaDB | TEST UNIQUEMENT\n' "$BRANCH"
+printf '  Branche : %s | Apache2 / %s | TEST UNIQUEMENT\n' "$BRANCH" "$DB_LABEL"
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Assistant de configuration pour Debian / Ubuntu\n'
 printf '  Une installation existante ne sera jamais remplacée.\n'
@@ -112,7 +138,7 @@ for site in /etc/apache2/sites-enabled/*; do
 done
 ok "Machine compatible, aucun TicketFlow préexistant détecté."
 if [[ -t 0 && -t 1 ]]; then
-  printf "\n  L'assistant prépare automatiquement Apache, MariaDB et PHP.\n"
+  printf "\n  L'assistant prépare automatiquement Apache, $DB_LABEL et PHP.\n"
   read -r -p '  Démarrer l’installation ? [O/n] ' answer
   [[ "$answer" != 'n' && "$answer" != 'N' && "$answer" != 'non' ]] || { printf 'Installation annulée.\n'; exit 0; }
 fi
@@ -120,17 +146,24 @@ fi
 say "Préparation des composants nécessaires"
 run_quiet "Informations des paquets actualisées" apt-get update -qq
 run_quiet "Composants système installés" apt-get install -y -qq \
-  apache2 mariadb-server mariadb-client curl tar openssl ca-certificates cron \
-  php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
-for cmd in php curl tar mysql openssl apache2ctl systemctl; do
+  apache2 curl tar openssl ca-certificates cron "${DB_PACKAGES[@]}" \
+  php php-cli libapache2-mod-php php-mbstring php-xml php-zip php-curl
+for cmd in php curl tar "$DB_COMMAND" openssl apache2ctl systemctl; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
 done
-if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' >>"$LOG_FILE" 2>&1; then
-  fail "PHP 8.4+ indisponible sur ce système. Utilisez Debian 13 (Trixie) ou une distribution avec PHP 8.4 et les extensions pdo_mysql, mbstring et sodium."
+if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_" . $argv[1]) || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' "$DB_DRIVER" >>"$LOG_FILE" 2>&1; then
+  fail "PHP 8.4+ indisponible sur ce système. Utilisez Debian 13 (Trixie) ou une distribution avec PHP 8.4 et les extensions PDO du moteur choisi, mbstring et sodium."
 fi
 run_quiet "Serveur Apache démarré" systemctl enable --now apache2
-run_quiet "Base MariaDB démarrée" systemctl enable --now mariadb
+run_quiet "Base $DB_LABEL démarrée" systemctl enable --now "$DB_SERVICE"
 run_quiet "Service cron démarré" systemctl enable --now cron
+if [[ "$DB_ENGINE" == "postgresql" ]]; then
+  # The postgres OS account authenticates locally via peer, without a password.
+  pg_admin() { runuser -u postgres -- psql -X -p "$DB_PORT" -d postgres -v ON_ERROR_STOP=1 "$@"; }
+  pg_admin -Atqc "SELECT 1" >>"$LOG_FILE" 2>&1 || fail "Connexion administrative locale à PostgreSQL indisponible."
+  [[ "$(pg_admin -Atqc "SELECT COUNT(*) FROM pg_database WHERE datname='$DB_NAME'")" == 0 ]] || fail "La base TicketFlow existe déjà ; aucune donnée existante ne sera remplacée."
+  [[ "$(pg_admin -Atqc "SELECT COUNT(*) FROM pg_roles WHERE rolname='$DB_USER'")" == 0 ]] || fail "Le compte PostgreSQL existe déjà ; aucun identifiant ne sera remplacé."
+else
 mysql --protocol=socket -uroot -N -B -e "SELECT 1" >>"$LOG_FILE" 2>&1 \
   || fail "Connexion administrative locale à MariaDB indisponible."
 if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
@@ -139,7 +172,8 @@ fi
 if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE User='ticketflow_user' AND Host='localhost'")" != "0" ]]; then
   fail "Le compte SQL local ticketflow_user existe déjà ; aucun identifiant ne sera remplacé."
 fi
-ok "Apache, MariaDB et PHP sont disponibles."
+fi
+ok "Apache, $DB_LABEL et PHP sont disponibles."
 
 say "Téléchargement de TicketFlow"
 # Téléchargement HTTPS d'une archive de branche (pas de client Git).
@@ -174,6 +208,16 @@ SERVER_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
 BASE_URL="http://$SERVER_IP"
 
 say "Création de la base de données"
+if [[ "$DB_ENGINE" == "postgresql" ]]; then
+  [[ -s "$APP_DIR/database/postgresql/schema.sql" ]] || fail "Schéma PostgreSQL absent."
+  pg_admin >>"$LOG_FILE" 2>&1 <<SQL
+CREATE ROLE ${DB_USER} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${DB_PASSWORD}';
+CREATE DATABASE ${DB_NAME} OWNER ${DB_USER} ENCODING 'UTF8' TEMPLATE template0;
+REVOKE ALL ON DATABASE ${DB_NAME} FROM PUBLIC;
+SQL
+  PGPASSWORD="$DB_PASSWORD" psql -X -h 127.0.0.1 -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 < "$APP_DIR/database/postgresql/schema.sql" >>"$LOG_FILE" 2>&1 \
+    || fail "Impossible d'initialiser le schéma PostgreSQL."
+else
 mysql --protocol=socket -uroot >>"$LOG_FILE" 2>&1 <<SQL
 CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
@@ -195,7 +239,8 @@ if [[ -s "$MIGRATION_FILE" ]]; then
   [[ "$TABLE_PRESENT" == "1" ]] || fail "Table password_recovery_requests absente après migration."
   ok "Migration de récupération appliquée."
 fi
-ok "Base de données initialisée."
+fi
+ok "Base de données $DB_LABEL initialisée."
 
 say "Configuration sécurisée de TicketFlow"
 cat > "$APP_DIR/config/config.php" <<PHP
@@ -223,9 +268,9 @@ return [
         'max_files_per_upload' => 5,
     ],
     'database' => [
-        'engine' => 'mariadb',
+        'engine' => '${DB_ENGINE}',
         'host' => '127.0.0.1',
-        'port' => 3306,
+        'port' => ${DB_PORT},
         'name' => '${DB_NAME}',
         'user' => '${DB_USER}',
         'password' => '${DB_PASSWORD}',
@@ -249,11 +294,15 @@ chmod 640 "$APP_DIR/config/mfa.key"
 ok "Configuration locale et clé MFA créées."
 
 say "Activation des fonctionnalités de sécurité"
+if [[ "$DB_ENGINE" == "postgresql" ]]; then
+  ok "Tables de sécurité MFA, récupération et présence intégrées au schéma PostgreSQL."
+else
 php "$APP_DIR/scripts/mfa-migrate.php" >>"$LOG_FILE" 2>&1 || fail "Création des tables TOTP impossible."
 PRESENCE_SQL="$APP_DIR/database/migrations/v140_dev11_ticket_presence.sql"
 [[ -s "$PRESENCE_SQL" ]] || fail "Migration de présence manquante."
 mysql --protocol=socket -uroot "$DB_NAME" < "$PRESENCE_SQL" >>"$LOG_FILE" 2>&1 || fail "Migration Ticket Presence impossible."
 ok "Migrations MFA et Ticket Presence appliquées."
+fi
 
 say "Configuration du serveur web"
 PHP_VERSION_SHORT="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
@@ -271,6 +320,7 @@ cat > "/etc/apache2/sites-available/$APACHE_SITE" <<APACHE
 <VirtualHost *:80>
     ServerName ${SERVER_IP}
     DocumentRoot ${APP_DIR}/public
+    RedirectMatch 302 ^/ticketflow/?$ /
 
     <Directory ${APP_DIR}/public>
         Options -Indexes +FollowSymLinks
@@ -335,6 +385,7 @@ paint '1;32' '  ✓ INSTALLATION DE TICKETFLOW TERMINÉE'
 printf '\n'
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Version      : %s\n' "$(cat "$APP_DIR/VERSION")"
+printf '  Base SQL     : %s\n' "$DB_LABEL"
 printf '  Application  : %s/login.php\n' "$BASE_URL"
 printf '  Journal      : %s\n' "$LOG_FILE"
 printf '  Commande TFMC : tfmc\n'
