@@ -1,47 +1,43 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.0 — bootstrap non privilégié.
-# L'utilisateur lance "curl .../install.sh | bash" sans sudo explicite.
-# Installation Apache/MariaDB : privilèges root toujours nécessaires.
-if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-  printf '%s\n' '' 'TicketFlow nécessite une autorisation administrateur pour configurer le serveur.'
-  if ! command -v sudo >/dev/null 2>&1; then
-    printf '%s\n' 'Aucun mécanisme d’élévation disponible. Ouvrez une session administrateur (su -) et relancez la commande.' >&2
-    exit 1
-  fi
-  if ! command -v curl >/dev/null 2>&1; then
-    printf '%s\n' 'curl est nécessaire pour télécharger le programme d’installation.' >&2
-    exit 1
-  fi
-  # L'exécution depuis un tube ne permet pas de rejouer bash "$0".
-  # Le programme complet est récupéré par HTTPS puis relancé avec privilèges.
-  _ticketflow_source_ref="v1.4.0"
-  _ticketflow_main_version="$(curl --proto '=https' --tlsv1.2 -fsSL --max-time 8 'https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/VERSION' 2>/dev/null | tr -d '[:space:]' || true)"
-  if [[ "$_ticketflow_main_version" == '1.4.0' ]]; then
-    _ticketflow_source_ref="main"
-  fi
-  _ticketflow_installer="$(curl --proto '=https' --tlsv1.2 -fsSL --retry 2 "https://raw.githubusercontent.com/blueGameTV/TicketFlow/${_ticketflow_source_ref}/install.sh")" || {
-    printf '%s\n' 'Téléchargement de l’installateur impossible. Aucune modification du système.' >&2
-    exit 1
-  }
-  exec sudo -- bash -c "$_ticketflow_installer"
-fi
-
+# TicketFlow V1.4.1 — installateur de recette DEV2 (Apache2 / MariaDB).
+# La branche de test est explicitement isolée de main ; ne pas utiliser en production.
 set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.0"
-# Main devient source stable dès la publication de la VERSION 1.4.0.
-BRANCH="${TICKETFLOW_BRANCH:-v1.4.0}"
-if [[ -z "${TICKETFLOW_BRANCH:-}" ]]; then
-  MAIN_VERSION="$(curl --proto '=https' --tlsv1.2 -fsSL --max-time 8 'https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/VERSION' 2>/dev/null | tr -d '[:space:]' || true)"
-  if [[ "$MAIN_VERSION" == "$INSTALLER_BUILD" ]]; then BRANCH="main"; fi
+INSTALLER_BUILD="1.4.1-dev.2"
+BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
+DB_ENGINE="${TICKETFLOW_DB_ENGINE:-mariadb}"
+if [[ "$BRANCH" != "v1.4.1" ]]; then
+  printf '%s\n' 'Installateur de recette : seule la branche v1.4.1 est autorisée.' >&2
+  exit 1
 fi
+case "$DB_ENGINE" in
+  mariadb|mysql) DB_ENGINE="mariadb" ;;
+  postgresql|pgsql)
+    printf '%s\n' 'PostgreSQL : couche PDO disponible, mais schéma et migrations DEV3 non validés. Installation applicative refusée sans modification du système.' >&2
+    exit 1 ;;
+  *) printf '%s\n' 'Moteur de base de données non pris en charge.' >&2; exit 1 ;;
+esac
 ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$BRANCH"
 
-# Assistant TicketFlow v1.4.0 — journal technique séparé de l'écran utilisateur.
+# Read-only check for CI and test operators; no root or downloads required.
+if [[ "${1:-}" == "--source-info" ]]; then
+  printf 'branch=%s\nversion=%s\nengine=%s\narchive=%s\n' "$BRANCH" "$INSTALLER_BUILD" "$DB_ENGINE" "$ARCHIVE_URL"
+  exit 0
+fi
+if [[ $# -ne 0 ]]; then
+  printf '%s\n' 'Argument invalide. Utilisez --source-info ou lancez sans argument.' >&2
+  exit 1
+fi
+if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
+  printf '%s\n' 'Ouvrez une session root (su -) et relancez le script de recette.' >&2
+  exit 1
+fi
+
+# Journal technique séparé de l'écran utilisateur.
 export DEBIAN_FRONTEND=noninteractive
 umask 077
 LOG_DIR="/var/log/ticketflow"
@@ -92,14 +88,15 @@ chmod 600 "$LOG_FILE"
 printf '\n'
 paint '1;36' '  T I C K E T F L O W'
 printf '\n'
-printf '  Installation de TicketFlow · Security Update v%s\n' "$INSTALLER_BUILD"
+printf '  Installation de recette TicketFlow · v%s\n' "$INSTALLER_BUILD"
+printf '  Branche : %s | Apache2 / MariaDB | TEST UNIQUEMENT\n' "$BRANCH"
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Assistant de configuration pour Debian / Ubuntu\n'
 printf '  Une installation existante ne sera jamais remplacée.\n'
 
 say "Vérification de la machine"
-[[ "$BRANCH" == "v1.4.0" || "$BRANCH" == "main" ]] || fail "Source de distribution non prise en charge."
-[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Une installation existe déjà dans $APP_DIR. Utilisez update.sh."
+[[ "$BRANCH" == "v1.4.1" ]] || fail "Source de distribution non prise en charge."
+[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; la mise à jour de recette sera traitée en DEV9."
 command -v apt-get >/dev/null 2>&1 || fail "Debian ou Ubuntu avec apt-get est requis."
 command -v systemctl >/dev/null 2>&1 || fail "Le système doit utiliser systemd."
 [[ -f /etc/os-release ]] || fail "Distribution Linux non identifiée."
@@ -123,7 +120,7 @@ fi
 say "Préparation des composants nécessaires"
 run_quiet "Informations des paquets actualisées" apt-get update -qq
 run_quiet "Composants système installés" apt-get install -y -qq \
-  apache2 mariadb-server mariadb-client curl tar openssl ca-certificates \
+  apache2 mariadb-server mariadb-client curl tar openssl ca-certificates cron \
   php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
 for cmd in php curl tar mysql openssl apache2ctl systemctl; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
@@ -133,16 +130,20 @@ if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_mysql") || !ex
 fi
 run_quiet "Serveur Apache démarré" systemctl enable --now apache2
 run_quiet "Base MariaDB démarrée" systemctl enable --now mariadb
+run_quiet "Service cron démarré" systemctl enable --now cron
 mysql --protocol=socket -uroot -N -B -e "SELECT 1" >>"$LOG_FILE" 2>&1 \
   || fail "Connexion administrative locale à MariaDB indisponible."
 if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
   fail "La base TicketFlow existe déjà ; aucune donnée existante ne sera remplacée."
 fi
+if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE User='ticketflow_user' AND Host='localhost'")" != "0" ]]; then
+  fail "Le compte SQL local ticketflow_user existe déjà ; aucun identifiant ne sera remplacé."
+fi
 ok "Apache, MariaDB et PHP sont disponibles."
 
 say "Téléchargement de TicketFlow"
 # Téléchargement HTTPS d'une archive de branche (pas de client Git).
-# Le nom de branche est explicite : un tag v1.4.0 peut aussi exister.
+# Le nom de branche est explicite : aucun téléchargement de main ni de v1.4.0.
 [[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] \
   || fail "Installation existante détectée. Aucune donnée ne sera remplacée."
 TMP_DIR="$(mktemp -d /tmp/ticketflow-setup.XXXXXXXX)"
@@ -159,12 +160,12 @@ tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_FILE" \
 [[ -f "$APP_DIR/VERSION" && -f "$APP_DIR/database/schema.sql" \
    && -f "$APP_DIR/scripts/setup-admin.php" ]] \
   || fail "L'archive ne contient pas les fichiers attendus."
-[[ "$(tr -d '[:space:]' < "$APP_DIR/VERSION")" == "1.4.0" ]] \
-  || fail "La version téléchargée ne correspond pas à V1.4.0."
+[[ "$(tr -d '[:space:]' < "$APP_DIR/VERSION")" == "$INSTALLER_BUILD" ]] \
+  || fail "La version téléchargée ne correspond pas à la recette $INSTALLER_BUILD."
 printf 'archive=github-codeload\nbranch=%s\n' "$BRANCH" > "$APP_DIR/.ticketflow-source"
 chmod 600 "$APP_DIR/.ticketflow-source"
 rm -rf -- "$TMP_DIR"
-ok "TicketFlow v1.4.0 a été récupéré sans Git."
+ok "TicketFlow $INSTALLER_BUILD a été récupéré depuis $BRANCH sans Git."
 
 DB_PASSWORD="$(openssl rand -hex 24)"
 
@@ -174,9 +175,8 @@ BASE_URL="http://$SERVER_IP"
 
 say "Création de la base de données"
 mysql --protocol=socket -uroot >>"$LOG_FILE" 2>&1 <<SQL
-CREATE DATABASE IF NOT EXISTS \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE USER IF NOT EXISTS '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
-ALTER USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
+CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost';
 FLUSH PRIVILEGES;
 SQL
@@ -223,6 +223,7 @@ return [
         'max_files_per_upload' => 5,
     ],
     'database' => [
+        'engine' => 'mariadb',
         'host' => '127.0.0.1',
         'port' => 3306,
         'name' => '${DB_NAME}',
@@ -304,7 +305,7 @@ chmod 644 /etc/cron.d/ticketflow
 ok "Cron TicketFlow activé toutes les 5 minutes."
 
 # Correction des droits créés lors de l'extraction de l'archive sous umask 077.
-# Installation de la commande sudo tfmc. Ni la base ni les secrets ne sont remplacés.
+# Installation de la commande tfmc. Ni la base ni les secrets ne sont remplacés.
 run_quiet "Permissions web et console TFMC configurées" bash "$APP_DIR/scripts/repair-install.sh" --runtime-only
 
 say "Contrôles de fonctionnement"
@@ -321,13 +322,12 @@ say "Création du compte Administrateur"
 printf '  Définissez le premier compte de votre entreprise.\n'
 if [[ -r /dev/tty ]]; then
   # Depuis curl | bash, stdin contient le script ; /dev/tty reste le clavier.
-  php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Compte Administrateur non créé. Reprenez avec : sudo php $APP_DIR/scripts/setup-admin.php"
+  php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Compte Administrateur non créé. Reprenez avec : php $APP_DIR/scripts/setup-admin.php"
   ok "Premier compte Administrateur créé."
-  # Une fois tous les contrôles et la création du compte réussis,
-  # supprimer uniquement les documents et sources SQL inutiles au runtime.
-  run_quiet "Nettoyage des fichiers non nécessaires" bash "$APP_DIR/scripts/cleanup-install.sh"
+  # En recette, conserver les sources SQL, la documentation et les tests hors du DocumentRoot.
+  ok "Sources et tests conservés pour la recette."
 else
-  fail "Aucun terminal interactif disponible. Ouvrez la console de Debian et exécutez : sudo php $APP_DIR/scripts/setup-admin.php"
+  fail "Aucun terminal interactif disponible. Ouvrez la console de Debian et exécutez : php $APP_DIR/scripts/setup-admin.php"
 fi
 
 printf '\n'
@@ -337,12 +337,12 @@ printf '  ───────────────────────�
 printf '  Version      : %s\n' "$(cat "$APP_DIR/VERSION")"
 printf '  Application  : %s/login.php\n' "$BASE_URL"
 printf '  Journal      : %s\n' "$LOG_FILE"
-printf '  Commande TFMC : sudo tfmc\n'
+printf '  Commande TFMC : tfmc\n'
 printf '  Configurez HTTPS avant toute exposition sur Internet.\n'
 printf '  ─────────────────────────────────────────────────────────\n\n'
 
 # TFMC démarre dans la même console une fois le compte créé.
 if [[ -r /dev/tty ]]; then
   printf '\nOuverture de TicketFlow Management Console...\n'
-  /usr/local/bin/tfmc < /dev/tty || warn "TFMC ne s’est pas ouvert. Vous pouvez utiliser : sudo tfmc"
+  /usr/local/bin/tfmc < /dev/tty || warn "TFMC ne s’est pas ouvert. Vous pouvez utiliser : tfmc"
 fi
