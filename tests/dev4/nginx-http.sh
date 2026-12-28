@@ -40,6 +40,8 @@ FPM
 php-fpm -t -y "$tmp/fpm.conf"
 php-fpm -F -y "$tmp/fpm.conf" &
 fpm_pid=$!
+for i in {1..50}; do [[ ! -S "$tmp/php.sock" ]] || break; sleep 0.1; done
+[[ -S "$tmp/php.sock" ]]
 bash deploy/nginx/render-config.sh "$app" localhost "$tmp/php.sock" 8082 > "$tmp/site.conf"
 cat > "$tmp/nginx.conf" <<NGINX
 user www-data;
