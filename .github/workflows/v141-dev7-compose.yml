@@ -1,0 +1,36 @@
+name: TicketFlow — V1.4.1 DEV7 Compose
+on:
+  push:
+    branches: [v1.4.1]
+    paths:
+      - 'compose*.yaml'
+      - '.env.example'
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'deploy/docker/**'
+      - 'tests/dev7/**'
+      - 'tests/dev6/fixtures.php'
+      - 'tests/dev3/dashboard-http.sh'
+      - 'src/**'
+      - 'public/**'
+      - 'templates/**'
+      - 'scripts/**'
+      - 'database/**'
+      - 'VERSION'
+      - '.github/workflows/v141-dev7-compose.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        web: [apache2, nginx]
+        db: [mariadb, postgresql]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose deployment, recreation, backup and restore
+        run: bash tests/dev7/compose-stack.sh ${{ matrix.web }} ${{ matrix.db }}

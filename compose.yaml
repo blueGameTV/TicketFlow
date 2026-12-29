@@ -1,0 +1,62 @@
+# Selected overlays are set by deploy/docker/setup.sh in the local .env.
+x-app: &app
+  image: ticketflow:1.4.1-dev.7-${TF_APP_TARGET:?Run deploy/docker/setup.sh}
+  user: "33:33"
+  init: true
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  environment:
+    TF_DB_ENGINE: ${TF_DB_ENGINE:?Run deploy/docker/setup.sh}
+    TF_DB_HOST: db
+    TF_DB_NAME: ticketflow
+    TF_DB_USER: ticketflow_user
+    TF_BASE_URL: ${TF_BASE_URL:?Run deploy/docker/setup.sh}
+    TF_TIMEZONE: ${TF_TIMEZONE:-Europe/Paris}
+    TF_MAIL_TRANSPORT: ${TF_MAIL_TRANSPORT:-log}
+  secrets:
+    - ticketflow_db_password
+    - ticketflow_mfa_key
+  volumes:
+    - app_data:/var/www/ticketflow/storage
+  networks: [frontend, backend]
+services:
+  app:
+    <<: *app
+    build:
+      context: .
+      target: ${TF_APP_TARGET:?Run deploy/docker/setup.sh}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s
+  worker:
+    <<: *app
+    # The same immutable image as app; no separate build or public port.
+    pull_policy: never
+    command: ["bash", "/var/www/ticketflow/scripts/docker-worker.sh"]
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+      db:
+        condition: service_healthy
+networks:
+  frontend:
+  backend:
+    internal: true
+volumes:
+  app_data:
+  db_data:
+secrets:
+  ticketflow_db_password:
+    file: ./.ticketflow-secrets/ticketflow_db_password
+  ticketflow_db_admin:
+    file: ./.ticketflow-secrets/ticketflow_db_admin
+  ticketflow_mfa_key:
+    file: ./.ticketflow-secrets/ticketflow_mfa_key

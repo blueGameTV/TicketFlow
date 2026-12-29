@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 umask 007
 cd /var/www/ticketflow
-php /usr/local/lib/ticketflow-check-config.php
+php /usr/local/lib/ticketflow-check-config.php >&2
 case "${1:-}" in
   apache)
     export APACHE_CONFDIR=/etc/apache2

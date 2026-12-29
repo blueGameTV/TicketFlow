@@ -1,0 +1,25 @@
+services:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    networks: [backend]
+    environment:
+      MARIADB_DATABASE: ticketflow
+      MARIADB_USER: ticketflow_user
+      MARIADB_PASSWORD_FILE: /run/secrets/ticketflow_db_password
+      MARIADB_ROOT_PASSWORD_FILE: /run/secrets/ticketflow_db_admin
+    secrets:
+      - ticketflow_db_password
+      - ticketflow_db_admin
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ./database/migrations/v130_dev6_password_recovery.sql:/docker-entrypoint-initdb.d/20-recovery.sql:ro
+      - ./database/migrations/v140_dev11_ticket_presence.sql:/docker-entrypoint-initdb.d/30-presence.sql:ro
+      - ./deploy/docker/init/mariadb-mfa.sql:/docker-entrypoint-initdb.d/40-mfa.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized && mariadb-admin ping --protocol=tcp -h 127.0.0.1 --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 15s

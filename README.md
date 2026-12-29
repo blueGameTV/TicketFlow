@@ -60,6 +60,8 @@ La **MFA** est une seconde vérification lors de la connexion : après le mot de
 
 # Installer TicketFlow
 
+> **Branche de développement v1.4.1 — DEV7 :** Docker Compose est désormais proposé en complément de l'installation native. Choisissez indépendamment Apache2/Nginx et MariaDB/PostgreSQL. Voir la [recette DEV7 Docker Compose](docs/v1.4.1/INSTALLATION-DEV7.md). Les instructions stables 1.4.0 ci-dessous restent inchangées.
+
 ## Pour commencer : ce qu'il vous faut
 
 **Vous n'avez pas besoin de connaître Git, PHP ou MariaDB pour suivre l'assistant.** Prévoyez :
