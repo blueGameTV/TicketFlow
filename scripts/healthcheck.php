@@ -21,8 +21,8 @@ $versionFile = $root . '/VERSION';
 $version = is_file($versionFile) ? trim((string) file_get_contents($versionFile)) : 'inconnue';
 result('[INFO]', 'TicketFlow - diagnostic v' . $version);
 
-if (PHP_VERSION_ID < 80100) {
-    $errors[] = 'PHP 8.1 minimum est requis. Version détectée : ' . PHP_VERSION;
+if (PHP_VERSION_ID < 80300) {
+    $errors[] = 'PHP 8.3 minimum est requis. Version détectée : ' . PHP_VERSION;
 } else {
     $success[] = 'PHP ' . PHP_VERSION;
 }
@@ -44,7 +44,7 @@ function iniBytes(string $value): int
     };
 }
 
-foreach (['pdo', 'mbstring', 'fileinfo', 'zip'] as $extension) {
+foreach (['pdo', 'mbstring', 'fileinfo', 'zip', 'sodium', 'xml', 'curl', 'posix'] as $extension) {
     if (!extension_loaded($extension)) {
         $errors[] = 'Extension PHP manquante : ' . $extension;
     } else {

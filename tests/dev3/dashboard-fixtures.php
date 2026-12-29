@@ -13,6 +13,10 @@ $config['database'] = match ($engine) {
     'mariadb' => ['engine'=>'mariadb','host'=>'mariadb','port'=>3306,'name'=>'ticketflow','user'=>'ticketflow_test','password'=>'dev2-test-only','charset'=>'utf8mb4'],
     default => throw new RuntimeException('Unknown test engine'),
 };
+// The DEV5 native package test runs its database in the same disposable container.
+if (getenv('TF_DEV5_LOCAL_DB') === '1') {
+    $config['database']['host'] = '127.0.0.1';
+}
 $pdo = (new \App\Database\Database($config['database']))->pdo();
 if ((int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn() !== 0) {
     throw new RuntimeException('Expected an empty test database.');

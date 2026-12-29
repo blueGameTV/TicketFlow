@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 — installateur de recette DEV4 (Apache2 ou Nginx / MariaDB ou PostgreSQL).
+# TicketFlow V1.4.1 — installateur de recette DEV5 (Debian 13, Ubuntu 24.04/26.04 LTS).
 # La branche de test est explicitement isolée de main ; ne pas utiliser en production.
 set -Eeuo pipefail
 
@@ -7,11 +7,11 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.1-dev.4"
+INSTALLER_BUILD="1.4.1-dev.5"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
 WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
 if [[ -z "$WEB_ENGINE" ]]; then
-  if [[ "${1:-}" != "--source-info" && -t 0 && -t 1 ]]; then
+  if [[ "${1:-}" != "--source-info" && "${1:-}" != "--platform-info" && -t 0 && -t 1 ]]; then
     printf '\n  Choisissez le serveur web :\n  1. Apache2 (par défaut)\n  2. Nginx / PHP-FPM\n'
     read -r -p '  Votre choix [1/2] : ' web_choice
     case "$web_choice" in
@@ -24,13 +24,13 @@ if [[ -z "$WEB_ENGINE" ]]; then
   fi
 fi
 case "$WEB_ENGINE" in
-  apache2|apache) WEB_ENGINE=apache2; WEB_LABEL=Apache2; WEB_PACKAGES=(apache2 libapache2-mod-php); WEB_COMMAND=apache2ctl; WEB_SAPI=apache2 ;;
-  nginx) WEB_LABEL="Nginx / PHP-FPM"; WEB_PACKAGES=(nginx php-fpm); WEB_COMMAND=nginx; WEB_SAPI=fpm ;;
+  apache2|apache) WEB_ENGINE=apache2; WEB_LABEL=Apache2; WEB_PACKAGES=(apache2); WEB_COMMAND=apache2ctl; WEB_SAPI=apache2 ;;
+  nginx) WEB_LABEL="Nginx / PHP-FPM"; WEB_PACKAGES=(nginx); WEB_COMMAND=nginx; WEB_SAPI=fpm ;;
   *) printf '%s\n' 'Serveur web non pris en charge.' >&2; exit 1 ;;
 esac
 DB_ENGINE="${TICKETFLOW_DB_ENGINE:-}"
 if [[ -z "$DB_ENGINE" ]]; then
-  if [[ "${1:-}" != "--source-info" && -t 0 && -t 1 ]]; then
+  if [[ "${1:-}" != "--source-info" && "${1:-}" != "--platform-info" && -t 0 && -t 1 ]]; then
     printf '\n  Choisissez le moteur de base de données :\n  1. MariaDB (par défaut)\n  2. PostgreSQL\n'
     read -r -p '  Votre choix [1/2] : ' db_choice
     case "$db_choice" in
@@ -56,15 +56,15 @@ if [[ "$DB_ENGINE" == "postgresql" ]]; then
   DB_PORT=5432
   DB_DRIVER=pgsql
   DB_SERVICE=postgresql
-  DB_PACKAGES=(postgresql postgresql-client postgresql-contrib php-pgsql)
+  DB_PACKAGES=(postgresql postgresql-client postgresql-contrib)
   DB_COMMAND=psql
 else
   DB_LABEL=MariaDB
   DB_PORT=3306
   DB_DRIVER=mysql
   DB_SERVICE=mariadb
-  DB_PACKAGES=(mariadb-server mariadb-client php-mysql)
-  DB_COMMAND=mysql
+  DB_PACKAGES=(mariadb-server mariadb-client)
+  DB_COMMAND=mariadb
 fi
 ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$BRANCH"
 
@@ -73,8 +73,32 @@ if [[ "${1:-}" == "--source-info" ]]; then
   printf 'branch=%s\nversion=%s\nengine=%s\nweb=%s\narchive=%s\n' "$BRANCH" "$INSTALLER_BUILD" "$DB_ENGINE" "$WEB_ENGINE" "$ARCHIVE_URL"
   exit 0
 fi
+# A single package plan is shared by the installer and platform qualification tests.
+select_platform() {
+  [[ -r /etc/os-release ]] || { echo "Distribution Linux non identifiée." >&2; return 1; }
+  . /etc/os-release
+  case "${ID:-}:${VERSION_ID:-}" in
+    debian:13) PHP_SERIES=8.4 ;;
+    ubuntu:24.04) PHP_SERIES=8.3 ;;
+    ubuntu:26.04) PHP_SERIES=8.5 ;;
+    *) printf 'Distribution non qualifiée : %s %s. Utilisez Debian 13, Ubuntu 24.04 LTS ou Ubuntu 26.04 LTS.\n' "${ID:-?}" "${VERSION_ID:-?}" >&2; return 1 ;;
+  esac
+  OS_ID="$ID"; OS_VERSION="$VERSION_ID"
+  if [[ "$WEB_ENGINE" == nginx ]]; then
+    WEB_PACKAGES+=("php${PHP_SERIES}-fpm")
+  else
+    WEB_PACKAGES+=("libapache2-mod-php${PHP_SERIES}")
+  fi
+  PHP_PACKAGES=("php${PHP_SERIES}-cli" "php${PHP_SERIES}-mbstring" "php${PHP_SERIES}-xml" "php${PHP_SERIES}-zip" "php${PHP_SERIES}-curl" "php${PHP_SERIES}-${DB_DRIVER}")
+  PACKAGES=(curl tar openssl ca-certificates cron "${DB_PACKAGES[@]}" "${WEB_PACKAGES[@]}" "${PHP_PACKAGES[@]}")
+}
+if [[ "${1:-}" == "--platform-info" && $# == 1 ]]; then
+  select_platform || exit 1
+  printf 'os=%s\nos_version=%s\nphp=%s\nweb=%s\nengine=%s\npackages=%s\n' "$OS_ID" "$OS_VERSION" "$PHP_SERIES" "$WEB_ENGINE" "$DB_ENGINE" "${PACKAGES[*]}"
+  exit 0
+fi
 if [[ $# -ne 0 ]]; then
-  printf '%s\n' 'Argument invalide. Utilisez --source-info ou lancez sans argument.' >&2
+  printf '%s\n' 'Argument invalide. Utilisez --source-info, --platform-info ou lancez sans argument.' >&2
   exit 1
 fi
 if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
@@ -144,10 +168,12 @@ say "Vérification de la machine"
 [[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; la mise à jour de recette sera traitée en DEV9."
 [[ "$APP_DIR" =~ ^/[a-zA-Z0-9_./-]+$ && "$APP_DIR" != *..* && "$APP_DIR" != / ]] || fail "Chemin d'installation invalide."
 command -v apt-get >/dev/null 2>&1 || fail "Debian ou Ubuntu avec apt-get est requis."
-command -v systemctl >/dev/null 2>&1 || fail "Le système doit utiliser systemd."
-[[ -f /etc/os-release ]] || fail "Distribution Linux non identifiée."
-. /etc/os-release
-case "$ID" in debian|ubuntu) ;; *) fail "Distribution non prise en charge : $ID." ;; esac
+command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]] || fail "Le système natif doit utiliser systemd."
+select_platform || fail "Distribution non qualifiée pour cette recette."
+if command -v php >/dev/null 2>&1; then
+  [[ "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')" == "$PHP_SERIES" ]] || fail "Une autre version PHP est déjà configurée. Utilisez un serveur vierge ; aucune alternative PHP ne sera modifiée."
+fi
+ok "Distribution $OS_ID $OS_VERSION — PHP $PHP_SERIES."
 # Do not take over a pre-existing server or site.
 if [[ "$WEB_ENGINE" == nginx ]]; then
   if systemctl is-active --quiet apache2 || command -v apache2ctl >/dev/null 2>&1; then
@@ -188,14 +214,13 @@ fi
 
 say "Préparation des composants nécessaires"
 run_quiet "Informations des paquets actualisées" apt-get update -qq
-run_quiet "Composants système installés" apt-get install -y -qq \
-  curl tar openssl ca-certificates cron "${DB_PACKAGES[@]}" "${WEB_PACKAGES[@]}" \
-  php-cli php-mbstring php-xml php-zip php-curl
+run_quiet "Disponibilité des paquets vérifiée" apt-get -s install "${PACKAGES[@]}"
+run_quiet "Composants système installés" apt-get install -y -qq "${PACKAGES[@]}"
 for cmd in php curl tar "$DB_COMMAND" openssl "$WEB_COMMAND" systemctl; do
   command -v "$cmd" >/dev/null 2>&1 || fail "Composant manquant : $cmd."
 done
-if ! php -r 'if (PHP_VERSION_ID < 80400 || !extension_loaded("pdo_" . $argv[1]) || !extension_loaded("mbstring") || !extension_loaded("sodium")) exit(1);' "$DB_DRIVER" >>"$LOG_FILE" 2>&1; then
-  fail "PHP 8.4+ indisponible sur ce système. Utilisez Debian 13 (Trixie) ou une distribution avec PHP 8.4 et les extensions PDO du moteur choisi, mbstring et sodium."
+if ! php -r 'if (PHP_VERSION_ID < 80300 || PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION !== $argv[1]) exit(1); foreach (["pdo","pdo_".$argv[2],"mbstring","sodium","fileinfo","zip","xml","curl","posix"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR,"Extension manquante : $e\n"); exit(1); } }' "$PHP_SERIES" "$DB_DRIVER" >>"$LOG_FILE" 2>&1; then
+  fail "PHP $PHP_SERIES ou ses extensions ne sont pas disponibles ; voir le journal. Aucun dépôt tiers ne sera ajouté."
 fi
 PHP_VERSION_SHORT="$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')"
 if [[ "$WEB_ENGINE" == nginx ]]; then
@@ -214,12 +239,12 @@ if [[ "$DB_ENGINE" == "postgresql" ]]; then
   [[ "$(pg_admin -Atqc "SELECT COUNT(*) FROM pg_database WHERE datname='$DB_NAME'")" == 0 ]] || fail "La base TicketFlow existe déjà ; aucune donnée existante ne sera remplacée."
   [[ "$(pg_admin -Atqc "SELECT COUNT(*) FROM pg_roles WHERE rolname='$DB_USER'")" == 0 ]] || fail "Le compte PostgreSQL existe déjà ; aucun identifiant ne sera remplacé."
 else
-mysql --protocol=socket -uroot -N -B -e "SELECT 1" >>"$LOG_FILE" 2>&1 \
+mariadb --protocol=socket -uroot -N -B -e "SELECT 1" >>"$LOG_FILE" 2>&1 \
   || fail "Connexion administrative locale à MariaDB indisponible."
-if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
+if [[ "$(mariadb --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='ticketflow'")" != "0" ]]; then
   fail "La base TicketFlow existe déjà ; aucune donnée existante ne sera remplacée."
 fi
-if [[ "$(mysql --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE User='ticketflow_user' AND Host='localhost'")" != "0" ]]; then
+if [[ "$(mariadb --protocol=socket -uroot -N -B -e "SELECT COUNT(*) FROM mysql.user WHERE User='ticketflow_user' AND Host='localhost'")" != "0" ]]; then
   fail "Le compte SQL local ticketflow_user existe déjà ; aucun identifiant ne sera remplacé."
 fi
 fi
@@ -246,7 +271,7 @@ tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_FILE" \
   || fail "L'archive ne contient pas les fichiers attendus."
 [[ "$(tr -d '[:space:]' < "$APP_DIR/VERSION")" == "$INSTALLER_BUILD" ]] \
   || fail "La version téléchargée ne correspond pas à la recette $INSTALLER_BUILD."
-printf 'archive=github-codeload\nbranch=%s\nweb=%s\n' "$BRANCH" "$WEB_ENGINE" > "$APP_DIR/.ticketflow-source"
+printf 'archive=github-codeload\nbranch=%s\nweb=%s\nos=%s\nos_version=%s\nphp=%s\n' "$BRANCH" "$WEB_ENGINE" "$OS_ID" "$OS_VERSION" "$PHP_SERIES" > "$APP_DIR/.ticketflow-source"
 chmod 600 "$APP_DIR/.ticketflow-source"
 rm -rf -- "$TMP_DIR"
 ok "TicketFlow $INSTALLER_BUILD a été récupéré depuis $BRANCH sans Git."
@@ -265,24 +290,24 @@ SQL
   PGPASSWORD="$DB_PASSWORD" psql -X -h 127.0.0.1 -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 < "$APP_DIR/database/postgresql/schema.sql" >>"$LOG_FILE" 2>&1 \
     || fail "Impossible d'initialiser le schéma PostgreSQL."
 else
-mysql --protocol=socket -uroot >>"$LOG_FILE" 2>&1 <<SQL
+mariadb --protocol=socket -uroot >>"$LOG_FILE" 2>&1 <<SQL
 CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost';
 FLUSH PRIVILEGES;
 SQL
 
-if ! mysql -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='roles'" | grep -qx '1'; then
-  mysql --protocol=socket -uroot "$DB_NAME" < "$APP_DIR/database/schema.sql" >>"$LOG_FILE" 2>&1
+if ! mariadb -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='roles'" | grep -qx '1'; then
+  mariadb --protocol=socket -uroot "$DB_NAME" < "$APP_DIR/database/schema.sql" >>"$LOG_FILE" 2>&1
 fi
 # Le schéma initial ne contient pas encore la table de récupération ajoutée en v1.3.0
 # La migration est idempotente (CREATE TABLE IF NOT EXISTS).
 MIGRATION_FILE="$APP_DIR/database/migrations/v130_dev6_password_recovery.sql"
 if [[ -s "$MIGRATION_FILE" ]]; then
   [[ -s "$MIGRATION_FILE" ]] || fail "Fichier de migration v1.3.1 absent ou vide : $MIGRATION_FILE"
-  mysql --protocol=socket -uroot "$DB_NAME" < "$MIGRATION_FILE" >>"$LOG_FILE" 2>&1 \
+  mariadb --protocol=socket -uroot "$DB_NAME" < "$MIGRATION_FILE" >>"$LOG_FILE" 2>&1 \
     || fail "Impossible d'appliquer la migration v1.3.1."
-  TABLE_PRESENT="$(mysql -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='password_recovery_requests'")"
+  TABLE_PRESENT="$(mariadb -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='password_recovery_requests'")"
   [[ "$TABLE_PRESENT" == "1" ]] || fail "Table password_recovery_requests absente après migration."
   ok "Migration de récupération appliquée."
 fi
@@ -347,7 +372,7 @@ else
 php "$APP_DIR/scripts/mfa-migrate.php" >>"$LOG_FILE" 2>&1 || fail "Création des tables TOTP impossible."
 PRESENCE_SQL="$APP_DIR/database/migrations/v140_dev11_ticket_presence.sql"
 [[ -s "$PRESENCE_SQL" ]] || fail "Migration de présence manquante."
-mysql --protocol=socket -uroot "$DB_NAME" < "$PRESENCE_SQL" >>"$LOG_FILE" 2>&1 || fail "Migration Ticket Presence impossible."
+mariadb --protocol=socket -uroot "$DB_NAME" < "$PRESENCE_SQL" >>"$LOG_FILE" 2>&1 || fail "Migration Ticket Presence impossible."
 ok "Migrations MFA et Ticket Presence appliquées."
 fi
 
@@ -380,23 +405,7 @@ if [[ "$WEB_ENGINE" == nginx ]]; then
   ok "Nginx pointe maintenant vers TicketFlow."
 else
 printf "\n  Préparation d’Apache…\n"
-cat > "/etc/apache2/sites-available/$APACHE_SITE" <<APACHE
-<VirtualHost *:80>
-    ServerName ${SERVER_NAME}
-    DocumentRoot ${APP_DIR}/public
-    RedirectMatch 302 ^/ticketflow/?$ /
-
-    <Directory ${APP_DIR}/public>
-        Options -Indexes +FollowSymLinks
-        AllowOverride All
-        Require all granted
-        DirectoryIndex index.php
-    </Directory>
-
-    ErrorLog /var/log/apache2/ticketflow-error.log
-    CustomLog /var/log/apache2/ticketflow-access.log combined
-</VirtualHost>
-APACHE
+bash "$APP_DIR/deploy/apache/render-config.sh" "$APP_DIR" "$SERVER_NAME" > "/etc/apache2/sites-available/$APACHE_SITE"
 
 cat > /etc/apache2/conf-available/ticketflow-servername.conf <<APACHEGLOBAL
 ServerName ${SERVER_NAME}
@@ -450,6 +459,7 @@ paint '1;32' '  ✓ INSTALLATION DE TICKETFLOW TERMINÉE'
 printf '\n'
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Version      : %s\n' "$(cat "$APP_DIR/VERSION")"
+printf '  Système      : %s %s (PHP %s)\n' "$OS_ID" "$OS_VERSION" "$PHP_SERIES"
 printf '  Serveur web  : %s\n' "$WEB_LABEL"
 printf '  Base SQL     : %s\n' "$DB_LABEL"
 printf '  Application  : %s/login.php\n' "$BASE_URL"
