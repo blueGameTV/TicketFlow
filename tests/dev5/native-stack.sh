@@ -51,18 +51,36 @@ chmod 750 config
 chmod 640 config/config.php config/mfa.key
 chown -R www-data:www-data storage
 chmod 770 storage storage/logs storage/uploads storage/cache storage/sessions
+printf 'upload_max_filesize = 10M\npost_max_size = 64M\n' > "/etc/php/$series/cli/conf.d/99-ticketflow.ini"
 php scripts/healthcheck.php
+web_pid=""; fpm_pid=""
+stop_web() {
+  if [[ -n "$web_pid" ]]; then kill -TERM "$web_pid" 2>/dev/null || true; wait "$web_pid" || true; web_pid=""; fi
+  if [[ -n "$fpm_pid" ]]; then kill -TERM "$fpm_pid" 2>/dev/null || true; wait "$fpm_pid" || true; fpm_pid=""; fi
+}
+start_web() {
+  if [[ "$TICKETFLOW_WEB_SERVER" == nginx ]]; then
+    mkdir -p /run/php
+    "php-fpm$series" -F -y "/etc/php/$series/fpm/php-fpm.conf" &
+    fpm_pid=$!
+    for i in {1..100}; do [[ ! -S "$socket" ]] || break; sleep 0.1; done
+    [[ -S "$socket" ]] && kill -0 "$fpm_pid"
+    nginx -g 'daemon off;' &
+    web_pid=$!
+  else
+    # Source the distro variables and exec the server in the foreground so the
+    # CI test shell owns/reaps its PID (containers have no systemd).
+    ( . /etc/apache2/envvars; mkdir -p "$APACHE_RUN_DIR" "$APACHE_LOCK_DIR" "$APACHE_LOG_DIR"; exec apache2 -DFOREGROUND ) &
+    web_pid=$!
+  fi
+}
 if [[ "$TICKETFLOW_WEB_SERVER" == nginx ]]; then
   printf 'cgi.fix_pathinfo = 0\nupload_max_filesize = 10M\npost_max_size = 64M\n' > "/etc/php/$series/fpm/conf.d/99-ticketflow.ini"
-  service "php$series-fpm" start
   socket="/run/php/php$series-fpm.sock"
-  [[ -S "$socket" ]]
   bash deploy/nginx/render-config.sh "$app" localhost "$socket" 80 > /etc/nginx/sites-available/ticketflow.conf
   rm -f /etc/nginx/sites-enabled/default
   ln -s /etc/nginx/sites-available/ticketflow.conf /etc/nginx/sites-enabled/ticketflow.conf
   nginx -t
-  service nginx start
-  service nginx reload
 else
   printf 'upload_max_filesize = 10M\npost_max_size = 64M\n' > "/etc/php/$series/apache2/conf.d/99-ticketflow.ini"
   bash deploy/apache/render-config.sh "$app" localhost > /etc/apache2/sites-available/ticketflow.conf
@@ -72,16 +90,16 @@ else
   a2dissite 000-default
   a2ensite ticketflow
   apache2ctl configtest
-  service apache2 start
-  service apache2 reload
 fi
 base=http://127.0.0.1
 cleanup() {
+  stop_web
   for log in /var/log/nginx/ticketflow-error.log /var/log/apache2/ticketflow-error.log storage/logs/php-error.log; do
     [[ ! -f "$log" ]] || tail -n 40 "$log"
   done
 }
 trap cleanup EXIT
+start_web
 curl --retry 5 --retry-connrefused --retry-delay 1 -fsS "$base/login.php" -o /tmp/ticketflow-login.html
 grep -q 'tf-login17-page' /tmp/ticketflow-login.html
 curl -fsS "$base/assets/css/app.css" -o /tmp/ticketflow-css
@@ -91,9 +109,9 @@ for route in /config/config.php /storage/uploads/secret /database/postgresql/sch
   [[ "$code" == 403 || "$code" == 404 ]] || { echo "Unexpected access $route: $code"; exit 1; }
 done
 TF_DASHBOARD_BASE_URL="$base" bash tests/dev3/dashboard-http.sh
-# Validate restart of actual package-managed processes (not systemd).
-if [[ "$TICKETFLOW_WEB_SERVER" == nginx ]]; then service "php$series-fpm" restart; fi
-service "$TICKETFLOW_WEB_SERVER" restart
+# Stop and restart the actual distro web/FPM binaries, with child PIDs reaped.
+stop_web
+start_web
 curl --retry 5 --retry-connrefused --retry-delay 1 -fsS "$base/login.php" -o /tmp/ticketflow-restart.html
 grep -q 'tf-login17-page' /tmp/ticketflow-restart.html
 echo "[OK] Native package stack and restart: $TICKETFLOW_WEB_SERVER / $TICKETFLOW_DB_ENGINE / PHP $series"
