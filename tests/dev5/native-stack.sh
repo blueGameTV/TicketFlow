@@ -70,7 +70,7 @@ start_web() {
   else
     # Source the distro variables and exec the server in the foreground so the
     # CI test shell owns/reaps its PID (containers have no systemd).
-    ( . /etc/apache2/envvars; mkdir -p "$APACHE_RUN_DIR" "$APACHE_LOCK_DIR" "$APACHE_LOG_DIR"; exec apache2 -DFOREGROUND ) &
+    ( set +u; export APACHE_CONFDIR=/etc/apache2; . /etc/apache2/envvars; set -u; mkdir -p "$APACHE_RUN_DIR" "$APACHE_LOCK_DIR" "$APACHE_LOG_DIR"; exec apache2 -DFOREGROUND ) &
     web_pid=$!
   fi
 }
