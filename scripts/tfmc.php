@@ -63,8 +63,12 @@ function tf_infra(string $root): array {
     }
     $engine='inconnu';
     try {
-        $config=require $root.'/config/config.php';
-        $engine=\App\Database\Database::engine($config['database']??[]);
+        if (is_file($root.'/config/config.php')) {
+            $config=require $root.'/config/config.php';
+            if (is_array($config) && isset($config['database']) && is_array($config['database'])) {
+                $engine=\App\Database\Database::engine($config['database']);
+            }
+        }
     } catch (Throwable) {}
     return ['deployment'=>$docker?'Docker Compose':'Natif','docker'=>$docker,'os'=>$os,'web'=>$web,'db'=>$engine,
         'db_label'=>match($engine){'postgresql'=>'PostgreSQL','mariadb'=>'MariaDB',default=>'SQL'},
@@ -313,19 +317,19 @@ function tf_dashboard(string $root): void {
 
     $infra=tf_infra($root);
     tf_section('SYSTÈME');
-    echo tf_pair('Version', 'TicketFlow v'.$version), PHP_EOL;
     echo tf_pair('Hôte', gethostname() ?: 'inconnu'), PHP_EOL;
     echo tf_pair('Système', $infra['os']), PHP_EOL;
+    echo tf_pair('Version', 'TicketFlow v'.$version), PHP_EOL;
     echo tf_pair('Déploiement', $infra['deployment']), PHP_EOL;
-    echo tf_pair('Serveur web', $infra['web_label']), PHP_EOL;
-    echo tf_pair('PHP', PHP_VERSION), PHP_EOL;
     echo tf_pair('Mémoire RAM', $memory), PHP_EOL;
-    echo tf_pair('Stockage /', $disk), PHP_EOL;
+    echo tf_pair('Stockage', $disk), PHP_EOL;
     $ips = tf_ips();
     if (!$ips) echo tf_pair('IPv4', 'non détectée'), PHP_EOL;
     else foreach ($ips as $i => $ip) echo tf_pair($i === 0 ? 'IPv4' : '', $ip), PHP_EOL;
 
     tf_section('APPLICATION');
+    echo tf_pair('Serveur web', $infra['web_label']), PHP_EOL;
+    echo tf_pair('PHP', PHP_VERSION), PHP_EOL;
     try {
         if (!is_file($root.'/config/config.php')) throw new RuntimeException('Configuration manquante');
         $pdo = tf_db($root);
@@ -347,7 +351,7 @@ function tf_dashboard(string $root): void {
         [3,'Utilisateurs',4,'Sessions (gestion)'],
         [5,'Maintenance',6,'Configuration'],
         [7,'Audit de sécurité',8,'Terminal administrateur'],
-        [9,'Actualiser',0,'Terminal root'],
+        [9,'Actualiser',0,'Déconnexion'],
     ];
     foreach ($entries as [$lNo,$lLabel,$rNo,$rLabel]) {
         $left = sprintf('  %d) %s', $lNo, $lLabel);
@@ -380,7 +384,7 @@ try {
             tf_dashboard($root);
             $choice=tf_read('TFMC > Choix [0-10] : ');
             if(feof(STDIN))break;
-            if($choice==='0') { tf_shell(); continue; } // TF_V140_SERVICES_UI_FIX1
+            if($choice==='0') { tf_out('Déconnexion de TFMC.'); exit(42); }
             if($choice==='9') continue;
             if($choice==='10') { tf_update($root,['status']); tf_out('Pour une sauvegarde native : tfmc update backup ; Docker : sur l’hôte.'); tf_read("\nEntrée pour revenir au menu… " ); continue; }
             if($choice==='8') { tf_shell(); continue; }
@@ -399,6 +403,6 @@ try {
             else tf_run(...[...$args,$root]);
             tf_read("\nEntrée pour revenir au menu… ");
         }
-        tf_out('TFMC fermé. Retour au shell.');
+        tf_out('TFMC fermé.');
     } else tf_run($cmd,$sub,$arg,$root);
 } catch(Throwable $e){tf_abort('Opération impossible. Vérifiez le diagnostic local sans partager de secrets.');}

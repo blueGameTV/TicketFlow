@@ -1,2 +1,6 @@
 #!/bin/sh
-exec /usr/bin/php /var/www/ticketflow/scripts/tfmc.php "$@"
+# A Docker exec session owns its console; logout ends only this exec process.
+rc=0
+/usr/bin/php /var/www/ticketflow/scripts/tfmc.php "$@" || rc=$?
+[ "$rc" -ne 42 ] || exit 0
+exit "$rc"

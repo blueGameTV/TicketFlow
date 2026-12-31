@@ -52,6 +52,8 @@ Le gestionnaire refuse les modifications Git locales, vérifie la version active
 | Services | `tfmc services` | `docker compose ps` |
 | Journaux | `tfmc logs` | `docker compose logs -f` |
 
+Pour fermer la session root native avec l’option 0, utiliser `tfmc` dans un shell Bash root de connexion (fonction installée dans `/etc/profile.d/ticketflow-tfmc.sh`). Dans une session déjà ouverte, exécuter `source /etc/profile.d/ticketflow-tfmc.sh` avant `tfmc`. Autre possibilité : `exec /usr/local/bin/tfmc` remplace directement le shell courant. L’option 8 reste le terminal administrateur. Dans Docker, l’option 0 ferme uniquement la session `docker compose exec`, sans arrêter le conteneur.
+
 TFMC affiche le système, le mode de déploiement, le serveur web, PHP, le moteur SQL, les compteurs et la maintenance. Les opérations existantes utilisateurs/sessions/configuration sont préservées. Dans Docker, les commandes d'administration du moteur Docker restent sur l'hôte : aucun montage du socket Docker dans le conteneur. Les journaux peuvent contenir des informations sensibles ; ne pas les publier sans les vérifier.
 
 ## English
@@ -84,5 +86,7 @@ docker compose ps
 The updater validates the current deployment and clean Git state, stops writers, backs up SQL/storage/MFA key, advances Git, builds versioned images, validates the schema and restarts the stack. It retains .env, secrets and persistent volumes; failure attempts to restart the previous commit and images. Backups are sensitive and stored in .ticketflow-backups. Never use down -v or regenerate secrets. The existing restore procedure requires a fresh project with the same version/engine as the backup.
 
 ### TFMC
+
+Option 0 closes the invoking native root login shell when using the installed Bash profile function (source `/etc/profile.d/ticketflow-tfmc.sh` in an existing root session); alternatively use `exec /usr/local/bin/tfmc`. In Docker it closes only the exec session. Option 8 remains the administrator shell.
 
 Run tfmc, tfmc status, tfmc doctor, tfmc services or tfmc logs as root on native systems. In Docker use docker compose exec -u 0:33 app tfmc followed by the command. Manage containers and view Compose logs from the host, not from inside the container. SQL engine and web server are detected independently. No passwords or MFA keys are displayed.

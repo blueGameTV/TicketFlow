@@ -59,6 +59,8 @@ WRAPPER
 chown root:root /usr/local/bin/tfmc
 chmod 755 /usr/local/bin/tfmc
 ok "Commande sudo tfmc installée."
+# Bash root login shells use the session-aware function; no forced login shell change.
+install -o root -g root -m 644 "$APP_DIR/scripts/tfmc-session.sh" /etc/profile.d/ticketflow-tfmc.sh
 
 WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
 if [[ -z "$WEB_ENGINE" && -f "$APP_DIR/.ticketflow-source" ]]; then

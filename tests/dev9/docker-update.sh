@@ -34,6 +34,10 @@ docker compose exec -T -u 0:33 app tfmc status | tee "$tmp/status"
 grep -F 'Déploiement : Docker Compose' "$tmp/status"
 if [[ "$db" == postgresql ]]; then grep -F 'Moteur SQL : PostgreSQL' "$tmp/status"; else grep -F 'Moteur SQL : MariaDB' "$tmp/status"; fi
 if [[ "$web" == nginx ]]; then grep -F 'Serveur web : Nginx / PHP-FPM' "$tmp/status"; else grep -F 'Serveur web : Apache2' "$tmp/status"; fi
+printf '0\n' | NO_COLOR=1 TERM=dumb timeout 30 script -qec 'docker compose exec -e NO_COLOR=1 -e TERM=dumb -u 0:33 app tfmc' /dev/null > "$tmp/menu"
+db_label=MariaDB; [[ "$db" != postgresql ]] || db_label=PostgreSQL
+web_label=Apache2; [[ "$web" != nginx ]] || web_label='Nginx / PHP-FPM'
+bash "$root/tests/dev9/tfmc-menu.sh" "$tmp/menu" "$db_label" "$web_label"
 docker compose exec -T -u 0:33 app tfmc doctor
 docker compose exec -T -u 0:33 app tfmc users list | grep -q ciadmin
 docker compose exec -T -u 0:33 app tfmc update status

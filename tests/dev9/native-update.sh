@@ -45,6 +45,13 @@ php "$legacy/scripts/tfmc.php" status | tee "$tmp/status"
 grep -F 'Déploiement : Natif' "$tmp/status"
 if [[ "$TICKETFLOW_DB_ENGINE" == postgresql ]]; then grep -F 'Moteur SQL : PostgreSQL' "$tmp/status"; else grep -F 'Moteur SQL : MariaDB' "$tmp/status"; fi
 if [[ "$TICKETFLOW_WEB_SERVER" == nginx ]]; then grep -F 'Serveur web : Nginx / PHP-FPM' "$tmp/status"; else grep -F 'Serveur web : Apache2' "$tmp/status"; fi
+# A real pseudo-terminal exercises option 0 and the root Bash session function.
+printf '#!/bin/sh\nexec php "%s/scripts/tfmc.php" "$@"\n' "$legacy" > /usr/local/bin/tfmc
+chmod 755 /usr/local/bin/tfmc
+printf '0\n' | NO_COLOR=1 TERM=dumb timeout 30 script -qec "bash --noprofile --norc -ic 'source \"$legacy/scripts/tfmc-session.sh\"; tfmc; echo SHELL_STILL_OPEN'" /dev/null > "$tmp/menu"
+db_label=MariaDB; [[ "$TICKETFLOW_DB_ENGINE" != postgresql ]] || db_label=PostgreSQL
+web_label=Apache2; [[ "$TICKETFLOW_WEB_SERVER" != nginx ]] || web_label='Nginx / PHP-FPM'
+bash "$root/tests/dev9/tfmc-menu.sh" "$tmp/menu" "$db_label" "$web_label"
 php "$legacy/scripts/tfmc.php" doctor
 php "$legacy/scripts/tfmc.php" users list | grep -q ciadmin
 php "$legacy/scripts/tfmc.php" config show

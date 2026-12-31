@@ -184,5 +184,8 @@ if ! "$offline"; then
   curl -fsS --max-time 10 -H "Host: $server" http://127.0.0.1/login.php -o "$work/login.html"
   grep -q 'tf-login17-page' "$work/login.html"
 fi
+if ! "$offline"; then
+  install -o root -g root -m 644 "$APP_DIR/scripts/tfmc-session.sh" /etc/profile.d/ticketflow-tfmc.sh
+fi
 success=true
 say "TicketFlow $old → $TARGET ; sauvegarde : $backup"
