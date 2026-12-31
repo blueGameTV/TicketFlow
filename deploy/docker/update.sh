@@ -54,7 +54,7 @@ finish(){
  if ! "$success" && "$stopped"; then
   echo "[WARN] Retour à la version précédente."
   docker compose stop || true
-  if "$switched"; then git reset --hard "$old_commit" || { echo "Reprise manuelle requise."; exit 1; }; fi
+  if "$switched"; then (umask 022; git reset --hard "$old_commit") || { echo "Reprise manuelle requise."; exit 1; }; fi
   docker compose up -d --wait || { echo "Redémarrage manuel requis."; exit 1; }
  fi
  if ((rc)); then echo "[ERREUR] Sauvegarde : $backup" >&2; fi
@@ -82,7 +82,7 @@ printf '%s\n' "$old" > "$backup/version"; printf '%s\n' "$engine" > "$backup/eng
 sha256sum .env .ticketflow-secrets/* > "$backup/config-checksums"
 # No schema writes. Build candidate, qualify it against the retained database/volume, then start.
 switched=true
-git merge --ff-only "$target"
+(umask 022; git merge --ff-only "$target")
 sha256sum -c "$backup/config-checksums"
 docker compose build app
 docker compose run --rm --no-deps -T app php scripts/healthcheck.php
