@@ -100,7 +100,13 @@ if "$WITH_ADMIN"; then
       ok "Compte utilisateur existant : aucun nouveau compte créé."
     fi
     printf '\nOuverture de TicketFlow Management Console...\n'
-    /usr/local/bin/tfmc < /dev/tty
+    tfmc_rc=0
+    /usr/local/bin/tfmc < /dev/tty || tfmc_rc=$?
+    if [[ "$tfmc_rc" == 42 ]]; then
+      printf "TFMC fermé. Pour une session root dédiée : exec /usr/local/bin/tfmc\n"
+    elif [[ "$tfmc_rc" != 0 ]]; then
+      fail "TFMC ne s’est pas ouvert."
+    fi
   else
     printf 'Aucun terminal interactif disponible. Exécutez depuis la console : sudo php %s/scripts/setup-admin.php\n' "$APP_DIR"
     printf 'Puis lancez : sudo tfmc\n'

@@ -475,5 +475,11 @@ printf '  ───────────────────────�
 # TFMC démarre dans la même console une fois le compte créé.
 if [[ -r /dev/tty ]]; then
   printf '\nOuverture de TicketFlow Management Console...\n'
-  /usr/local/bin/tfmc < /dev/tty || warn "TFMC ne s’est pas ouvert. Vous pouvez utiliser : tfmc"
+  tfmc_rc=0
+  /usr/local/bin/tfmc < /dev/tty || tfmc_rc=$?
+  if [[ "$tfmc_rc" == 42 ]]; then
+    printf "TFMC fermé. Pour une session root dédiée : exec /usr/local/bin/tfmc\n"
+  elif [[ "$tfmc_rc" != 0 ]]; then
+    warn "TFMC ne s’est pas ouvert. Vous pouvez utiliser : tfmc"
+  fi
 fi
