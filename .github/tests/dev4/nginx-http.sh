@@ -72,5 +72,5 @@ for route in /config/config.php /storage/uploads/secret /database/postgresql/sch
 done
 # Upload limit is enforced before sending to PHP.
 [[ "$(curl -sS -o /dev/null -w '%{http_code}' -X POST -H 'Content-Length: 68157440' -H 'Expect: 100-continue' --max-time 5 "$base/login.php")" == 413 ]]
-TF_DASHBOARD_BASE_URL="$base" bash tests/dev3/dashboard-http.sh
+TF_DASHBOARD_BASE_URL="$base" bash .github/tests/dev3/dashboard-http.sh
 echo "[OK] Nginx/PHP-FPM routes, static assets, private paths, upload limit and Dashboard"

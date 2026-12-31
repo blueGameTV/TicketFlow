@@ -6,8 +6,8 @@ on:
       - 'Dockerfile'
       - '.dockerignore'
       - 'deploy/docker/**'
-      - 'tests/dev6/**'
-      - 'tests/dev3/dashboard-http.sh'
+      - '.github/tests/dev6/**'
+      - '.github/tests/dev3/dashboard-http.sh'
       - 'public/**'
       - 'src/**'
       - 'templates/**'
@@ -31,4 +31,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build and verify stack
-        run: bash tests/dev6/docker-stack.sh ${{ matrix.web }} ${{ matrix.database }}
+        run: bash .github/tests/dev6/docker-stack.sh ${{ matrix.web }} ${{ matrix.database }}

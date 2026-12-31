@@ -12,7 +12,7 @@ on:
       - 'templates/**'
       - 'database/**'
       - 'config/**'
-      - 'tests/**'
+      - '.github/tests/**'
       - '.github/workflows/v141-dev5-ubuntu.yml'
   workflow_dispatch:
 permissions:
@@ -38,6 +38,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Installer preflight and independent package choices
-        run: bash tests/dev8/native-preflight.sh
+        run: bash .github/tests/dev8/native-preflight.sh
       - name: Native packages, database schema, authenticated Dashboards and service restart
-        run: bash tests/dev5/native-stack.sh
+        run: bash .github/tests/dev5/native-stack.sh

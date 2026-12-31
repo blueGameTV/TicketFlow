@@ -7,17 +7,18 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 BACKUP_ROOT="${TICKETFLOW_BACKUP_DIR:-/var/backups/ticketflow}"
 BRANCH=v1.4.1
 TARGET=1.4.1
-archive=""; yes=false; offline=false; backup_only=false; status=false
+archive=""; yes=false; offline=false; backup_only=false; status=false; refresh=false
 die(){ printf '[ERREUR] %s\n' "$*" >&2; exit 1; }
 say(){ printf '[TicketFlow] %s\n' "$*"; }
 while (($#)); do
   case "$1" in
     --status) status=true;;
     --backup-only) backup_only=true;;
+    --refresh) refresh=true;;
     --yes) yes=true;;
     --archive) shift; [[ $# -gt 0 ]] || die "Archive manquante."; archive="$1";;
     --ci-offline) [[ "${GITHUB_ACTIONS:-}" == true ]] || die "CI uniquement."; offline=true;;
-    --help) echo "Usage: bash update.sh [--status | --backup-only] [--yes] [--archive ARCHIVE_DE_CONFIANCE]"; exit 0;;
+    --help) echo "Usage: bash update.sh [--status | --backup-only | --refresh] [--yes] [--archive ARCHIVE_DE_CONFIANCE]"; exit 0;;
     *) die "Argument inconnu.";;
   esac
   shift
@@ -49,7 +50,11 @@ fi
 printf 'Version : %s | Cible : %s | OS : %s %s | Web : %s | SQL : %s\n' "$old" "$TARGET" "$ID" "$VERSION_ID" "$web" "$engine"
 "$status" && exit 0
 if ! "$backup_only"; then
-  php -r 'exit(version_compare($argv[1],$argv[2],"<")?0:1);' "$old" "$TARGET" || die "Version identique ou supérieure : aucune rétrogradation."
+  if [[ "$old" == "$TARGET" ]]; then
+    "$refresh" || die "Version identique : utilisez --refresh pour réappliquer explicitement cette version."
+  else
+    php -r 'exit(version_compare($argv[1],$argv[2],"<")?0:1);' "$old" "$TARGET" || die "Version supérieure : aucune rétrogradation."
+  fi
 fi
 [[ -s "$APP_DIR/config/mfa.key" && ! -L "$APP_DIR/config/mfa.key" ]] || die "Clé MFA manquante ou symbolique : aucune mise à jour."
 for cmd in php tar sha256sum flock curl pgrep; do command -v "$cmd" >/dev/null || die "Commande manquante : $cmd"; done
@@ -117,7 +122,10 @@ if ! "$backup_only"; then
     curl --proto '=https' --tlsv1.2 -fsSL --retry 2 -o "$work/source.tar.gz" "https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$BRANCH"
   fi
   tar -tzf "$work/source.tar.gz" >/dev/null
-  tar --no-same-owner --no-same-permissions -xzf "$work/source.tar.gz" --strip-components=1 -C "$stage"
+  # Preserve tracked CI files for Git installations; omit them from production archives.
+  exclude_ci=()
+  if ! "$git_install"; then exclude_ci=(--exclude='*/.github' --exclude='*/tests'); fi
+  tar --no-same-owner --no-same-permissions "${exclude_ci[@]}" -xzf "$work/source.tar.gz" --strip-components=1 -C "$stage"
   [[ "$(cat "$stage/VERSION")" == "$TARGET" && -f "$stage/scripts/healthcheck.php" && -f "$stage/scripts/route_check.php" && -f "$stage/scripts/tfmc.php" ]] || die "Archive/version cible inattendue."
   [[ ! -e "$stage/config/config.php" && ! -e "$stage/config/mfa.key" ]] || die "Archive contient des secrets."
   if "$git_install"; then

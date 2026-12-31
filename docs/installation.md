@@ -6,6 +6,8 @@
 
 ## Français
 
+Les tests CI ne sont pas installés : l'archive de distribution est extraite sans `.github/` ni l'ancien dossier `tests/`. Les diagnostics de production restent disponibles dans `scripts/`.
+
 ### 1. Prérequis
 
 Utiliser une machine ou VM **vierge et dédiée**, avec systemd, une connexion Internet, APT et un accès root. Les distributions prises en charge sont :

@@ -95,7 +95,7 @@ docker compose up -d --build --wait
 docker compose exec -u 0:33 app php scripts/setup-admin.php
 ```
 
-L'assistant Docker est indépendant de `install.sh`. Voir le [guide Docker](docs/installation-docker.md) pour les prérequis, le port, la sauvegarde et la restauration.
+L'assistant Docker est indépendant de `install.sh`. Les fichiers Compose se trouvent dans `deploy/docker/` ; la configuration générée conserve les commandes habituelles depuis la racine du dépôt. Voir le [guide Docker](docs/installation-docker.md) pour les prérequis, le port, la sauvegarde et la restauration.
 
 **English:** This stable version offers two independent installation methods. Use the [native guide](docs/installation.md#english) for Debian/Ubuntu and the [Docker Compose guide](docs/installation-docker.md#english) for container-based deployment. Both support independent Apache2/Nginx and MariaDB/PostgreSQL choices. Docker is optional. Do not expose HTTP to the Internet without TLS; do not reinstall over existing data.
 
@@ -112,6 +112,8 @@ L'assistant Docker est indépendant de `install.sh`. Voir le [guide Docker](docs
 **Gérer une équipe :** l'Administrateur peut créer des comptes, constituer des groupes, désigner un Manager, sélectionner plusieurs membres et consulter les informations autorisées.
 
 # Aide, sécurité et participation
+
+Les tests de développement sont isolés dans `.github/tests/` et ne sont pas inclus dans les installations natives par archive ni dans les images Docker.
 
 - [Installation native (FR/EN)](docs/installation.md) et [installation Docker (FR/EN)](docs/installation-docker.md).
 - [Rôles et permissions](docs/roles-permissions.md), [workflow des tickets](docs/ticket-workflow.md) et [import des utilisateurs](docs/user-import.md).

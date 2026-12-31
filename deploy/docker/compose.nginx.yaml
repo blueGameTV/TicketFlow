@@ -2,7 +2,7 @@ services:
   nginx:
     image: ticketflow:1.4.1-nginx
     build:
-      context: .
+      context: ../..
       target: nginx
     user: "33:33"
     init: true

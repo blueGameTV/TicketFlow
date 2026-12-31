@@ -13,10 +13,10 @@ services:
       - ticketflow_db_admin
     volumes:
       - db_data:/var/lib/mysql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
-      - ./database/migrations/v130_dev6_password_recovery.sql:/docker-entrypoint-initdb.d/20-recovery.sql:ro
-      - ./database/migrations/v140_dev11_ticket_presence.sql:/docker-entrypoint-initdb.d/30-presence.sql:ro
-      - ./deploy/docker/init/mariadb-mfa.sql:/docker-entrypoint-initdb.d/40-mfa.sql:ro
+      - ../../database/schema.sql:/docker-entrypoint-initdb.d/10-schema.sql:ro
+      - ../../database/migrations/v130_dev6_password_recovery.sql:/docker-entrypoint-initdb.d/20-recovery.sql:ro
+      - ../../database/migrations/v140_dev11_ticket_presence.sql:/docker-entrypoint-initdb.d/30-presence.sql:ro
+      - ./init/mariadb-mfa.sql:/docker-entrypoint-initdb.d/40-mfa.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "healthcheck.sh --connect --innodb_initialized && mariadb-admin ping --protocol=tcp -h 127.0.0.1 --silent"]
       interval: 5s

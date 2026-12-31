@@ -67,14 +67,14 @@ fi
 if [[ "$db" == mariadb ]]; then
   wait_for docker exec tf-app php scripts/mfa-migrate.php
 fi
-docker exec -e GITHUB_ACTIONS=true -i tf-app php < tests/dev6/fixtures.php
+docker exec -e GITHUB_ACTIONS=true -i tf-app php < .github/tests/dev6/fixtures.php
 docker exec tf-app php scripts/healthcheck.php
 healthy() { [[ "$(docker inspect -f '{{.State.Health.Status}}' "$1")" == healthy ]]; }
 wait_for healthy tf-app
 if [[ "$web" == nginx ]]; then wait_for healthy tf-nginx; [[ "$(docker exec tf-nginx id -u)" == 33 ]]; fi
 [[ "$(docker exec tf-app id -u)" == 33 ]]
 docker exec tf-app sh -c 'test ! -w public/login.php && test ! -w config/config.php && test -w storage/uploads && test -r config/mfa.key'
-TF_DASHBOARD_BASE_URL=http://127.0.0.1:8080 bash tests/dev3/dashboard-http.sh
+TF_DASHBOARD_BASE_URL=http://127.0.0.1:8080 bash .github/tests/dev3/dashboard-http.sh
 curl -fsS http://127.0.0.1:8080/assets/css/app.css -o /dev/null
 for path in config/config.php config/mfa.key database/schema.sql storage/logs/php-error.log scripts/setup-admin.php .env; do
   code="$(curl -sS -o /dev/null -w '%{http_code}' "http://127.0.0.1:8080/$path")"

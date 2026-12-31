@@ -9,10 +9,10 @@ on:
       - 'templates/**'
       - 'scripts/**'
       - 'config/**'
-      - 'tests/dev2/**'
+      - '.github/tests/dev2/**'
       - 'database/postgresql/**'
-      - 'tests/dev3/**'
-      - 'tests/dev4/**'
+      - '.github/tests/dev3/**'
+      - '.github/tests/dev4/**'
       - 'deploy/**'
       - 'VERSION'
       - 'install.sh'
@@ -57,7 +57,7 @@ jobs:
       - name: PHP and Bash syntax checks
         run: |
           php -v
-          find public src scripts templates config tests/dev2 tests/dev3 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
+          find public src scripts templates config .github/tests/dev2 .github/tests/dev3 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
           bash -n install.sh
           bash -n update.sh
           bash -n scripts/update-archive.sh
@@ -74,10 +74,10 @@ jobs:
           TICKETFLOW_WEB_SERVER=nginx TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info | grep -Fx 'web=nginx'
           if TICKETFLOW_WEB_SERVER=unsupported bash install.sh --source-info; then exit 1; fi
           bash -n deploy/nginx/render-config.sh
-          bash -n tests/dev4/nginx-http.sh
+          bash -n .github/tests/dev4/nginx-http.sh
           if TICKETFLOW_DB_ENGINE=unsupported bash install.sh --source-info; then exit 1; fi
       - name: Unit checks
-        run: php tests/dev2/database-compatibility.php
+        run: php .github/tests/dev2/database-compatibility.php
       - name: MariaDB integration
         env:
           TF_DEV2_INTEGRATION: '1'
@@ -86,7 +86,7 @@ jobs:
           TF_DEV2_DB_NAME: ticketflow_dev2_test
           TF_DEV2_DB_USER: ticketflow_test
           TF_DEV2_DB_PASSWORD: dev2-test-only
-        run: php tests/dev2/database-compatibility.php
+        run: php .github/tests/dev2/database-compatibility.php
       - name: PostgreSQL integration
         env:
           TF_DEV2_INTEGRATION: '1'
@@ -95,7 +95,7 @@ jobs:
           TF_DEV2_DB_NAME: ticketflow_dev2_test
           TF_DEV2_DB_USER: ticketflow_test
           TF_DEV2_DB_PASSWORD: dev2-test-only
-        run: php tests/dev2/database-compatibility.php
+        run: php .github/tests/dev2/database-compatibility.php
       - name: PostgreSQL full installation schema (non-superuser)
         env:
           PGPASSWORD: dev2-test-only
@@ -107,7 +107,7 @@ jobs:
           SQL
           PGPASSWORD=dev3-test-only psql -h postgres -U ticketflow_dev3 -d ticketflow_dev3 -v ON_ERROR_STOP=1 -f database/postgresql/schema.sql
           mkdir -p storage/logs storage/uploads storage/cache storage/sessions
-          php tests/dev3/postgresql-install.php
+          php .github/tests/dev3/postgresql-install.php
           php scripts/healthcheck.php
           php -S 127.0.0.1:8080 -t public > /tmp/ticketflow-php-server.log 2>&1 &
           server_pid=$!
@@ -116,10 +116,10 @@ jobs:
           grep -q 'tf-login17-page' /tmp/ticketflow-login.html
       - name: PostgreSQL authenticated Dashboards (all four roles)
         run: |
-          php tests/dev3/dashboard-fixtures.php postgresql
-          bash tests/dev3/dashboard-http.sh
+          php .github/tests/dev3/dashboard-fixtures.php postgresql
+          bash .github/tests/dev3/dashboard-http.sh
       - name: Nginx and PHP-FPM with PostgreSQL
-        run: bash tests/dev4/nginx-http.sh
+        run: bash .github/tests/dev4/nginx-http.sh
       - name: MariaDB authenticated Dashboards (all four roles)
         env:
           MYSQL_PWD: dev2-root-test-only
@@ -128,9 +128,9 @@ jobs:
           mariadb -h mariadb -u root -e "GRANT ALL PRIVILEGES ON ticketflow.* TO 'ticketflow_test'@'%';"
           mariadb -h mariadb -u root ticketflow < database/migrations/v130_dev6_password_recovery.sql
           mariadb -h mariadb -u root ticketflow < database/migrations/v140_dev11_ticket_presence.sql
-          php tests/dev3/dashboard-fixtures.php mariadb
+          php .github/tests/dev3/dashboard-fixtures.php mariadb
           php scripts/mfa-migrate.php
           php scripts/healthcheck.php
-          bash tests/dev3/dashboard-http.sh
+          bash .github/tests/dev3/dashboard-http.sh
       - name: Nginx and PHP-FPM with MariaDB
-        run: bash tests/dev4/nginx-http.sh
+        run: bash .github/tests/dev4/nginx-http.sh

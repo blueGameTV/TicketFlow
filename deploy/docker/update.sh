@@ -33,7 +33,21 @@ docker compose config -q
 engine="$(sed -n 's/^TF_DB_ENGINE=//p' .env)"
 case "$engine" in mariadb|postgresql) ;; *) die "Moteur non reconnu.";; esac
 [[ -z "${TF_DB_ENGINE:-}" || "$TF_DB_ENGINE" == "$engine" ]] || die "Variable SQL en conflit avec .env."
-[[ -z "${COMPOSE_FILE:-}" && -z "${COMPOSE_PROJECT_NAME:-}" && -z "${TF_APP_TARGET:-}" ]] || die "Retirer les surcharges Compose avant la mise à jour."
+[[ -z "${COMPOSE_FILE:-}" && -z "${COMPOSE_PROJECT_NAME:-}" && -z "${TF_APP_TARGET:-}" && -z "${COMPOSE_PATH_SEPARATOR:-}" ]] || die "Retirer les surcharges Compose avant la mise à jour."
+[[ ! -L .env ]] || die "Configuration .env symbolique non prise en charge."
+case "$(sed -n 's/^TF_APP_TARGET=//p' .env)" in apache) web=apache2;; fpm) web=nginx;; *) die "Serveur web non reconnu.";; esac
+legacy_compose="compose.yaml:compose.$web.yaml:compose.$engine.yaml"
+new_compose="deploy/docker/compose.yaml:deploy/docker/compose.$web.yaml:deploy/docker/compose.$engine.yaml"
+compose_files="$(sed -n 's/^COMPOSE_FILE=//p' .env)"
+case "$compose_files" in "$legacy_compose"|"$new_compose") ;; *) die "Configuration Compose personnalisée : migration manuelle requise."; esac
+# Capture running image IDs before a rebuild (same-version refresh can overwrite tags).
+declare -a old_ids=() old_tags=()
+for service in app $([[ "$web" == nginx ]] && echo nginx || true); do
+  container="$(docker compose ps -q "$service")"
+  [[ -n "$container" ]] || die "Service $service non démarré."
+  old_ids+=("$(docker inspect --format '{{.Image}}' "$container")")
+  old_tags+=("$(docker inspect --format '{{.Config.Image}}' "$container")")
+done
 [[ -z "$(docker compose ps -q app)" ]] && die "Démarrer l’instance avant la mise à jour."
 [[ "$(docker compose exec -T app printenv TF_DB_ENGINE)" == "$engine" ]] || die "Moteur actif différent de .env."
 [[ "$(docker compose exec -T app cat VERSION)" == "$old" ]] || die "Version active et clone différents."
@@ -54,7 +68,11 @@ finish(){
  if ! "$success" && "$stopped"; then
   echo "[WARN] Retour à la version précédente."
   docker compose stop || true
-  if "$switched"; then (umask 022; git reset --hard "$old_commit") || { echo "Reprise manuelle requise."; exit 1; }; fi
+  if "$switched"; then
+   (umask 022; git reset --hard "$old_commit") || { echo "Reprise manuelle requise."; exit 1; }
+   cp -p "$backup/compose.env" .env || { echo "Restauration manuelle de .env requise."; exit 1; }
+   for i in "${!old_ids[@]}"; do docker image tag "${old_ids[$i]}" "${old_tags[$i]}" || { echo "Restauration manuelle des images requise."; exit 1; }; done
+  fi
   docker compose up -d --wait || { echo "Redémarrage manuel requis."; exit 1; }
  fi
  if ((rc)); then echo "[ERREUR] Sauvegarde : $backup" >&2; fi
@@ -79,16 +97,32 @@ cp .ticketflow-secrets/ticketflow_mfa_key "$backup/mfa.key"; chmod 600 "$backup/
 printf '%s\n' "$old" > "$backup/version"; printf '%s\n' "$engine" > "$backup/engine"
 [[ -s "$backup/database.sql" ]]; tar -tzf "$backup/storage.tar.gz" >/dev/null
 (cd "$backup"; sha256sum database.sql storage.tar.gz mfa.key engine version > SHA256SUMS; sha256sum -c SHA256SUMS)
+cp -p .env "$backup/compose.env"
 sha256sum .env .ticketflow-secrets/* > "$backup/config-checksums"
+sha256sum .ticketflow-secrets/* > "$backup/secrets-checksums"
+# Only the Compose file selector is permitted to change; preserve all other bytes.
+if [[ "$compose_files" == "$legacy_compose" ]]; then
+  sed "s|^COMPOSE_FILE=.*$|COMPOSE_FILE=$new_compose|" "$backup/compose.env" > "$backup/compose.env.expected"
+else
+  cp -p "$backup/compose.env" "$backup/compose.env.expected"
+fi
 # No schema writes. Build candidate, qualify it against the retained database/volume, then start.
 switched=true
 (umask 022; git merge --ff-only "$target")
 sha256sum -c "$backup/config-checksums"
+if [[ "$compose_files" == "$legacy_compose" ]]; then
+  sed -i "s|^COMPOSE_FILE=.*$|COMPOSE_FILE=$new_compose|" .env
+fi
+cmp "$backup/compose.env.expected" .env
+sha256sum -c "$backup/secrets-checksums"
+docker compose config -q
 docker compose build app
+if [[ "${GITHUB_ACTIONS:-}" == true && "${TF_CI_FAIL_AFTER_COMPOSE_MOVE:-}" == 1 ]]; then die "Échec simulé CI après changement de configuration Compose."; fi
 docker compose run --rm --no-deps -T app php scripts/healthcheck.php
 docker compose run --rm --no-deps -T app php scripts/route_check.php
 docker compose up -d --build --wait --wait-timeout 240
 [[ "$(docker compose exec -T app cat VERSION)" == "$target_version" ]]
-sha256sum -c "$backup/config-checksums"
+cmp "$backup/compose.env.expected" .env
+sha256sum -c "$backup/secrets-checksums"
 success=true
 echo "[OK] Docker mis à jour : $target_version ; sauvegarde : $backup"

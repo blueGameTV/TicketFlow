@@ -39,7 +39,7 @@ openssl rand -base64 32 > .ticketflow-secrets/ticketflow_mfa_key
 chmod 444 .ticketflow-secrets/*
 ( set -o noclobber; cat > .env <<EOF
 COMPOSE_PROJECT_NAME=$project
-COMPOSE_FILE=compose.yaml:compose.$web.yaml:compose.$db.yaml
+COMPOSE_FILE=deploy/docker/compose.yaml:deploy/docker/compose.$web.yaml:deploy/docker/compose.$db.yaml
 TF_APP_TARGET=$target
 TF_DB_ENGINE=$db
 TF_BASE_URL=${url%/}

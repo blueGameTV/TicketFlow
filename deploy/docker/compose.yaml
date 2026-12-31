@@ -24,7 +24,7 @@ services:
   app:
     <<: *app
     build:
-      context: .
+      context: ../..
       target: ${TF_APP_TARGET:?Run deploy/docker/setup.sh}
     depends_on:
       db:
@@ -55,8 +55,8 @@ volumes:
   db_data:
 secrets:
   ticketflow_db_password:
-    file: ./.ticketflow-secrets/ticketflow_db_password
+    file: ../../.ticketflow-secrets/ticketflow_db_password
   ticketflow_db_admin:
-    file: ./.ticketflow-secrets/ticketflow_db_admin
+    file: ../../.ticketflow-secrets/ticketflow_db_admin
   ticketflow_mfa_key:
-    file: ./.ticketflow-secrets/ticketflow_mfa_key
+    file: ../../.ticketflow-secrets/ticketflow_mfa_key

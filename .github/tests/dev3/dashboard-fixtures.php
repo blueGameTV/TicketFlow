@@ -4,7 +4,7 @@ declare(strict_types=1);
 if (getenv('GITHUB_ACTIONS') !== 'true') {
     throw new RuntimeException('CI only.');
 }
-$root = dirname(__DIR__, 2);
+$root = getenv('TF_TEST_APP_DIR') ?: dirname(__DIR__, 3);
 require_once $root . '/src/Database/Database.php';
 $engine = $argv[1] ?? '';
 $config = require $root . '/config/config.example.php';

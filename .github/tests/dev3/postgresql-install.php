@@ -4,7 +4,7 @@ declare(strict_types=1);
 if (getenv('GITHUB_ACTIONS') !== 'true') {
     throw new RuntimeException('CI only.');
 }
-$root = dirname(__DIR__, 2);
+$root = dirname(__DIR__, 3);
 require_once $root . '/src/Database/Database.php';
 $config = require $root . '/config/config.example.php';
 $config['database'] = [

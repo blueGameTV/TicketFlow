@@ -265,6 +265,7 @@ run_quiet "Archive officielle téléchargée" \
 tar -tzf "$ARCHIVE_FILE" >>"$LOG_FILE" 2>&1 || fail "L'archive téléchargée est endommagée."
 mkdir -p "$APP_DIR"
 tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_FILE" \
+    --exclude='*/.github' --exclude='*/tests' \
     --strip-components=1 -C "$APP_DIR" >>"$LOG_FILE" 2>&1 \
   || fail "Impossible d'extraire les fichiers de TicketFlow."
 [[ -f "$APP_DIR/VERSION" && -f "$APP_DIR/database/schema.sql" \

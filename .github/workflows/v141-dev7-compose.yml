@@ -3,14 +3,14 @@ on:
   push:
     branches: [main, v1.4.1]
     paths:
-      - 'compose*.yaml'
+      - 'deploy/docker/compose*.yaml'
       - '.env.example'
       - 'Dockerfile'
       - '.dockerignore'
       - 'deploy/docker/**'
-      - 'tests/dev7/**'
-      - 'tests/dev6/fixtures.php'
-      - 'tests/dev3/dashboard-http.sh'
+      - '.github/tests/dev7/**'
+      - '.github/tests/dev6/fixtures.php'
+      - '.github/tests/dev3/dashboard-http.sh'
       - 'src/**'
       - 'public/**'
       - 'templates/**'
@@ -33,4 +33,4 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Compose deployment, recreation, backup and restore
-        run: bash tests/dev7/compose-stack.sh ${{ matrix.web }} ${{ matrix.db }}
+        run: bash .github/tests/dev7/compose-stack.sh ${{ matrix.web }} ${{ matrix.db }}

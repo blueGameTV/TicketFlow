@@ -28,6 +28,8 @@ tfmc doctor
 
 Sauvegarde seule : `bash /tmp/ticketflow-update-v141.sh --backup-only`. Sauvegardes privées dans `/var/backups/ticketflow/` (configuration, clé MFA, stockage, code, SQL et sommes SHA-256). Vérifier `sha256sum -c SHA256SUMS` dans le dossier. Pour une restauration d'urgence, utiliser un environnement vierge du même moteur SQL et de la même version, avec le dump et l'archive, ou restaurer l'instantané VM. Ne jamais importer un dump sur une base en production sans avoir validé le plan de récupération.
 
+Si V1.4.1 est déjà installée, l'option explicite `--refresh` permet de réappliquer la version courante avec les mêmes garanties de sauvegarde et de retour arrière. Les installations par archive ne conservent pas les fichiers CI ; les clones Git gardent leurs sources suivies.
+
 ### 2. Docker Compose (version de développement → 1.4.1 stable)
 
 Dans le clone existant, **ne pas lancer git pull ni setup.sh avant la sauvegarde**. Exécuter le nouveau gestionnaire sur l'hôte :
@@ -40,7 +42,7 @@ docker compose ps
 docker compose exec -u 0:33 app tfmc status
 ```
 
-Le gestionnaire refuse les modifications Git locales, vérifie la version active et le moteur, arrête les conteneurs, sauvegarde SQL, stockage et clé MFA, puis avance Git vers la cible et reconstruit les images. Il conserve `.env`, les secrets, les volumes et le nom de projet. Le code est contrôlé avant le démarrage final ; en cas d'échec, il tente de relancer l'ancien commit avec les anciennes images. La sauvegarde dans `.ticketflow-backups/` reste disponible. Ne jamais exécuter `docker compose down -v` ni régénérer les secrets. La [restauration](installation-docker.md) vers une instance vide nécessite toujours la même version et le même moteur SQL que la sauvegarde.
+Le gestionnaire refuse les modifications Git locales, vérifie la version active et le moteur, arrête les conteneurs, sauvegarde SQL, stockage et clé MFA, puis avance Git vers la cible et reconstruit les images. Il conserve les secrets, les volumes et le nom de projet. Pour les anciennes configurations, une migration limitée à la ligne `COMPOSE_FILE` de `.env` pointe vers `deploy/docker/` ; une copie de la configuration originale est conservée dans la sauvegarde. Le code est contrôlé avant le démarrage final ; en cas d'échec, il tente de relancer l'ancien commit avec les anciennes images. La sauvegarde dans `.ticketflow-backups/` reste disponible. Ne jamais exécuter `docker compose down -v` ni régénérer les secrets. La [restauration](installation-docker.md) vers une instance vide nécessite toujours la même version et le même moteur SQL que la sauvegarde.
 
 ### 3. TFMC
 
@@ -83,7 +85,7 @@ bash /tmp/ticketflow-docker-update.sh
 docker compose ps
 ```
 
-The updater validates the current deployment and clean Git state, stops writers, backs up SQL/storage/MFA key, advances Git, builds versioned images, validates the schema and restarts the stack. It retains .env, secrets and persistent volumes; failure attempts to restart the previous commit and images. Backups are sensitive and stored in .ticketflow-backups. Never use down -v or regenerate secrets. The existing restore procedure requires a fresh project with the same version/engine as the backup.
+The updater validates the current deployment and clean Git state, stops writers, backs up SQL/storage/MFA key, advances Git, builds versioned images, validates the schema and restarts the stack. It retains secrets and persistent volumes; older deployments migrate only the COMPOSE_FILE line in .env to deploy/docker/ and preserve a private copy of the original configuration; failure attempts to restart the previous commit and images. Backups are sensitive and stored in .ticketflow-backups. Never use down -v or regenerate secrets. The existing restore procedure requires a fresh project with the same version/engine as the backup.
 
 ### TFMC
 

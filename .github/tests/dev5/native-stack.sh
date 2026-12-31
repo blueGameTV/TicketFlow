@@ -17,11 +17,14 @@ apt-get install -y -qq "${packages[@]}"
 php -v
 [[ "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')" == "$series" ]]
 dpkg-query -W "${packages[@]}"
-find public src scripts templates config tests/dev2 tests/dev3 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l > /tmp/ticketflow-lint.log
-php tests/dev2/database-compatibility.php
+find public src scripts templates config .github/tests/dev2 .github/tests/dev3 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l > /tmp/ticketflow-lint.log
+php .github/tests/dev2/database-compatibility.php
+root="$PWD"
 app=/var/www/ticketflow
 mkdir -p "$app"
-cp -a . "$app/"
+# Qualify the application without copying the CI suite into the deployed directory.
+tar --exclude='./.github' --exclude='./.git' --exclude='./tests' -cf - . | tar -xf - -C "$app"
+[[ ! -e "$app/.github" && ! -e "$app/tests" ]]
 cd "$app"
 chmod 755 "$app"
 mkdir -p storage/logs storage/uploads storage/cache storage/sessions
@@ -43,7 +46,7 @@ SQL
   mariadb --protocol=socket -uroot ticketflow < database/migrations/v130_dev6_password_recovery.sql
   mariadb --protocol=socket -uroot ticketflow < database/migrations/v140_dev11_ticket_presence.sql
 fi
-TF_DEV5_LOCAL_DB=1 php tests/dev3/dashboard-fixtures.php "$TICKETFLOW_DB_ENGINE"
+TF_DEV5_LOCAL_DB=1 TF_TEST_APP_DIR="$app" php "$root/.github/tests/dev3/dashboard-fixtures.php" "$TICKETFLOW_DB_ENGINE"
 if [[ "$TICKETFLOW_DB_ENGINE" == mariadb ]]; then php scripts/mfa-migrate.php; fi
 php -r 'echo base64_encode(random_bytes(SODIUM_CRYPTO_SECRETBOX_KEYBYTES)), PHP_EOL;' > config/mfa.key
 chgrp www-data config config/config.php config/mfa.key
@@ -108,7 +111,7 @@ for route in /config/config.php /storage/uploads/secret /database/postgresql/sch
   code="$(curl -sS -o /dev/null -w '%{http_code}' "$base$route")"
   [[ "$code" == 403 || "$code" == 404 ]] || { echo "Unexpected access $route: $code"; exit 1; }
 done
-TF_DASHBOARD_BASE_URL="$base" bash tests/dev3/dashboard-http.sh
+TF_DASHBOARD_BASE_URL="$base" bash "$root/.github/tests/dev3/dashboard-http.sh"
 # Stop and restart the actual distro web/FPM binaries, with child PIDs reaped.
 stop_web
 start_web

@@ -6,7 +6,9 @@
 
 ## Français
 
-Docker est une option, **pas une obligation**. L'installation native Debian/Ubuntu reste disponible. Docker Compose automatise la création des conteneurs, du réseau privé, des volumes, des secrets, du schéma SQL et du worker de tâches planifiées.
+Docker est une option, **pas une obligation**. L'installation native Debian/Ubuntu reste disponible. Les cinq fichiers Compose sont regroupés dans `deploy/docker/`. Le script de configuration renseigne `COMPOSE_FILE` dans `.env` ; exécuter les commandes Docker depuis la racine du dépôt.
+
+Docker Compose automatise la création des conteneurs, du réseau privé, des volumes, des secrets, du schéma SQL et du worker de tâches planifiées.
 
 | Serveur web | Base SQL | Choix |
 |---|---|---|
@@ -107,7 +109,7 @@ Le workflow `v141-dev7-compose.yml` couvre les quatre combinaisons : initialisat
 
 ## English
 
-Docker is optional and uses its own installer; do not run the native `install.sh`. Keep existing deployment volumes and secrets and follow the [upgrade guide](upgrade.md).
+Compose files are in `deploy/docker/`; the generated `.env` selects them, so run Docker Compose from the repository root. Docker is optional and uses its own installer; do not run the native `install.sh`. Keep existing deployment volumes and secrets and follow the [upgrade guide](upgrade.md).
 
 ### 1. Prerequisites
 

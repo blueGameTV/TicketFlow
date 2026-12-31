@@ -6,8 +6,8 @@ use App\Database\Database;
 use App\Database\SqlDialect;
 use App\Services\AppSettingService;
 
-require_once __DIR__ . '/../../src/Database/Database.php';
-require_once __DIR__ . '/../../src/Services/AppSettingService.php';
+require_once __DIR__ . '/../../../src/Database/Database.php';
+require_once __DIR__ . '/../../../src/Services/AppSettingService.php';
 
 function check(bool $condition, string $message): void
 {

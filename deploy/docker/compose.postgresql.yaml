@@ -12,8 +12,8 @@ services:
       - ticketflow_db_admin
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ./database/postgresql/schema.sql:/opt/ticketflow-schema.sql:ro
-      - ./deploy/docker/init/postgresql.sh:/docker-entrypoint-initdb.d/10-ticketflow.sh:ro
+      - ../../database/postgresql/schema.sql:/opt/ticketflow-schema.sql:ro
+      - ./init/postgresql.sh:/docker-entrypoint-initdb.d/10-ticketflow.sh:ro
     healthcheck:
       test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ticketflow"]
       interval: 5s

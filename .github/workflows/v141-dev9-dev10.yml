@@ -6,10 +6,10 @@ on:
       - 'update.sh'
       - 'scripts/**'
       - 'deploy/**'
-      - 'compose*.yaml'
+      - 'deploy/docker/compose*.yaml'
       - 'Dockerfile'
       - 'VERSION'
-      - 'tests/**'
+      - '.github/tests/**'
       - 'src/**'
       - 'public/**'
       - 'database/**'
@@ -37,7 +37,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Native upgrade and rollback with real SQL / TFMC
-        run: bash tests/dev9/native-update.sh
+        run: bash .github/tests/dev9/native-update.sh
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -51,4 +51,4 @@ jobs:
         with:
           fetch-depth: 0
       - name: Compose update from development version and TFMC
-        run: bash tests/dev9/docker-update.sh ${{ matrix.web }} ${{ matrix.db }}
+        run: bash .github/tests/dev9/docker-update.sh ${{ matrix.web }} ${{ matrix.db }}
