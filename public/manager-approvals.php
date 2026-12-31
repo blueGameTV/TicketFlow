@@ -19,9 +19,9 @@ $sql = 'SELECT ma.id, ma.status, ma.comment, ma.requested_at, ma.responded_at,
                t.ticket_number, t.title, t.created_at,
                ts.code AS ticket_status_code, ts.name AS ticket_status_name,
                p.name AS priority_name, p.level AS priority_level,
-               CONCAT(requester.firstname, " ", requester.lastname) AS requester_name,
-               CONCAT(requested_by.firstname, " ", requested_by.lastname) AS requested_by_name,
-               CONCAT(target.firstname, " ", target.lastname) AS target_manager_name
+               CONCAT(requester.firstname, \' \', requester.lastname) AS requester_name,
+               CONCAT(requested_by.firstname, \' \', requested_by.lastname) AS requested_by_name,
+               CONCAT(target.firstname, \' \', target.lastname) AS target_manager_name
         FROM manager_approvals ma
         INNER JOIN tickets t ON t.id = ma.ticket_id
         INNER JOIN ticket_statuses ts ON ts.id = t.status_id

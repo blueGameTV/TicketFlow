@@ -48,9 +48,11 @@ try {
 
     $sql = 'SELECT u.id, u.lastname, u.firstname, u.username, u.email, r.name AS role_name,
                    g.name AS group_name,
-                   CONCAT(m.firstname, " ", m.lastname) AS manager_name,
+                   CONCAT(m.firstname, \' \', m.lastname) AS manager_name,
                    u.arrival_date, u.active, u.last_login_at, u.created_at,
-                   GROUP_CONCAT(CONCAT(a.name, " : ", ua.login) ORDER BY a.name SEPARATOR " | ") AS application_logins
+                   ' . (\App\Database\SqlDialect::forPdo($pdo)->isPostgreSQL()
+                       ? "STRING_AGG(CASE WHEN a.name IS NULL OR ua.login IS NULL THEN NULL ELSE CONCAT(a.name, ' : ', ua.login) END, ' | ' ORDER BY a.name)"
+                       : "GROUP_CONCAT(CONCAT(a.name, ' : ', ua.login) ORDER BY a.name SEPARATOR ' | ')") . ' AS application_logins
             FROM users u
             INNER JOIN roles r ON r.id = u.role_id
             LEFT JOIN groups_company g ON g.id = u.group_id

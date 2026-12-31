@@ -24,7 +24,7 @@ $params = [];
 
 if ($search !== '') {
     $term = '%' . $search . '%';
-    $sql .= ' AND (u.firstname LIKE :search_firstname OR u.lastname LIKE :search_lastname OR u.username LIKE :search_username OR u.email LIKE :search_email)';
+    $sql .= ' AND (u.firstname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :search_firstname OR u.lastname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :search_lastname OR u.username ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :search_username OR u.email ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :search_email)';
     $params['search_firstname'] = $term;
     $params['search_lastname'] = $term;
     $params['search_username'] = $term;

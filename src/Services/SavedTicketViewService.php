@@ -62,7 +62,7 @@ final class SavedTicketViewService
         }
 
         try {
-            $stmt = $this->pdo->prepare(
+            $stmt = \App\Database\SqlDialect::prepareInsert($this->pdo, 
                 'INSERT INTO saved_ticket_views (user_id, name, filters_json)
                  VALUES (:user_id, :name, :filters_json)'
             );
@@ -72,13 +72,13 @@ final class SavedTicketViewService
                 'filters_json' => $json,
             ]);
         } catch (\PDOException $e) {
-            if ((string) $e->getCode() === '23000') {
+            if (\App\Database\SqlDialect::isUniqueViolation($e)) {
                 throw new RuntimeException('Vous avez déjà une vue enregistrée avec ce nom.');
             }
             throw $e;
         }
 
-        return (int) $this->pdo->lastInsertId();
+        return \App\Database\SqlDialect::insertedId($this->pdo, $stmt);
     }
 
     public function delete(int $userId, int $viewId): void

@@ -66,9 +66,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt->execute(['name'=>$form['name'],'manager_id'=>$form['manager_id'],'active'=>$form['active'],'id'=>$id]);
                 $groupId = $id;
             } else {
-                $stmt = $pdo->prepare('INSERT INTO groups_company(name,manager_id,active) VALUES(:name,:manager_id,:active)');
+                $stmt = \App\Database\SqlDialect::prepareInsert($pdo, 'INSERT INTO groups_company(name,manager_id,active) VALUES(:name,:manager_id,:active)');
                 $stmt->execute(['name'=>$form['name'],'manager_id'=>$form['manager_id'],'active'=>$form['active']]);
-                $groupId = (int) $pdo->lastInsertId();
+                $groupId = \App\Database\SqlDialect::insertedId($pdo, $stmt);
             }
             // Only remove users who belonged to THIS group. Another group's
             // membership is never changed by this form.

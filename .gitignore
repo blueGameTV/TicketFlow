@@ -48,3 +48,10 @@ Thumbs.db
 *.pfx
 *.pem
 *.key
+
+# Docker Compose — local secrets and backups
+/.ticketflow-secrets/
+/.ticketflow-backups/
+
+# Native installation metadata (local, not tracked)
+/.ticketflow-source

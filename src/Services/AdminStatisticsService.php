@@ -89,7 +89,7 @@ final class AdminStatisticsService
         );
 
         $stmt = $this->pdo->prepare(
-            'SELECT AVG(TIMESTAMPDIFF(MINUTE, created_at, resolved_at))
+            'SELECT AVG(' . \App\Database\SqlDialect::forPdo($this->pdo)->minutesBetween('created_at', 'resolved_at') . ')
              FROM tickets
              WHERE deleted_at IS NULL
                AND resolved_at IS NOT NULL
@@ -168,7 +168,7 @@ final class AdminStatisticsService
     private function timeline(DateTimeImmutable $start, DateTimeImmutable $end, array $params): array
     {
         $createdStmt = $this->pdo->prepare(
-            "SELECT DATE(created_at) day, COUNT(*) total
+            "SELECT DATE(created_at) AS date_key, COUNT(*) AS total
              FROM tickets
              WHERE deleted_at IS NULL AND created_at >= :start AND created_at < :end
              GROUP BY DATE(created_at)"
@@ -176,11 +176,11 @@ final class AdminStatisticsService
         $createdStmt->execute($params);
         $createdMap = [];
         foreach ($createdStmt->fetchAll() as $row) {
-            $createdMap[(string) $row['day']] = (int) $row['total'];
+            $createdMap[(string) $row['date_key']] = (int) $row['total'];
         }
 
         $resolvedStmt = $this->pdo->prepare(
-            "SELECT DATE(resolved_at) day, COUNT(*) total
+            "SELECT DATE(resolved_at) AS date_key, COUNT(*) AS total
              FROM tickets
              WHERE deleted_at IS NULL AND resolved_at IS NOT NULL
                AND resolved_at >= :start AND resolved_at < :end
@@ -189,7 +189,7 @@ final class AdminStatisticsService
         $resolvedStmt->execute($params);
         $resolvedMap = [];
         foreach ($resolvedStmt->fetchAll() as $row) {
-            $resolvedMap[(string) $row['day']] = (int) $row['total'];
+            $resolvedMap[(string) $row['date_key']] = (int) $row['total'];
         }
 
         $labels = [];

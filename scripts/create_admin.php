@@ -78,7 +78,7 @@ try {
         'role_id' => $roleId,
     ]);
 } catch (PDOException $e) {
-    if (($e->errorInfo[1] ?? null) === 1062) {
+    if (\App\Database\SqlDialect::isUniqueViolation($e)) {
         exit("Un compte utilise déjà cet identifiant ou cette adresse e-mail.\n");
     }
     throw $e;

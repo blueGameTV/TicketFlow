@@ -1,0 +1,22 @@
+services:
+  nginx:
+    image: ticketflow:1.4.1-nginx
+    build:
+      context: ../..
+      target: nginx
+    user: "33:33"
+    init: true
+    restart: unless-stopped
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks: [frontend]
+    ports:
+      - "${TF_HTTP_BIND:-0.0.0.0}:${TF_HTTP_PORT:-8080}:8080"
+    depends_on:
+      app:
+        condition: service_healthy
+    healthcheck:
+      interval: 5s
+      timeout: 10s
+      retries: 20
+      start_period: 10s

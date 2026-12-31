@@ -110,7 +110,7 @@ final class TotpService
         $this->pdo->beginTransaction();
         try {
             if (self::isEnabled($this->pdo, $uid)) throw new RuntimeException('MFA déjà active.');
-            $stmt = $this->pdo->prepare('INSERT INTO user_totp (user_id, secret_box, enabled_at) VALUES (:uid, :secret, NOW()) ON DUPLICATE KEY UPDATE secret_box=VALUES(secret_box), enabled_at=NOW(), last_used_step=NULL, failed_count=0, locked_until=NULL');
+            $stmt = $this->pdo->prepare('INSERT INTO user_totp (user_id, secret_box, enabled_at) VALUES (:uid, :secret, NOW()) ' . \App\Database\SqlDialect::forPdo($this->pdo)->upsert(['user_id'], ['secret_box', 'enabled_at'], ['last_used_step' => null, 'failed_count' => 0, 'locked_until' => null]));
             $stmt->execute(['uid' => $uid, 'secret' => $this->seal($secret)]);
             $this->pdo->prepare('DELETE FROM user_totp_recovery WHERE user_id=:uid')->execute(['uid' => $uid]);
             $insert = $this->pdo->prepare('INSERT INTO user_totp_recovery (user_id, code_hash) VALUES (:uid, :hash)');
@@ -153,7 +153,7 @@ final class TotpService
             } else {
                 $failed = (int) $row['failed_count'] + 1;
                 $locked = $failed >= 5;
-                $this->pdo->prepare('UPDATE user_totp SET failed_count=:n, locked_until=IF(:lock=1,DATE_ADD(NOW(),INTERVAL 15 MINUTE),NULL) WHERE user_id=:uid')
+                $this->pdo->prepare('UPDATE user_totp SET failed_count=:n, locked_until=CASE WHEN :lock=1 THEN ' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset('NOW()', 15, 'MINUTE') . ' ELSE NULL END WHERE user_id=:uid')
                     ->execute(['n' => $locked ? 0 : $failed, 'lock' => $locked ? 1 : 0, 'uid' => $uid]);
             }
             $this->pdo->commit();

@@ -65,7 +65,7 @@ final class TicketService
         try {
             $temporaryNumber = 'TMP-' . bin2hex(random_bytes(12));
 
-            $insert = $this->pdo->prepare(
+            $insert = \App\Database\SqlDialect::prepareInsert($this->pdo, 
                 'INSERT INTO tickets
                 (ticket_number, requester_id, type_id, category_id, priority_id, status_id, title, description)
                 VALUES
@@ -85,7 +85,7 @@ final class TicketService
             $insert->bindValue(':description', $description, PDO::PARAM_STR);
             $insert->execute();
 
-            $ticketId = (int) $this->pdo->lastInsertId();
+            $ticketId = \App\Database\SqlDialect::insertedId($this->pdo, $insert);
             if ($ticketId <= 0) {
                 throw new RuntimeException('La base de données n’a pas retourné l’identifiant du ticket.');
             }

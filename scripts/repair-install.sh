@@ -13,7 +13,7 @@ ok() { printf '  [OK] %s\n' "$*"; }
 [[ -f "$APP_DIR/VERSION" && -f "$APP_DIR/public/index.php" && -f "$APP_DIR/scripts/tfmc.php" ]] \
   || fail "Installation TicketFlow introuvable dans $APP_DIR."
 
-printf '\nTICKETFLOW V1.4.0 - Configuration du serveur\n'
+printf '\nTICKETFLOW %s - Configuration du serveur\n' "$(cat "$APP_DIR/VERSION")"
 printf '%s\n' '----------------------------------------------'
 # Archives extracted under umask 077 may create non-traversable directories (HTTP 403).
 # Only application code is made web-server-readable. Secrets retain restricted permissions.
@@ -42,7 +42,7 @@ if [[ -d "$APP_DIR/storage" ]]; then
   find "$APP_DIR/storage" -type d -exec chmod 770 {} +
   find "$APP_DIR/storage" -type f -exec chmod 660 {} +
 fi
-ok "Permissions Apache et PHP réparées, secrets protégés."
+ok "Permissions du serveur web et PHP réparées, secrets protégés."
 
 # Stable CLI entrypoint (instead of requiring a long PHP script path).
 mkdir -p /usr/local/bin
@@ -59,8 +59,21 @@ WRAPPER
 chown root:root /usr/local/bin/tfmc
 chmod 755 /usr/local/bin/tfmc
 ok "Commande sudo tfmc installée."
+# Bash root login shells use the session-aware function; no forced login shell change.
+install -o root -g root -m 644 "$APP_DIR/scripts/tfmc-session.sh" /etc/profile.d/ticketflow-tfmc.sh
 
-if command -v apache2ctl >/dev/null 2>&1; then
+WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
+if [[ -z "$WEB_ENGINE" && -f "$APP_DIR/.ticketflow-source" ]]; then
+  WEB_ENGINE="$(sed -n 's/^web=//p' "$APP_DIR/.ticketflow-source" | head -n 1)"
+fi
+WEB_ENGINE="${WEB_ENGINE:-apache2}"
+if [[ "$WEB_ENGINE" == nginx ]]; then
+  nginx -t >/dev/null 2>&1 || fail "Configuration Nginx invalide."
+  if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet nginx; then
+    systemctl reload nginx || fail "Impossible de recharger Nginx."
+  fi
+  ok "Configuration Nginx vérifiée."
+elif [[ "$WEB_ENGINE" == apache2 ]] && command -v apache2ctl >/dev/null 2>&1; then
   # The existing TicketFlow vhost is retained; no other sites are removed.
   apache2ctl configtest >/dev/null 2>&1 || fail "Configuration Apache invalide. Consultez apache2ctl configtest."
   if command -v systemctl >/dev/null 2>&1 && systemctl is-active --quiet apache2; then
@@ -78,7 +91,8 @@ if "$WITH_ADMIN"; then
     if php -r '
       $c=require $argv[1];
       $db=$c["database"];
-      $pdo=new PDO("mysql:host=".$db["host"].";port=".$db["port"].";dbname=".$db["name"].";charset=utf8mb4",$db["user"],$db["password"]);
+      require_once dirname($argv[1], 2)."/src/Database/Database.php";
+      $pdo=(new \App\Database\Database($db))->pdo();
       exit((int)$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn()===0?0:10);
     ' "$APP_DIR/config/config.php"; then
       php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Création Administrateur interrompue."
@@ -86,7 +100,13 @@ if "$WITH_ADMIN"; then
       ok "Compte utilisateur existant : aucun nouveau compte créé."
     fi
     printf '\nOuverture de TicketFlow Management Console...\n'
-    /usr/local/bin/tfmc < /dev/tty
+    tfmc_rc=0
+    /usr/local/bin/tfmc < /dev/tty || tfmc_rc=$?
+    if [[ "$tfmc_rc" == 42 ]]; then
+      printf "TFMC fermé. Pour une session root dédiée : exec /usr/local/bin/tfmc\n"
+    elif [[ "$tfmc_rc" != 0 ]]; then
+      fail "TFMC ne s’est pas ouvert."
+    fi
   else
     printf 'Aucun terminal interactif disponible. Exécutez depuis la console : sudo php %s/scripts/setup-admin.php\n' "$APP_DIR"
     printf 'Puis lancez : sudo tfmc\n'

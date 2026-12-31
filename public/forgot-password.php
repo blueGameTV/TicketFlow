@@ -42,7 +42,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                         ->execute(['uid'=>(int)$account['id']]);
                     $raw=bin2hex(random_bytes(32));
                     $pdo->prepare('INSERT INTO password_reset_tokens(user_id,token_hash,expires_at)
-                        VALUES(:uid,:hash,DATE_ADD(NOW(),INTERVAL 30 MINUTE))')
+                        VALUES(:uid,:hash,' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 30, 'MINUTE') . ')')
                         ->execute(['uid'=>(int)$account['id'],'hash'=>hash('sha256',$raw)]);
                     $base=rtrim((string)($config['app']['base_url'] ?? ''),'/');
                     $url=($base!==''?$base.'/':'').'reset-password.php?token='.urlencode($raw);
@@ -82,18 +82,18 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
                     try{
                         $q=$pdo->prepare("SELECT id FROM password_recovery_requests
                             WHERE user_id=:uid AND method='support_code' AND status IN ('pending','approved')
-                            AND requested_at>=DATE_SUB(NOW(),INTERVAL 30 MINUTE) ORDER BY id DESC LIMIT 1");
+                            AND requested_at>=" . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 30, 'MINUTE', true) . " ORDER BY id DESC LIMIT 1");
                         $q->execute(['uid'=>(int)$account['id']]);
 
                         if(!$q->fetchColumn()){
-                            $i=$pdo->prepare("INSERT INTO password_recovery_requests(user_id,method,status,request_ip,requested_at)
+                            $i=\App\Database\SqlDialect::prepareInsert($pdo, "INSERT INTO password_recovery_requests(user_id,method,status,request_ip,requested_at)
                                 VALUES(:uid,'support_code','pending',:ip,NOW())");
                             $i->execute(['uid'=>(int)$account['id'],'ip'=>$auditService->clientIp()]);
                             $auditService->log(
                                 (int)$account['id'],
                                 'password_recovery_support_requested',
                                 'password_recovery',
-                                (int)$pdo->lastInsertId()
+                                \App\Database\SqlDialect::insertedId($pdo, $i)
                             );
                         }
 
@@ -142,7 +142,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light dark">
 <title><?= htmlspecialchars(t('recovery.page_title')) ?> - <?= htmlspecialchars($appName) ?></title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
-<link rel="stylesheet" href="assets/css/app.css?v=1.4.0-ui18">    </head>
+<link rel="stylesheet" href="assets/css/app.css?v=1.4.1">    </head>
 <body class="auth-page tf-recovery-page tf-recovery-pro">
 <main class="tf-recovery-layout">
 <aside class="tf-recovery-brand" aria-label="TicketFlow">

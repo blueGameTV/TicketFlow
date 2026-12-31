@@ -158,7 +158,7 @@ final class NotificationService
         $stmt = $this->pdo->prepare(
             'DELETE FROM notifications
              WHERE read_at IS NOT NULL
-               AND read_at < DATE_SUB(NOW(), INTERVAL ' . $days . ' DAY)'
+               AND read_at < ' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset('NOW()', $days, 'DAY', true) . ''
         );
         $stmt->execute();
         return $stmt->rowCount();

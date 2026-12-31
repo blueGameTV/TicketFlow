@@ -70,7 +70,7 @@ final class Auth
             if ($user) {
                 $failures = $this->recentFailures($identifier, $ip);
                 if ($failures >= self::MAX_FAILURES) {
-                    $lock = $this->pdo->prepare('UPDATE users SET locked_until = DATE_ADD(NOW(), INTERVAL 15 MINUTE) WHERE id = :id');
+                    $lock = $this->pdo->prepare('UPDATE users SET locked_until = ' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", 15, 'MINUTE') . ' WHERE id = :id');
                     $lock->bindValue(':id', (int) $user['id'], PDO::PARAM_INT);
                     $lock->execute();
                     $this->lastError = 'Trop de tentatives. Le compte est verrouillé temporairement.';
@@ -281,7 +281,7 @@ final class Auth
 
     private function recentFailures(string $email, string $ip): int
     {
-        $s = $this->pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE success=0 AND created_at >= DATE_SUB(NOW(), INTERVAL 15 MINUTE) AND email=:email');
+        $s = $this->pdo->prepare('SELECT COUNT(*) FROM login_attempts WHERE success=0 AND created_at >= ' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", 15, 'MINUTE', true) . ' AND email=:email');
         $s->bindValue(':email', $email);
         $s->execute();
         return (int) $s->fetchColumn();
@@ -289,7 +289,7 @@ final class Auth
 
     private function registerSession(int $userId): void
     {
-        $s = $this->pdo->prepare('INSERT INTO user_sessions (session_id,user_id,ip_address,user_agent,last_seen_at,expires_at) VALUES (:sid,:uid,:ip,:ua,NOW(),DATE_ADD(NOW(), INTERVAL :idle_seconds SECOND))');
+        $s = $this->pdo->prepare('INSERT INTO user_sessions (session_id,user_id,ip_address,user_agent,last_seen_at,expires_at) VALUES (:sid,:uid,:ip,:ua,NOW(),' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", ':idle_seconds', 'SECOND') . ')');
         $s->execute(['sid'=>session_id(),'uid'=>$userId,'ip'=>$this->audit->clientIp(),'ua'=>mb_substr((string)($_SERVER['HTTP_USER_AGENT'] ?? ''),0,255), 'idle_seconds'=>SessionTimeout::seconds($this->pdo)]);
     }
 
@@ -311,7 +311,7 @@ final class Auth
 
     private function touchSession(): void
     {
-        $s = $this->pdo->prepare('UPDATE user_sessions SET last_seen_at=NOW(), expires_at=DATE_ADD(NOW(), INTERVAL :idle_seconds SECOND) WHERE session_id=:sid AND revoked_at IS NULL');
+        $s = $this->pdo->prepare('UPDATE user_sessions SET last_seen_at=NOW(), expires_at=' . \App\Database\SqlDialect::forPdo($this->pdo)->dateOffset("NOW()", ':idle_seconds', 'SECOND') . ' WHERE session_id=:sid AND revoked_at IS NULL');
         $s->execute(['sid'=>session_id(), 'idle_seconds'=>SessionTimeout::seconds($this->pdo)]);
     }
 }

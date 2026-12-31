@@ -1,0 +1,4 @@
+services:
+  app:
+    ports:
+      - "${TF_HTTP_BIND:-0.0.0.0}:${TF_HTTP_PORT:-8080}:8080"

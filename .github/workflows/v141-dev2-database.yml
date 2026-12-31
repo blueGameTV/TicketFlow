@@ -1,0 +1,136 @@
+name: TicketFlow — V1.4.1 infrastructure compatibility
+
+on:
+  push:
+    branches: [main, v1.4.1]
+    paths:
+      - 'src/**'
+      - 'public/**'
+      - 'templates/**'
+      - 'scripts/**'
+      - 'config/**'
+      - '.github/tests/dev2/**'
+      - 'database/postgresql/**'
+      - '.github/tests/dev3/**'
+      - '.github/tests/dev4/**'
+      - 'deploy/**'
+      - 'VERSION'
+      - 'install.sh'
+      - 'update.sh'
+      - '.github/workflows/v141-dev2-database.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    container: php:8.4-fpm
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: ticketflow_dev2_test
+          MARIADB_USER: ticketflow_test
+          MARIADB_PASSWORD: dev2-test-only
+          MARIADB_ROOT_PASSWORD: dev2-root-test-only
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: ticketflow_dev2_test
+          POSTGRES_USER: ticketflow_test
+          POSTGRES_PASSWORD: dev2-test-only
+        options: >-
+          --health-cmd="pg_isready -U ticketflow_test -d ticketflow_dev2_test"
+          --health-interval=10s --health-timeout=5s --health-retries=12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PDO drivers
+        run: |
+          apt-get update -qq
+          apt-get install -y --no-install-recommends libpq-dev postgresql-client mariadb-client libonig-dev libzip-dev curl nginx
+          docker-php-ext-install -j2 pdo_mysql pdo_pgsql mbstring zip
+      - name: PHP and Bash syntax checks
+        run: |
+          php -v
+          find public src scripts templates config .github/tests/dev2 .github/tests/dev3 -name '*.php' ! -path '*/config/config.php' -print0 | xargs -0 -r -n1 php -l
+          bash -n install.sh
+          bash -n update.sh
+          bash -n scripts/update-archive.sh
+          bash -n scripts/repair-install.sh
+      - name: Versioned installer source guard
+        run: |
+          bash install.sh --source-info | grep -Fx 'branch=v1.4.1'
+          bash install.sh --source-info | grep -Fx 'version=1.4.1'
+          bash install.sh --source-info | grep -Fx 'engine=mariadb'
+          bash install.sh --source-info | grep -Fx 'archive=https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/v1.4.1'
+          if TICKETFLOW_BRANCH=main bash install.sh --source-info; then exit 1; fi
+          TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info | grep -Fx 'engine=postgresql'
+          bash install.sh --source-info | grep -Fx 'web=apache2'
+          TICKETFLOW_WEB_SERVER=nginx TICKETFLOW_DB_ENGINE=postgresql bash install.sh --source-info | grep -Fx 'web=nginx'
+          if TICKETFLOW_WEB_SERVER=unsupported bash install.sh --source-info; then exit 1; fi
+          bash -n deploy/nginx/render-config.sh
+          bash -n .github/tests/dev4/nginx-http.sh
+          if TICKETFLOW_DB_ENGINE=unsupported bash install.sh --source-info; then exit 1; fi
+      - name: Unit checks
+        run: php .github/tests/dev2/database-compatibility.php
+      - name: MariaDB integration
+        env:
+          TF_DEV2_INTEGRATION: '1'
+          TF_DEV2_ENGINE: mariadb
+          TF_DEV2_HOST: mariadb
+          TF_DEV2_DB_NAME: ticketflow_dev2_test
+          TF_DEV2_DB_USER: ticketflow_test
+          TF_DEV2_DB_PASSWORD: dev2-test-only
+        run: php .github/tests/dev2/database-compatibility.php
+      - name: PostgreSQL integration
+        env:
+          TF_DEV2_INTEGRATION: '1'
+          TF_DEV2_ENGINE: postgresql
+          TF_DEV2_HOST: postgres
+          TF_DEV2_DB_NAME: ticketflow_dev2_test
+          TF_DEV2_DB_USER: ticketflow_test
+          TF_DEV2_DB_PASSWORD: dev2-test-only
+        run: php .github/tests/dev2/database-compatibility.php
+      - name: PostgreSQL full installation schema (non-superuser)
+        env:
+          PGPASSWORD: dev2-test-only
+        run: |
+          psql -h postgres -U ticketflow_test -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE ROLE ticketflow_dev3 LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD 'dev3-test-only';
+          CREATE DATABASE ticketflow_dev3 OWNER ticketflow_dev3;
+          REVOKE ALL ON DATABASE ticketflow_dev3 FROM PUBLIC;
+          SQL
+          PGPASSWORD=dev3-test-only psql -h postgres -U ticketflow_dev3 -d ticketflow_dev3 -v ON_ERROR_STOP=1 -f database/postgresql/schema.sql
+          mkdir -p storage/logs storage/uploads storage/cache storage/sessions
+          php .github/tests/dev3/postgresql-install.php
+          php scripts/healthcheck.php
+          php -S 127.0.0.1:8080 -t public > /tmp/ticketflow-php-server.log 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true; cat /tmp/ticketflow-php-server.log' EXIT
+          curl --retry 5 --retry-connrefused --retry-delay 1 -fsS http://127.0.0.1:8080/login.php -o /tmp/ticketflow-login.html
+          grep -q 'tf-login17-page' /tmp/ticketflow-login.html
+      - name: PostgreSQL authenticated Dashboards (all four roles)
+        run: |
+          php .github/tests/dev3/dashboard-fixtures.php postgresql
+          bash .github/tests/dev3/dashboard-http.sh
+      - name: Nginx and PHP-FPM with PostgreSQL
+        run: bash .github/tests/dev4/nginx-http.sh
+      - name: MariaDB authenticated Dashboards (all four roles)
+        env:
+          MYSQL_PWD: dev2-root-test-only
+        run: |
+          mariadb -h mariadb -u root < database/schema.sql
+          mariadb -h mariadb -u root -e "GRANT ALL PRIVILEGES ON ticketflow.* TO 'ticketflow_test'@'%';"
+          mariadb -h mariadb -u root ticketflow < database/migrations/v130_dev6_password_recovery.sql
+          mariadb -h mariadb -u root ticketflow < database/migrations/v140_dev11_ticket_presence.sql
+          php .github/tests/dev3/dashboard-fixtures.php mariadb
+          php scripts/mfa-migrate.php
+          php scripts/healthcheck.php
+          bash .github/tests/dev3/dashboard-http.sh
+      - name: Nginx and PHP-FPM with MariaDB
+        run: bash .github/tests/dev4/nginx-http.sh

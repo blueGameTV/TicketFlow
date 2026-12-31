@@ -20,6 +20,11 @@ $releases = $releaseNoteService->releases();
 if ($translator->locale() === 'en') {
     $releaseTranslations = [
         'Version en validation' => 'Version under validation',
+        'Apache2 ou Nginx avec PHP-FPM, MariaDB ou PostgreSQL : choix indépendants.' => 'Apache2 or Nginx with PHP-FPM, MariaDB or PostgreSQL: independent choices.',
+        'Installation native Debian et Ubuntu ; Docker Compose facultatif.' => 'Native installation on Debian and Ubuntu; optional Docker Compose.',
+        'Mise à jour avec sauvegarde vérifiée et conservation des données et de l’infrastructure.' => 'Upgrade with verified backup and preservation of data and infrastructure.',
+        'TFMC adapté au déploiement, aux services et au moteur SQL, avec déconnexion.' => 'TFMC adapts to the deployment, services and SQL engine, with sign-out.',
+        'Tests automatisés de compatibilité, de mise à jour et de persistance.' => 'Automated compatibility, upgrade and persistence tests.',
         'TicketFlow v1.4.0 — Security Update' => 'TicketFlow v1.4.0 — Security Update',
         'MFA TOTP, codes de récupération et contrôles de connexion renforcés.' => 'TOTP MFA, recovery codes and stronger sign-in protection.',
         'Assistant d’installation simplifié, console TFMC et configuration de sécurité.' => 'Simplified installation wizard, TFMC console and security configuration.',
@@ -120,8 +125,8 @@ require __DIR__ . '/../templates/shared/header.php';
 
 <section class="tf-about-facts">
     <article><i class="fa-solid fa-user-gear"></i><div><span><?= htmlspecialchars(t('about.creator')) ?></span><strong>blueGameTV</strong></div></article>
-    <article><i class="fa-solid fa-code"></i><div><span><?= htmlspecialchars(t('about.technologies')) ?></span><strong>PHP · MariaDB · Apache · JavaScript</strong></div></article>
-    <article><i class="fa-solid fa-shield-halved"></i><div><span><?= htmlspecialchars(t('about.previous_version')) ?></span><strong>v1.3.2</strong></div></article>
+    <article><i class="fa-solid fa-code"></i><div><span><?= htmlspecialchars(t('about.technologies')) ?></span><strong>PHP · MariaDB / PostgreSQL · Apache2 / Nginx · JavaScript</strong></div></article>
+    <article><i class="fa-solid fa-shield-halved"></i><div><span><?= htmlspecialchars(t('about.previous_version')) ?></span><strong>v1.4.0</strong></div></article>
     <article><i class="fa-solid fa-circle-check"></i><div><span><?= htmlspecialchars(t('about.current_status')) ?></span><strong><?= htmlspecialchars(t('about.release_branch')) ?></strong></div></article>
 </section>
 

@@ -55,13 +55,13 @@ try {
     }
 
     $sql = 'SELECT t.ticket_number, tt.code AS type_code, tt.name AS type_name, tc.name AS category_name,
-                   t.title, CONCAT(requester.firstname, " ", requester.lastname) AS requester_name,
+                   t.title, CONCAT(requester.firstname, \' \', requester.lastname) AS requester_name,
                    requester.email AS requester_email, requester_group.name AS requester_group,
-                   CONCAT(manager.firstname, " ", manager.lastname) AS manager_name,
-                   CONCAT(assigned_it.firstname, " ", assigned_it.lastname) AS assigned_it_name,
+                   CONCAT(manager.firstname, \' \', manager.lastname) AS manager_name,
+                   CONCAT(assigned_it.firstname, \' \', assigned_it.lastname) AS assigned_it_name,
                    p.name AS priority_name, ts.name AS status_name,
                    t.created_at, t.updated_at, t.resolved_at, t.closed_at,
-                   CASE WHEN t.resolved_at IS NOT NULL THEN ROUND(TIMESTAMPDIFF(MINUTE, t.created_at, t.resolved_at) / 60, 2) ELSE NULL END AS resolution_hours
+                   CASE WHEN t.resolved_at IS NOT NULL THEN ROUND(' . \App\Database\SqlDialect::forPdo($pdo)->minutesBetween('t.created_at', 't.resolved_at') . ' / 60, 2) ELSE NULL END AS resolution_hours
             FROM tickets t
             INNER JOIN ticket_types tt ON tt.id = t.type_id
             LEFT JOIN ticket_categories tc ON tc.id = t.category_id

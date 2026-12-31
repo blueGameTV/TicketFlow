@@ -1,0 +1,43 @@
+name: TicketFlow — V1.4.1 native package matrix
+on:
+  push:
+    branches: [main, v1.4.1]
+    paths:
+      - 'install.sh'
+      - 'VERSION'
+      - 'deploy/**'
+      - 'scripts/**'
+      - 'src/**'
+      - 'public/**'
+      - 'templates/**'
+      - 'database/**'
+      - 'config/**'
+      - '.github/tests/**'
+      - '.github/workflows/v141-dev5-ubuntu.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro:
+          - {image: 'debian:13', php: '8.4'}
+          - {image: 'ubuntu:24.04', php: '8.3'}
+          - {image: 'ubuntu:26.04', php: '8.5'}
+        web: [apache2, nginx]
+        database: [mariadb, postgresql]
+    name: ${{ matrix.distro.image }} / ${{ matrix.web }} / ${{ matrix.database }}
+    container: ${{ matrix.distro.image }}
+    env:
+      TICKETFLOW_WEB_SERVER: ${{ matrix.web }}
+      TICKETFLOW_DB_ENGINE: ${{ matrix.database }}
+      TF_EXPECTED_PHP: ${{ matrix.distro.php }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Installer preflight and independent package choices
+        run: bash .github/tests/dev8/native-preflight.sh
+      - name: Native packages, database schema, authenticated Dashboards and service restart
+        run: bash .github/tests/dev5/native-stack.sh

@@ -1,5 +1,5 @@
 <?php
-/** TicketFlow Management Console - v1.4.0 DEV9 (standalone, local root CLI). */
+/** TicketFlow Management Console - v1.4.1 (local root CLI or container root). */
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -7,6 +7,7 @@ if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
     fwrite(STDERR, "[ERREUR] TFMC nécessite sudo/root.\n"); exit(1);
 }
 $root = dirname(__DIR__);
+require_once $root . '/src/Database/Database.php';
 $cmd = $argv[1] ?? 'menu';
 $sub = $argv[2] ?? '';
 $arg = $argv[3] ?? '';
@@ -27,13 +28,7 @@ function tf_db(string $root): PDO {
     $db = $c['database'];
     foreach (['host','name','user','password'] as $k) if (!array_key_exists($k,$db)) tf_abort('Paramètre DB absent: '.$k);
     // DB name is read only from local config, never from untrusted CLI parameters.
-    $dsn = sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $db['host'], (int)($db['port']??3306), $db['name']);
-    return new PDO($dsn,(string)$db['user'],(string)$db['password'],[
-        PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE=>PDO::FETCH_ASSOC,
-        PDO::ATTR_EMULATE_PREPARES=>false,
-        PDO::ATTR_TIMEOUT=>5,
-    ]);
+    return (new \App\Database\Database($db, 5))->pdo();
 }
 function tf_audit(PDO $pdo,string $action,array $details=[]): void {
     $stmt=$pdo->prepare('INSERT INTO audit_logs(user_id,action,entity_type,details,created_at) VALUES (NULL,:action,:entity,:details,NOW())');
@@ -44,7 +39,7 @@ function tf_setting(PDO $pdo,string $key,string $fallback=''): string {
     $s->execute(['k'=>$key]); $v=$s->fetchColumn(); return $v===false?$fallback:(string)$v;
 }
 function tf_set(PDO $pdo,array $pairs): void {
-    $s=$pdo->prepare('INSERT INTO app_settings (setting_key,setting_value) VALUES (:k,:v) ON DUPLICATE KEY UPDATE setting_value=VALUES(setting_value)');
+    $s=$pdo->prepare('INSERT INTO app_settings (setting_key,setting_value) VALUES (:k,:v) ' . \App\Database\SqlDialect::forPdo($pdo)->upsert(['setting_key'], ['setting_value']));
     $pdo->beginTransaction();
     try {
         foreach($pairs as $k=>$v) $s->execute(['k'=>$k,'v'=>$v]);
@@ -52,11 +47,67 @@ function tf_set(PDO $pdo,array $pairs): void {
         $pdo->commit();
     } catch(Throwable $e) { $pdo->rollBack(); throw $e; }
 }
+function tf_infra(string $root): array {
+    $docker = getenv('TF_DEPLOYMENT') === 'docker' || is_file('/.dockerenv') && is_link($root.'/config/mfa.key');
+    $meta = [];
+    foreach (@file($root.'/.ticketflow-source', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        if (str_contains($line,'=')) { [$key,$val]=explode('=',$line,2); $meta[$key]=$val; }
+    }
+    $web = $docker ? getenv('TF_WEB_SERVER') : ($meta['web'] ?? '');
+    if (!in_array($web,['apache2','nginx'],true)) {
+        $web = is_file('/etc/nginx/sites-enabled/ticketflow.conf') ? 'nginx' : 'apache2';
+    }
+    $os='Linux';
+    foreach (@file('/etc/os-release', FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+        if (str_starts_with($line,'PRETTY_NAME=')) { $os=trim(substr($line,12),'"'); break; }
+    }
+    $engine='inconnu';
+    try {
+        if (is_file($root.'/config/config.php')) {
+            $config=require $root.'/config/config.php';
+            if (is_array($config) && isset($config['database']) && is_array($config['database'])) {
+                $engine=\App\Database\Database::engine($config['database']);
+            }
+        }
+    } catch (Throwable) {}
+    return ['deployment'=>$docker?'Docker Compose':'Natif','docker'=>$docker,'os'=>$os,'web'=>$web,'db'=>$engine,
+        'db_label'=>match($engine){'postgresql'=>'PostgreSQL','mariadb'=>'MariaDB',default=>'SQL'},
+        'web_label'=>$web==='nginx'?'Nginx / PHP-FPM':'Apache2'];
+}
+function tf_service(string $service): string {
+    if (!is_dir('/run/systemd/system') || !is_executable('/usr/bin/systemctl')) return 'non disponible (systemd)';
+    $proc=proc_open(['/usr/bin/systemctl','is-active',$service],[0=>['file','/dev/null','r'],1=>['pipe','w'],2=>['file','/dev/null','w']],$pipes);
+    if (!is_resource($proc)) return 'indisponible';
+    $value=trim((string)stream_get_contents($pipes[1])); fclose($pipes[1]); proc_close($proc);
+    return in_array($value,['active','inactive','failed','activating','deactivating','reloading'],true)?$value:'inconnu';
+}
+function tf_services(string $root): void {
+    $i=tf_infra($root);
+    if ($i['docker']) {
+        tf_out('État des conteneurs et journaux : sur l’hôte, docker compose ps / docker compose logs -f');
+        tf_out('Diagnostic PHP et SQL : docker compose exec -u 0:33 app tfmc doctor');
+        return;
+    }
+    $services=[$i['web'], $i['db'], 'cron'];
+    if ($i['web']==='nginx') $services[]='php'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'-fpm';
+    foreach ($services as $service) if ($service!=='inconnu') tf_out($service.' : '.tf_service($service));
+}
+function tf_logs(string $root): void {
+    $i=tf_infra($root);
+    if ($i['docker']) { tf_out('Sur l’hôte : docker compose logs --tail 50 app db worker'.($i['web']==='nginx'?' nginx':'')); return; }
+    tf_out('Journal système : journalctl -u '.$i['web'].' -u '.$i['db'].' --since today');
+    if($i['web']==='nginx') tf_out('PHP-FPM : journalctl -u php'.PHP_MAJOR_VERSION.'.'.PHP_MINOR_VERSION.'-fpm --since today');
+    tf_out('Application : storage/logs/php-error.log ; tâches : storage/logs/cron.log');
+    tf_out('Ne partagez pas les journaux sans retirer les données sensibles.');
+}
 function tf_help(): void {
-    tf_out('TicketFlow Management Console (TFMC) - DEV9');
+    tf_out('TicketFlow Management Console (TFMC)');
     tf_out('  sudo tfmc                       Menu interactif');
     tf_out('  sudo tfmc status                Informations système');
-    tf_out('  sudo tfmc doctor                Diagnostics PHP / Apache / routes');
+    tf_out('  sudo tfmc doctor                Diagnostics PHP / SQL / routes / sécurité');
+    tf_out('  sudo tfmc services              État des services sélectionnés');
+    tf_out('  sudo tfmc logs                  Emplacements des journaux');
+    tf_out('  Docker : docker compose exec -u 0:33 app tfmc status');
     tf_out('  sudo tfmc users list           Liste limitée des comptes (aucun secret)');
     tf_out('  sudo tfmc sessions list        Sessions actives (sans IDs de session)');
     tf_out('  sudo tfmc sessions revoke ID   Révoquer les sessions de l’utilisateur ID');
@@ -64,46 +115,64 @@ function tf_help(): void {
     tf_out('  sudo tfmc maintenance on       Activer maintenance manuelle');
     tf_out('  sudo tfmc maintenance off      Désactiver maintenance manuelle');
     tf_out('  sudo tfmc config show          Paramètres autorisés');
-    tf_out('  sudo tfmc config session MIN   Expiration 5..480 min (DEV6)');
+    tf_out('  sudo tfmc config session MIN   Expiration 5..480 min');
     tf_out('  sudo tfmc update status        Etat et version');
-    tf_out('  sudo tfmc update backup        Sauvegarde SQL et configuration');
-    tf_out('  sudo tfmc update --help       Aide gestionnaire (archive locale)');
+    tf_out('  sudo tfmc update backup        Sauvegarde SQL, fichiers et configuration');
+    tf_out('  sudo tfmc update --help       Aide de mise à jour');
 }
-function tf_exec_php(string $script,string $root): void {
+function tf_exec_php(string $script,string $root): int {
     $p=$root.'/scripts/'.$script;
-    if (!is_file($p)) { tf_out("[WARN] Script non disponible : $script"); return; }
+    if (!is_file($p)) { tf_out("[WARN] Script non disponible : $script"); return 1; }
     $proc=proc_open(['/usr/bin/php',$p],[0=>STDIN,1=>STDOUT,2=>STDERR],$pipes,$root);
     if (!is_resource($proc)) tf_abort('Échec exécution : '.$script);
     $status=proc_close($proc);
     if($status!==0) tf_out("[WARN] Diagnostic $script : code de sortie $status");
+    return $status;
 }
-/** TFMC DEV10 — delegated update manager, no shell interpolation. */
+/** Mise à jour native ; Docker est géré sur l'hôte, jamais depuis le conteneur. */
 function tf_update(string $root, array $args): void {
-    $updater='/usr/local/lib/ticketflow/update_manager.py';
-    if (!is_file($updater)) tf_abort('Gestionnaire DEV10 introuvable.');
-    $command=array_merge(['/usr/bin/python3',$updater,'--app',$root], $args ?: ['status']);
-    $proc=proc_open($command, [0=>STDIN,1=>STDOUT,2=>STDERR], $pipes, $root);
-    if (!is_resource($proc)) tf_abort('Impossible de lancer le gestionnaire.');
+    $op=$args[0]??'status';
+    if(tf_infra($root)['docker']){
+        tf_out('Docker : opérations à exécuter depuis le clone sur l’hôte.');
+        tf_out('État : docker compose ps');
+        tf_out('Sauvegarde : bash deploy/docker/backup.sh .ticketflow-backups/sauvegarde');
+        tf_out('Mise à jour : bash deploy/docker/update.sh (consulter le guide de mise à jour)');
+        return;
+    }
+    if(in_array($op,['--help','help'],true)){tf_out('tfmc update status | backup | apply');return;}
+    $options=match($op){'status'=>['--status'],'backup'=>['--backup-only'],'apply'=>[],default=>null};
+    if($options===null)tf_abort('Commande de mise à jour inconnue.');
+    $proc=proc_open(array_merge(['/bin/bash',$root.'/update.sh'],$options),[0=>STDIN,1=>STDOUT,2=>STDERR],$pipes,$root);
+    if(!is_resource($proc))tf_abort('Impossible de lancer le gestionnaire.');
     $rc=proc_close($proc);
-    if ($rc!==0) tf_abort('Gestionnaire de mise à jour : échec (code '.$rc.').', $rc);
+    if($rc!==0)tf_out('[WARN] Gestionnaire de mise à jour : code '.$rc.'.');
 }
 function tf_run(string $cmd,string $sub,string $arg,string $root): void {
     if(in_array($cmd,['help','--help','-h'],true)){tf_help();return;}
     if($cmd==='update'){tf_update($root,array_slice($GLOBALS['argv'],2));return;}
+    if($cmd==='services'){tf_services($root);return;}
+    if($cmd==='logs'){tf_logs($root);return;}
     if($cmd==='status'){
         tf_out('TicketFlow : '.(is_file($root.'/VERSION')?trim((string)file_get_contents($root.'/VERSION')):'inconnue'));
+        $i=tf_infra($root);
+        tf_out('Déploiement : '.$i['deployment']);
+        tf_out('Système : '.$i['os']);
+        tf_out('Serveur web : '.$i['web_label']);
         tf_out('PHP : '.PHP_VERSION);
+        tf_out('Moteur SQL : '.$i['db_label']);
         $pdo=tf_db($root);
-        tf_out('MariaDB : '.$pdo->getAttribute(PDO::ATTR_SERVER_VERSION));
+        tf_out($i['db_label'].' : '.$pdo->getAttribute(PDO::ATTR_SERVER_VERSION));
         tf_out('Comptes : '.$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn());
         tf_out('Tickets : '.$pdo->query('SELECT COUNT(*) FROM tickets')->fetchColumn());
         tf_out('Maintenance : '.(tf_setting($pdo,'maintenance_mode_enabled','0')==='1'?'activée':'désactivée'));
         return;
     }
     if($cmd==='doctor'){
-        tf_exec_php('healthcheck.php',$root);
-        tf_exec_php('route_check.php',$root);
-        tf_exec_php('security_audit.php',$root);
+        tf_services($root);
+        $errors=tf_exec_php('healthcheck.php',$root);
+        $errors|=tf_exec_php('route_check.php',$root);
+        $errors|=tf_exec_php('security_audit.php',$root);
+        if($errors!==0 && !stream_isatty(STDIN))exit(1);
         return;
     }
     if($cmd==='users'&&$sub==='list'){
@@ -152,12 +221,12 @@ function tf_run(string $cmd,string $sub,string $arg,string $root): void {
             if(!ctype_digit($arg)||(int)$arg<5||(int)$arg>480)tf_abort('Durée requise : entier de 5 à 480 minutes.');
             if(!tf_confirm("Modifier la durée d’inactivité à $arg minutes ?")){tf_out('Annulé.');return;}
             tf_set($pdo,['session_idle_minutes'=>(string)(int)$arg]);
-            tf_out('[OK] Durée modifiée (si DEV6 est active).');return;
+            tf_out('[OK] Durée modifiée.');return;
         }
     }
     tf_abort('Commande inconnue. Lancez : sudo tfmc help',2);
 }
-/** TFMC DEV9.3 — terminal UI. CLI operations remain unchanged. */
+/** TFMC — terminal UI. CLI operations remain unchanged. */
 function tf_ansi(string $text, string $code): string {
     if (!stream_isatty(STDOUT) || getenv('NO_COLOR') !== false || getenv('TERM') === 'dumb') return $text;
     return "\033[".$code."m".$text."\033[0m";
@@ -213,7 +282,7 @@ function tf_ips(): array {
     }
     return array_slice(array_unique($out),0,3);
 }
-/** TFMC DEV9.4 — logo contour fin, tableau de bord sans cadres. Les opérations CLI restent inchangées. */
+/** TFMC — logo contour fin, tableau de bord sans cadres. Les opérations CLI restent inchangées. */
 function tf_logo_lines(): array {
     return [
         '╭─────╮ ╭─────╮  ╭────╮ ╷    ╭╮ ╭─────╮ ╭─────╮ ╭─────╮ ╷        ╭───╮  ╷     ╷',
@@ -237,7 +306,7 @@ function tf_dashboard(string $root): void {
     echo PHP_EOL;
     foreach (tf_logo_lines() as $line) echo tf_ansi($line, '1;36'), PHP_EOL;
     echo tf_ansi('  TICKETFLOW MANAGEMENT CONSOLE', '1'), PHP_EOL;
-    echo tf_ansi('  Administration locale  /  DEV9.4', '2'), PHP_EOL;
+    echo tf_ansi('  Administration locale', '2'), PHP_EOL;
 
     $version = is_file($root.'/VERSION') ? trim((string)file_get_contents($root.'/VERSION')) : 'inconnue';
     [$mUsed, $mTotal] = tf_mem_info();
@@ -246,30 +315,33 @@ function tf_dashboard(string $root): void {
     $disk = ($dt !== false && $df !== false && $dt > 0)
         ? tf_bytes($dt-$df).' / '.tf_bytes($dt).'  ('.round(100*($dt-$df)/$dt).' %)' : 'indisponible';
 
+    $infra=tf_infra($root);
     tf_section('SYSTÈME');
-    echo tf_pair('Version', 'TicketFlow v'.$version), PHP_EOL;
     echo tf_pair('Hôte', gethostname() ?: 'inconnu'), PHP_EOL;
-    echo tf_pair('Système', php_uname('s').' '.php_uname('r')), PHP_EOL;
-    echo tf_pair('PHP', PHP_VERSION), PHP_EOL;
+    echo tf_pair('Système', $infra['os']), PHP_EOL;
+    echo tf_pair('Version', 'TicketFlow v'.$version), PHP_EOL;
+    echo tf_pair('Déploiement', $infra['deployment']), PHP_EOL;
     echo tf_pair('Mémoire RAM', $memory), PHP_EOL;
-    echo tf_pair('Stockage /', $disk), PHP_EOL;
+    echo tf_pair('Stockage', $disk), PHP_EOL;
     $ips = tf_ips();
     if (!$ips) echo tf_pair('IPv4', 'non détectée'), PHP_EOL;
     else foreach ($ips as $i => $ip) echo tf_pair($i === 0 ? 'IPv4' : '', $ip), PHP_EOL;
 
     tf_section('APPLICATION');
+    echo tf_pair('Serveur web', $infra['web_label']), PHP_EOL;
+    echo tf_pair('PHP', PHP_VERSION), PHP_EOL;
     try {
         if (!is_file($root.'/config/config.php')) throw new RuntimeException('Configuration manquante');
         $pdo = tf_db($root);
         $users = (int)$pdo->query('SELECT COUNT(*) FROM users')->fetchColumn();
         $tickets = (int)$pdo->query('SELECT COUNT(*) FROM tickets')->fetchColumn();
         $maintenance = tf_setting($pdo, 'maintenance_mode_enabled', '0') === '1' ? 'Activée' : 'Inactive';
-        echo tf_pair('MariaDB', tf_ansi('Connectée', '32')), PHP_EOL;
+        echo tf_pair($infra['db_label'], tf_ansi('Connectée', '32')), PHP_EOL;
         echo tf_pair('Utilisateurs', (string)$users), PHP_EOL;
         echo tf_pair('Tickets', (string)$tickets), PHP_EOL;
         echo tf_pair('Maintenance', $maintenance === 'Inactive' ? tf_ansi($maintenance,'32') : tf_ansi($maintenance,'33')), PHP_EOL;
     } catch (Throwable $e) {
-        echo tf_pair('MariaDB', tf_ansi('Indisponible', '33')), PHP_EOL;
+        echo tf_pair($infra['db_label'], tf_ansi('Indisponible', '33')), PHP_EOL;
         echo tf_pair('Diagnostic', 'Utilisez l’option 2 pour identifier le problème.'), PHP_EOL;
     }
 
@@ -279,7 +351,7 @@ function tf_dashboard(string $root): void {
         [3,'Utilisateurs',4,'Sessions (gestion)'],
         [5,'Maintenance',6,'Configuration'],
         [7,'Audit de sécurité',8,'Terminal administrateur'],
-        [9,'Actualiser',0,'Terminal root'],
+        [9,'Actualiser',0,'Déconnexion'],
     ];
     foreach ($entries as [$lNo,$lLabel,$rNo,$rLabel]) {
         $left = sprintf('  %d) %s', $lNo, $lLabel);
@@ -311,9 +383,10 @@ try {
         while(true){
             tf_dashboard($root);
             $choice=tf_read('TFMC > Choix [0-10] : ');
-            if($choice==='0') { tf_shell(); continue; } // TF_V140_SERVICES_UI_FIX1
+            if(feof(STDIN))break;
+            if($choice==='0') { tf_out('Déconnexion de TFMC.'); exit(42); }
             if($choice==='9') continue;
-            if($choice==='10') { tf_update($root,['status']); tf_out('Pour une sauvegarde : sudo tfmc update backup'); tf_read("\nEntrée pour revenir au menu… " ); continue; }
+            if($choice==='10') { tf_update($root,['status']); tf_out('Pour une sauvegarde native : tfmc update backup ; Docker : sur l’hôte.'); tf_read("\nEntrée pour revenir au menu… " ); continue; }
             if($choice==='8') { tf_shell(); continue; }
             $args=match($choice){
                 '1'=>['status','',''],
@@ -330,6 +403,6 @@ try {
             else tf_run(...[...$args,$root]);
             tf_read("\nEntrée pour revenir au menu… ");
         }
-        tf_out('TFMC fermé. Retour au shell.');
+        tf_out('TFMC fermé.');
     } else tf_run($cmd,$sub,$arg,$root);
-} catch(Throwable $e){tf_abort('Opération impossible : '.$e->getMessage());}
+} catch(Throwable $e){tf_abort('Opération impossible. Vérifiez le diagnostic local sans partager de secrets.');}

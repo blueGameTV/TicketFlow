@@ -29,7 +29,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
         $formatted=substr($digits,0,3).'-'.substr($digits,3);
         $hash=password_hash($digits,PASSWORD_DEFAULT);
         $u=$pdo->prepare("UPDATE password_recovery_requests SET status='approved',reviewed_by=:r,reviewed_at=NOW(),
-            code_hash=:h,code_expires_at=DATE_ADD(NOW(),INTERVAL 15 MINUTE),code_attempts=0 WHERE id=:id AND status='pending'");
+            code_hash=:h,code_expires_at=" . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW()", 15, 'MINUTE') . ",code_attempts=0 WHERE id=:id AND status='pending'");
         $u->execute(['r'=>(int)$user['id'],'h'=>$hash,'id'=>$id]);
         if($u->rowCount()!==1){$_SESSION['flash_error']=t('recovery_support.invalid_request');header('Location: support-recovery.php');exit;}
         $auditService->log((int)$user['id'],'password_recovery_approved','password_recovery',$id,['requester_username'=>$request['username'],'valid_minutes'=>15]);
@@ -45,9 +45,9 @@ $list=$pdo->prepare("SELECT prr.*,u.firstname,u.lastname,u.username,u.email,r.na
     CONCAT(rv.firstname,' ',rv.lastname) reviewer_name
     FROM password_recovery_requests prr INNER JOIN users u ON u.id=prr.user_id INNER JOIN roles r ON r.id=u.role_id
     LEFT JOIN groups_company g ON g.id=u.group_id LEFT JOIN users rv ON rv.id=prr.reviewed_by
-    WHERE ".implode(' AND ',$where)." ORDER BY FIELD(prr.status,'pending','approved','completed','rejected','expired'),prr.requested_at DESC LIMIT 200");
+    WHERE ".implode(' AND ',$where)." ORDER BY CASE prr.status WHEN 'pending' THEN 1 WHEN 'approved' THEN 2 WHEN 'completed' THEN 3 WHEN 'rejected' THEN 4 WHEN 'expired' THEN 5 ELSE 0 END,prr.requested_at DESC LIMIT 200");
 $list->execute($params); $requests=$list->fetchAll();
-$counts=$pdo->query("SELECT SUM(status='pending') pending_count,SUM(status='approved') approved_count FROM password_recovery_requests WHERE method='support_code'")->fetch() ?: [];
+$counts=$pdo->query("SELECT SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending_count,SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) approved_count FROM password_recovery_requests WHERE method='support_code'")->fetch() ?: [];
 
 require __DIR__ . '/../templates/shared/header.php';
 ?>

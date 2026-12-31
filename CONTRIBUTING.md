@@ -18,7 +18,7 @@ Avant de créer un signalement, consultez les [Issues existantes](https://github
 ### Exemple de signalement
 
 ```text
-Version de TicketFlow : 1.4.0
+Version de TicketFlow : 1.4.1
 Mon rôle : Collaborateur
 Page : Nouveau ticket
 
@@ -61,7 +61,7 @@ git pull --ff-only origin main
 git switch -c fix/ma-correction
 ```
 
-Envoyez ensuite votre branche sur votre copie du dépôt et ouvrez une PR. L'installation de Git est **uniquement utile pour contribuer au code**, pas pour installer TicketFlow en tant qu'utilisateur.
+Envoyez ensuite votre branche sur votre copie du dépôt et ouvrez une PR. Git est nécessaire pour contribuer ou déployer avec Docker Compose, mais pas pour une installation native par archive.
 
 ## Règles à respecter
 
@@ -89,7 +89,7 @@ Les migrations SQL du projet sont conservées dans `database/migrations/`. Les f
 
 ### Conventions PHP et interface
 
-TicketFlow 1.4.0 nécessite **PHP 8.4+**, Apache et MariaDB. Pour un nouveau fichier PHP, utilisez généralement :
+TicketFlow 1.4.1 nécessite **PHP 8.3+** (version fournie par la distribution prise en charge), Apache2 ou Nginx et MariaDB ou PostgreSQL. Docker Compose est facultatif. Pour un nouveau fichier PHP, utilisez généralement :
 
 ```php
 <?php

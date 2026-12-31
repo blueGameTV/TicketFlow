@@ -1,10 +1,12 @@
 # Documentation TicketFlow
 
-Retrouvez les guides d'installation, d'administration et de développement de **TicketFlow V1.4.0 — Security Update**.
+Retrouvez les guides d'installation, d'administration et de développement de **TicketFlow V1.4.1 — Infrastructure & Compatibility Update**.
 
 ## Installation et mise à jour
-- [Installer TicketFlow V1.4.0](installation.md)
-- [Mettre à jour vers V1.4.0](upgrade.md)
+- [Installer TicketFlow V1.4.1](installation.md)
+- [Mettre à jour vers V1.4.1](upgrade.md)
+- [Installation Docker (facultative)](installation-docker.md)
+- [Notes V1.4.1 (FR/EN)](v1.4.1/RELEASE-NOTES.md)
 - [Déploiement Apache](deployment-apache.md)
 - [Architecture du projet](architecture.md)
 
@@ -24,7 +26,7 @@ Retrouvez les guides d'installation, d'administration et de développement de **
 - [Statistiques](statistics.md)
 - [Alertes et maintenance](service-alerts-maintenance.md)
 
-## Développement et tests V1.4.0
+## Archives V1.4.0
 - [Vue d'ensemble (FR)](v1.4.0/README.fr.md) · [EN](v1.4.0/README.en.md)
 - [Inventaire DEV et FIX](v1.4.0/INVENTAIRE.md)
 - [Tests et validation (FR)](v1.4.0/TESTS.fr.md) · [EN](v1.4.0/TESTS.en.md)

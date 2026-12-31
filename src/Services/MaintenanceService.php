@@ -253,7 +253,7 @@ final class MaintenanceService
     {
         [$title, $message, $startsAt, $endsAt, $block] = $this->validateWindowData($data);
 
-        $stmt = $this->pdo->prepare(
+        $stmt = \App\Database\SqlDialect::prepareInsert($this->pdo, 
             'INSERT INTO maintenance_windows (created_by,title,message,starts_at,ends_at,block_access)
              VALUES (:uid,:title,:message,:starts_at,:ends_at,:block_access)'
         );
@@ -267,7 +267,7 @@ final class MaintenanceService
             'block_access' => $block ? 1 : 0,
         ]);
 
-        return (int)$this->pdo->lastInsertId();
+        return \App\Database\SqlDialect::insertedId($this->pdo, $stmt);
     }
 
     /**

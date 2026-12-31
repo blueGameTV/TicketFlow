@@ -22,13 +22,13 @@ $ticketStmt = $pdo->prepare(
     'SELECT t.id, t.ticket_number, t.title, t.requester_id, t.assigned_it_id,
             ts.code AS status_code, ts.name AS status_name,
             p.name AS priority_name, p.level AS priority_level,
-            CONCAT(r.firstname, " ", r.lastname) AS requester_name
+            CONCAT(r.firstname, \' \', r.lastname) AS requester_name
      FROM tickets t
      INNER JOIN ticket_statuses ts ON ts.id = t.status_id
      INNER JOIN priorities p ON p.id = t.priority_id
      INNER JOIN users r ON r.id = t.requester_id
      WHERE t.deleted_at IS NULL
-       AND (t.ticket_number LIKE :number OR t.title LIKE :title OR CONCAT(r.firstname, " ", r.lastname) LIKE :requester)
+       AND (t.ticket_number ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :number OR t.title ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :title OR CONCAT(r.firstname, \' \', r.lastname) ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :requester)
      ORDER BY t.updated_at DESC
      LIMIT 30'
 );
@@ -59,7 +59,7 @@ if (in_array($user['role'], ['Administrateur', 'IT'], true)) {
         'SELECT u.id, u.firstname, u.lastname, u.username, u.email, u.active, r.name AS role_name
          FROM users u
          INNER JOIN roles r ON r.id = u.role_id
-         WHERE u.firstname LIKE :first OR u.lastname LIKE :last OR u.username LIKE :username OR u.email LIKE :email
+         WHERE u.firstname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :first OR u.lastname ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :last OR u.username ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :username OR u.email ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :email
          ORDER BY u.active DESC, u.lastname, u.firstname
          LIMIT 6'
     );
@@ -77,11 +77,11 @@ if (in_array($user['role'], ['Administrateur', 'IT'], true)) {
 
     $groupStmt = $pdo->prepare(
         'SELECT g.id, g.name, g.active, COUNT(u.id) AS member_count,
-                CONCAT(m.firstname, " ", m.lastname) AS manager_name
+                CONCAT(m.firstname, \' \', m.lastname) AS manager_name
          FROM groups_company g
          LEFT JOIN users m ON m.id = g.manager_id
          LEFT JOIN users u ON u.group_id = g.id
-         WHERE g.name LIKE :name
+         WHERE g.name ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :name
          GROUP BY g.id, g.name, g.active, m.firstname, m.lastname
          ORDER BY g.active DESC, g.name
          LIMIT 5'

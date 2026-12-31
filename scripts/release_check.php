@@ -30,7 +30,18 @@ $requiredFiles = [
     'docs/roles-permissions.md',
     'docs/ticket-workflow.md',
     'deploy/apache/ticketflow.conf.example',
-    'docs/v1.4.0/RELEASE-GATES.fr.md',
+    'docs/v1.4.1/RELEASE-NOTES.md',
+    'docs/installation-docker.md',
+    'database/postgresql/schema.sql',
+    'deploy/nginx/ticketflow.conf.template',
+    'deploy/docker/setup.sh',
+    'deploy/docker/update.sh',
+    'deploy/docker/compose.yaml',
+    'deploy/docker/compose.apache2.yaml',
+    'deploy/docker/compose.nginx.yaml',
+    'deploy/docker/compose.mariadb.yaml',
+    'deploy/docker/compose.postgresql.yaml',
+    'scripts/tfmc-session.sh',
     'public/admin-services.php',
     'public/mfa-challenge.php',
     'src/Security/PasswordPolicy.php',
@@ -63,8 +74,8 @@ if (!$errors) {
     $ok[] = 'Documentation et fichiers de release principaux présents';
 }
 
-if ($version !== '1.4.0') {
-    $warnings[] = 'VERSION vaut « ' . $version . ' » au lieu de 1.4.0.';
+if ($version !== '1.4.1') {
+    $errors[] = 'VERSION vaut « ' . $version . ' » au lieu de 1.4.1.';
 } else {
     $ok[] = 'Version : ' . $version;
 }

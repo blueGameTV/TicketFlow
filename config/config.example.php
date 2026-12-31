@@ -22,6 +22,9 @@ return [
         'max_files_per_upload' => 5,
     ],
     'database' => [
+        // Missing engine in existing config.php means MariaDB (unchanged).
+        // For PostgreSQL use 'postgresql', normally port 5432, for a fresh DEV3 test installation.
+        'engine' => 'mariadb',
         'host' => '127.0.0.1',
         'port' => 3306,
         'name' => 'ticketflow',

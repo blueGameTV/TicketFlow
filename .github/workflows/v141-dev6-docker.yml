@@ -1,0 +1,34 @@
+name: TicketFlow — V1.4.1 Docker images
+on:
+  push:
+    branches: [main, v1.4.1]
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'deploy/docker/**'
+      - '.github/tests/dev6/**'
+      - '.github/tests/dev3/dashboard-http.sh'
+      - 'public/**'
+      - 'src/**'
+      - 'templates/**'
+      - 'scripts/**'
+      - 'database/**'
+      - 'lang/**'
+      - 'VERSION'
+      - '.github/workflows/v141-dev6-docker.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        web: [apache, nginx]
+        database: [mariadb, postgresql]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and verify stack
+        run: bash .github/tests/dev6/docker-stack.sh ${{ matrix.web }} ${{ matrix.database }}

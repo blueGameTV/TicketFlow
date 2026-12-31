@@ -14,6 +14,10 @@ if (!is_file($configFile)) {
 }
 
 $config = require $configFile;
+if (Database::engine($config['database'] ?? []) !== 'mariadb') {
+    fwrite(STDERR, "[ERREUR] Migration historique MariaDB uniquement ; utilisez le schéma PostgreSQL dédié.\n");
+    exit(1);
+}
 $pdo = (new Database($config['database'] ?? []))->pdo();
 
 $tableExists = static function (PDO $pdo, string $table): bool {

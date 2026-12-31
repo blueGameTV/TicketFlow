@@ -23,7 +23,7 @@ final class ServiceAlertService
              WHERE sa.status IN ('active','monitoring')
                AND sa.starts_at <= :now_start
                AND (sa.ends_at IS NULL OR sa.ends_at > :now_end)
-             ORDER BY FIELD(sa.severity,'critical','major','degraded','maintenance','info'), sa.starts_at DESC"
+             ORDER BY CASE sa.severity WHEN 'critical' THEN 1 WHEN 'major' THEN 2 WHEN 'degraded' THEN 3 WHEN 'maintenance' THEN 4 WHEN 'info' THEN 5 ELSE 0 END, sa.starts_at DESC"
         );
         $stmt->execute(['now_start' => $now, 'now_end' => $now]);
         return $stmt->fetchAll();
@@ -84,7 +84,7 @@ final class ServiceAlertService
             $endValue = date('Y-m-d H:i:s', $endTs);
         }
 
-        $stmt = $this->pdo->prepare(
+        $stmt = \App\Database\SqlDialect::prepareInsert($this->pdo, 
             'INSERT INTO service_alerts
              (created_by, service_name, title, message, severity, status, starts_at, ends_at)
              VALUES (:created_by,:service_name,:title,:message,:severity,:status,:starts_at,:ends_at)'
@@ -100,7 +100,7 @@ final class ServiceAlertService
             'ends_at' => $endValue,
         ]);
 
-        return (int)$this->pdo->lastInsertId();
+        return \App\Database\SqlDialect::insertedId($this->pdo, $stmt);
     }
 
     public function resolve(int $id, int $userId): void

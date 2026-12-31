@@ -181,7 +181,7 @@ if ($scope === 'archive') {
 }
 if ($q !== '') {
     $term = '%' . $q . '%';
-    $where[] = '(t.ticket_number LIKE :q_number OR t.title LIKE :q_title OR CONCAT(requester.firstname, " ", requester.lastname) LIKE :q_requester)';
+    $where[] = '(t.ticket_number ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_number OR t.title ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_title OR CONCAT(requester.firstname, \' \', requester.lastname) ' . \App\Database\SqlDialect::forPdo($pdo)->likeOperator() . ' :q_requester)';
     $params['q_number'] = $term;
     $params['q_title'] = $term;
     $params['q_requester'] = $term;
@@ -235,9 +235,9 @@ $sql = 'SELECT t.id, t.ticket_number, t.title, t.created_at, t.assigned_at, t.re
                p.id AS priority_id, p.name AS priority_name, p.level AS priority_level,
                tt.name AS type_name, tt.id AS type_id,
                tc.name AS category_name,
-               CONCAT(requester.firstname, " ", requester.lastname) AS requester_name,
+               CONCAT(requester.firstname, \' \', requester.lastname) AS requester_name,
                requester_group.name AS requester_group_name,
-               CONCAT(assigned_it.firstname, " ", assigned_it.lastname) AS assigned_it_name' .
+               CONCAT(assigned_it.firstname, \' \', assigned_it.lastname) AS assigned_it_name' .
         $from . ' ORDER BY p.level DESC, t.created_at ASC LIMIT ' . $perPage . ' OFFSET ' . $offset;
 $stmt = $pdo->prepare($sql);
 $stmt->execute($params);

@@ -21,8 +21,8 @@ $versionFile = $root . '/VERSION';
 $version = is_file($versionFile) ? trim((string) file_get_contents($versionFile)) : 'inconnue';
 result('[INFO]', 'TicketFlow - diagnostic v' . $version);
 
-if (PHP_VERSION_ID < 80100) {
-    $errors[] = 'PHP 8.1 minimum est requis. Version détectée : ' . PHP_VERSION;
+if (PHP_VERSION_ID < 80300) {
+    $errors[] = 'PHP 8.3 minimum est requis. Version détectée : ' . PHP_VERSION;
 } else {
     $success[] = 'PHP ' . PHP_VERSION;
 }
@@ -44,7 +44,7 @@ function iniBytes(string $value): int
     };
 }
 
-foreach (['pdo', 'pdo_mysql', 'mbstring', 'fileinfo', 'zip'] as $extension) {
+foreach (['pdo', 'mbstring', 'fileinfo', 'zip', 'sodium', 'xml', 'curl', 'posix'] as $extension) {
     if (!extension_loaded($extension)) {
         $errors[] = 'Extension PHP manquante : ' . $extension;
     } else {
@@ -96,9 +96,14 @@ if (is_file($configFile)) {
 if (!$errors && is_file($configFile)) {
     try {
         $config = require $configFile;
+        $driver = Database::driver($config['database'] ?? []);
+        if (!extension_loaded('pdo_' . $driver)) {
+            throw new RuntimeException('Extension PHP manquante : pdo_' . $driver);
+        }
         $db = new Database($config['database'] ?? []);
         $pdo = $db->pdo();
-        $success[] = 'Connexion MySQL réussie';
+        $dialect = \App\Database\SqlDialect::forPdo($pdo);
+        $success[] = 'Connexion ' . Database::engine($config['database'] ?? []) . ' réussie';
 
         $mail = $config['mail'] ?? [];
         $transport = strtolower((string) ($mail['transport'] ?? 'disabled'));
@@ -121,10 +126,10 @@ if (!$errors && is_file($configFile)) {
             'tickets', 'ticket_messages', 'ticket_history', 'manager_approvals', 'ticket_attachments', 'notifications',
             'app_settings', 'notification_preferences', 'email_queue', 'automation_events', 'saved_ticket_views',
             'service_alerts', 'maintenance_windows', 'user_release_views',
+            'password_recovery_requests', 'ticket_view_presence', 'user_totp', 'user_totp_recovery',
         ];
 
-        $tableStmt = $pdo->query('SHOW TABLES');
-        $tables = array_map('strval', $tableStmt->fetchAll(PDO::FETCH_COLUMN));
+        $tables = $dialect->tables($pdo);
         foreach ($requiredTables as $table) {
             if (!in_array($table, $tables, true)) {
                 $errors[] = 'Table manquante : ' . $table;
@@ -157,13 +162,12 @@ if (!$errors && is_file($configFile)) {
 
         $requiredColumns = [
             'tickets' => ['id','ticket_number','requester_id','assigned_it_id','type_id','category_id','priority_id','status_id','title','description','assigned_at','sla_response_due_at','sla_resolution_due_at','sla_response_alerted_at','sla_resolution_alerted_at','resolution','created_at','updated_at','resolved_at','closed_at','deleted_at'],
-            'users' => ['id','firstname','lastname','username','email','profile_photo','password_hash','role_id','group_id','arrival_date','active','last_login_at','must_change_password','password_changed_at','locked_until'],
+            'users' => ['id','firstname','lastname','username','email','profile_photo','password_hash','role_id','group_id','arrival_date','active','last_login_at','must_change_password','mfa_required','password_changed_at','locked_until'],
             'ticket_attachments' => ['id','ticket_id','uploaded_by','original_name','stored_name','mime_type','size_bytes','created_at'],
             'notifications' => ['id','user_id','ticket_id','type','title','message','link_url','read_at','created_at'],
         ];
         foreach ($requiredColumns as $table => $columns) {
-            $columnStmt = $pdo->query('SHOW COLUMNS FROM `' . $table . '`');
-            $present = array_map(static fn(array $row): string => (string) $row['Field'], $columnStmt->fetchAll(PDO::FETCH_ASSOC));
+            $present = in_array($table, $tables, true) ? $dialect->columns($pdo, $table) : [];
             foreach ($columns as $column) {
                 if (!in_array($column, $present, true)) {
                     $errors[] = 'Colonne manquante : ' . $table . '.' . $column;

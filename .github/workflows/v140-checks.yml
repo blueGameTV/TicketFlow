@@ -1,9 +1,9 @@
 name: TicketFlow — stable quality and security checks
 on:
   push:
-    branches: [main, v1.4.0]
+    branches: [main, v1.4.1]
   pull_request:
-    branches: [main, v1.4.0]
+    branches: [main, v1.4.1]
 
 permissions:
   contents: read
@@ -76,16 +76,14 @@ jobs:
           grep -q 'import-groups.php' public/admin-groups.php
           grep -q 'name="member_ids\[\]"' public/admin-group-form.php
           test -s public/import-groups.php
-      - name: Check stable installation documentation and non-root bootstrap
+      - name: Check stable release and installer source
         run: |
           set -euo pipefail
-          grep -Fq 'curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash' README.md
-          grep -Fq 'exec sudo -- bash -c "$_ticketflow_installer"' install.sh
-          grep -Fq 'main/VERSION' install.sh
-          if grep -Fq 'main/install.sh | sudo bash' README.md; then
-            echo "Old explicit sudo command is not allowed in the README." >&2
-            exit 1
-          fi
+          test "$(cat VERSION)" = '1.4.1'
+          bash install.sh --source-info | grep -Fx 'version=1.4.1'
+          bash install.sh --source-info | grep -Fx 'branch=v1.4.1'
+          grep -Fq 'https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.1/install.sh' README.md
+          php scripts/release_check.php
       - name: Check installer and updater Bash syntax
         run: |
           set -euo pipefail
@@ -106,7 +104,7 @@ jobs:
       - name: Ensure local secrets are not tracked
         run: |
           set -euo pipefail
-          if git ls-files | grep -E '(^|/)(config\.php|mfa\.key|\.env|database\.sql|.*\.pem|.*\.p12)$|^storage/(uploads|sessions|logs)/' | grep -v -E '(^|/)\.gitkeep$'; then
+          if git ls-files | grep -E '(^|/)(config\.php|mfa\.key|\.env|database\.sql|.*\.pem|.*\.p12)$|^storage/(uploads|sessions|logs)/' | grep -v -E '(^|/)\.gitkeep$|^deploy/docker/config\.php$'; then
             echo "Potential local credentials or runtime data are tracked." >&2
             exit 1
           fi

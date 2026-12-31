@@ -20,6 +20,10 @@ if (!is_file($migrationFile)) {
 }
 
 $config = require $configFile;
+if (Database::engine($config['database'] ?? []) !== 'mariadb') {
+    fwrite(STDERR, "[ERREUR] Migration historique MariaDB uniquement ; utilisez le schéma PostgreSQL dédié.\n");
+    exit(1);
+}
 $pdo = (new Database($config['database'] ?? []))->pdo();
 
 try {

@@ -60,8 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($action === 'heartbeat') {
         $stmt = $pdo->prepare(
             'INSERT INTO ticket_view_presence(ticket_id,user_id,tab_token,last_seen_at)
-             VALUES (:ticket,:user,:token,NOW(6))
-             ON DUPLICATE KEY UPDATE last_seen_at = NOW(6)'
+             VALUES (:ticket,:user,:token,' . \App\Database\SqlDialect::forPdo($pdo)->nowMicroseconds() . ') ' . \App\Database\SqlDialect::forPdo($pdo)->upsert(['ticket_id', 'user_id', 'tab_token'], ['last_seen_at'])
         );
         $stmt->execute(['ticket' => $ticketId, 'user' => $userId, 'token' => $token]);
     } elseif ($action === 'leave') {
@@ -90,7 +89,7 @@ $sql = 'SELECT p.user_id, u.firstname, u.lastname, r.name AS role_name, MAX(p.la
         INNER JOIN roles r ON r.id = u.role_id
         WHERE p.ticket_id = :ticket
           AND p.user_id <> :viewer
-          AND p.last_seen_at >= DATE_SUB(NOW(6), INTERVAL 45 SECOND) '
+          AND p.last_seen_at >= ' . \App\Database\SqlDialect::forPdo($pdo)->dateOffset("NOW(6)", 45, 'SECOND', true) . ' '
         . $allowed . '
         GROUP BY p.user_id, u.firstname, u.lastname, r.name
         ORDER BY recent DESC LIMIT 50';

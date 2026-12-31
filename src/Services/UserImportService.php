@@ -215,7 +215,7 @@ final class UserImportService
         try {
             $checkUsername = $this->pdo->prepare('SELECT id FROM users WHERE username = :username LIMIT 1');
             $checkEmail = $this->pdo->prepare('SELECT id FROM users WHERE email = :email LIMIT 1');
-            $insert = $this->pdo->prepare(
+            $insert = \App\Database\SqlDialect::prepareInsert($this->pdo, 
                 'INSERT INTO users (firstname, lastname, username, email, password_hash, role_id, group_id, arrival_date, active, must_change_password, password_changed_at)
                  VALUES (:firstname, :lastname, :username, :email, :password_hash, :role_id, :group_id, :arrival_date, :active, :must_change_password, NOW())'
             );
@@ -244,7 +244,7 @@ final class UserImportService
                     'active' => !empty($row['active']) ? 1 : 0,
                     'must_change_password' => !empty($row['must_change_password']) ? 1 : 0,
                 ]);
-                $newId = (int)$this->pdo->lastInsertId();
+                $newId = \App\Database\SqlDialect::insertedId($this->pdo, $insert);
                 $this->auditService->log($actorId, 'user_import_created', 'user', $newId, [
                     'email' => $row['email'],
                     'role_id' => $row['role_id'],

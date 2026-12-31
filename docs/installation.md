@@ -1,96 +1,119 @@
-# Installer TicketFlow 1.4.0
+# Installation native — TicketFlow V1.4.1
 
-Ce guide s'adresse aussi bien à une personne qui découvre Linux qu'à un administrateur système.
+[English](#english) · [Installation Docker](installation-docker.md) · [README](../README.md)
 
-## Avant de commencer
+> Version stable `1.4.1`. Ne pas relancer l'installation sur une instance existante. Docker est une autre méthode, facultative.
 
-TicketFlow s'installe sur une machine ou une **VM dédiée**, de préférence sous **Debian 13 (Trixie)**, avec une connexion Internet, le programme `curl` et un compte disposant de droits administrateur.
+## Français
 
-Il n'est pas nécessaire de connaître Git, PHP ou MariaDB : l'assistant installe et configure automatiquement les composants compatibles.
+Les tests CI ne sont pas installés : l'archive de distribution est extraite sans `.github/` ni l'ancien dossier `tests/`. Les diagnostics de production restent disponibles dans `scripts/`.
 
-> **Droits administrateur :** l'installation modifie le serveur et doit être autorisée par le système. La commande ci-dessous ne contient pas de préfixe d'élévation des droits ; si nécessaire, le programme demande automatiquement les autorisations du compte administrateur. Si votre système n'autorise pas cette opération, connectez-vous d'abord en tant qu'administrateur du serveur.
+### 1. Prérequis
 
-## 1. Préparer Debian : commandes APT à copier-coller
+Utiliser une machine ou VM **vierge et dédiée**, avec systemd, une connexion Internet, APT et un accès root. Les distributions prises en charge sont :
 
-Dans le terminal **Administrateur / root** de Debian 13, copiez exactement :
+| Système | PHP natif |
+|---|---|
+| Debian 13 (Trixie) | 8.4 |
+| Ubuntu 24.04 LTS | 8.3 |
+| Ubuntu 26.04 LTS | 8.5 |
+
+Les paquets proviennent des dépôts de la distribution. Aucun dépôt tiers ou PPA n'est ajouté automatiquement. Une autre version PHP préconfigurée ou un serveur web incompatible provoque un arrêt. Pour Ubuntu, les dépôts nécessaires, dont Universe si requis, doivent être disponibles.
+
+L'installateur sélectionne **un seul serveur web** et **un seul moteur SQL**, indépendamment :
+
+| Serveur web | Base de données |
+|---|---|
+| Apache2 | MariaDB |
+| Apache2 | PostgreSQL |
+| Nginx + PHP-FPM | MariaDB |
+| Nginx + PHP-FPM | PostgreSQL |
+
+### 2. Télécharger l'installateur
+
+Dans un terminal root (`su -` sur Debian ou élévation autorisée sur Ubuntu) :
 
 ```bash
 apt update
-apt install -y apache2 mariadb-server mariadb-client curl tar openssl ca-certificates php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
+apt install -y curl ca-certificates
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.1/install.sh -o install.sh
 ```
 
-Si vous n'êtes pas connecté en root et que vous connaissez son mot de passe, `su -` permet d'ouvrir une session administrateur. Si votre compte n'y est pas autorisé, contactez l'administrateur du serveur. Ces commandes ne contiennent pas `sudo`, mais requièrent bien des **droits administrateur**.
+Le téléchargement ne lance pas l'installation. Examiner le script avant de l'exécuter. Ne pas préinstaller manuellement Apache ou MariaDB si vous voulez choisir Nginx ou PostgreSQL.
 
-APT est le programme de Debian qui installe les logiciels : Apache sert à afficher TicketFlow, MariaDB à enregistrer les tickets, PHP à faire fonctionner l'application et curl à télécharger les fichiers.
-
-## 2. Installation simple — une commande
-
-Toujours dans ce terminal, après la publication de la version 1.4.0 sur la branche stable `main` :
+### 3. Installer TicketFlow
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash
+bash install.sh
 ```
 
-**Cette commande installe la version présente sur `main` au moment de son exécution.** Tant que la mise en production de 1.4.0 n'est pas terminée, `main` peut encore contenir 1.3.2.
+Choisir le serveur web et le moteur SQL puis confirmer le récapitulatif. L'assistant installe uniquement les dépendances sélectionnées, télécharge une archive de la branche et prépare le schéma SQL. Il demande ensuite le premier administrateur dans le terminal. Git n'est pas nécessaire.
 
-Le script vérifie la distribution, installe Apache/MariaDB/PHP, récupère TicketFlow par archive HTTPS sans Git, prépare la base de données, applique les migrations et configure le serveur. Il demande ensuite le premier compte Administrateur dans le terminal, puis ouvre la console **TFMC**.
-
-L'assistant refuse d'écraser une installation existante ou un autre site qu'il ne peut pas gérer sans risque.
-
-### Installer depuis la branche de test 1.4.0 avant sa publication
-
-Sur une VM de test dédiée uniquement :
+Autre possibilité : sélectionner explicitement **une** configuration (sur un serveur vierge) :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.0/install.sh | bash
+TICKETFLOW_WEB_SERVER=apache2 TICKETFLOW_DB_ENGINE=mariadb bash install.sh
+# OU
+TICKETFLOW_WEB_SERVER=apache2 TICKETFLOW_DB_ENGINE=postgresql bash install.sh
+# OU
+TICKETFLOW_WEB_SERVER=nginx TICKETFLOW_DB_ENGINE=mariadb bash install.sh
+# OU
+TICKETFLOW_WEB_SERVER=nginx TICKETFLOW_DB_ENGINE=postgresql bash install.sh
 ```
 
-Pour une installation d'entreprise, relisez le script avant de l'exécuter : toute commande qui télécharge un script et l'exécute doit provenir d'une source de confiance.
-
-## 3. Après l'installation
-
-L'adresse affichée ressemble à :
-
-```text
-http://ADRESSE_IP_DU_SERVEUR/login.php
-```
-
-Vous pouvez vous connecter avec l'Administrateur créé. **Configurez HTTPS avant de donner un accès à TicketFlow depuis Internet.** L'installation Apache ne garantit pas la présence d'un certificat TLS valide.
-
-Le journal technique est enregistré sous `/var/log/ticketflow/`.
-
-## Pour comprendre les dépendances
-
-L'installateur utilise automatiquement APT pour installer les paquets adaptés :
-
-| Service | Paquets Debian |
-| --- | --- |
-| Site web | `apache2` |
-| Base de données | `mariadb-server`, `mariadb-client` |
-| Interpréteur | `php`, `php-cli`, `libapache2-mod-php` |
-| Extensions | `php-mysql`, `php-mbstring`, `php-xml`, `php-zip`, `php-curl` |
-| Téléchargement et sécurité | `curl`, `tar`, `openssl`, `ca-certificates` |
-
-PHP **8.4+** et les modules requis (dont PDO MySQL, mbstring et Sodium) doivent être disponibles via la distribution ou son dépôt de paquets compatible.
-
-## Problèmes courants
-
-**La commande curl est introuvable :** un administrateur doit installer l'utilitaire `curl` sur la machine. Sans outil de téléchargement, la commande de lancement ne peut pas fonctionner.
-
-**L'autorisation administrateur est refusée :** le compte ne peut pas installer Apache et MariaDB. Utilisez un compte administrateur ou contactez le responsable de votre serveur.
-
-**Une installation existe déjà :** ne relancez pas l'installateur ; utilisez le système de mise à jour.
-
-**Vous ne pouvez pas accéder à TicketFlow :** vérifiez l'adresse, Apache, le pare-feu, les permissions et le journal d'installation. Ne partagez aucun mot de passe, clé MFA ou fichier de configuration dans une Issue publique.
-
-## Mise à jour d'une installation existante
-
-Depuis une session administrateur du serveur :
+Pour afficher les paquets sans modifier le système :
 
 ```bash
-bash /var/www/ticketflow/update.sh
+TICKETFLOW_WEB_SERVER=nginx TICKETFLOW_DB_ENGINE=postgresql bash install.sh --platform-info
+bash install.sh --source-info
 ```
 
-Ne relancez jamais l'installation complète pour mettre à jour. L'outil effectue une sauvegarde avant les migrations ; conservez également une copie indépendante.
+Le mode interactif nécessite un terminal : télécharger le fichier puis lancer Bash, plutôt que passer le script dans un pipe.
 
-Consultez [le guide de mise à jour](upgrade.md), [la sécurité](../SECURITY.md) et [le README](../README.md).
+### 4. Connexion et exploitation
+
+Ouvrir l'adresse affichée, par exemple `http://192.168.1.35/login.php`. Le serveur web écoute sur le port 80. Le nom de serveur peut être défini avant l'installation avec `TICKETFLOW_SERVER_NAME`. L'adresse canonique est à la racine du site.
+
+```bash
+php /var/www/ticketflow/scripts/healthcheck.php
+tfmc
+```
+
+- Application : `/var/www/ticketflow` par défaut.
+- Configuration SQL et clé MFA : `config/config.php` et `config/mfa.key` dans le dossier applicatif, accès restreint.
+- Données applicatives : `storage/`.
+- Journaux d'installation : `/var/log/ticketflow/`.
+- Tâches planifiées : `/etc/cron.d/ticketflow` (toutes les 5 minutes).
+
+En cas d'erreur, vérifier le journal et l'état du service choisi : `systemctl status apache2` ou `systemctl status nginx`, et `systemctl status mariadb` ou `systemctl status postgresql`. Pour Nginx, vérifier également `php8.4-fpm` (adapter à la version du système). Ne jamais publier les mots de passe, les fichiers de configuration ou la clé MFA.
+
+Configurer TLS et les règles réseau avant toute exposition Internet. Ne pas relancer install.sh sur une installation existante, même après un échec partiel : diagnostiquer et conserver les données. Pour les instances existantes, consulter le [guide de mise à jour](upgrade.md).
+
+## English
+
+### 1. Requirements
+
+Use a **fresh dedicated VM or server** with systemd, Internet access, APT and root privileges. Supported native targets are Debian 13/PHP 8.4, Ubuntu 24.04 LTS/PHP 8.3 and Ubuntu 26.04 LTS/PHP 8.5. Packages come from distribution repositories; no external PPA is automatically added. The installer refuses an incompatible preconfigured PHP version or conflicting web server. Ensure required repositories are available.
+
+Choose Apache2 or Nginx/PHP-FPM independently of MariaDB or PostgreSQL. Docker is optional and has a [separate installation guide](installation-docker.md).
+
+### 2. Download and install
+
+Open a root terminal and run:
+
+```bash
+apt update
+apt install -y curl ca-certificates
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.1/install.sh -o install.sh
+bash install.sh
+```
+
+Review the downloaded script first. Select the web server and database, then confirm the summary. Only the selected dependencies are installed. The archive is downloaded without Git and the schema is initialized. Enter the first administrator's details in the terminal. Do not pipe the installer into Bash if you want interactive infrastructure choices.
+
+Alternatively, set `TICKETFLOW_WEB_SERVER=apache2` or `nginx` and `TICKETFLOW_DB_ENGINE=mariadb` or `postgresql` before `bash install.sh`. All four combinations are shown above. Use `--platform-info` to print the package plan without installing or `--source-info` to inspect the branch/version.
+
+### 3. Access and operation
+
+Open the displayed address, such as `http://192.168.1.35/login.php`. The native web server uses port 80. Set `TICKETFLOW_SERVER_NAME` before installation to specify a hostname. Run `php /var/www/ticketflow/scripts/healthcheck.php` for diagnostics and `tfmc` for the management console. Application files live under `/var/www/ticketflow` by default, protected SQL/MFA secrets under `config/`, data under `storage/`, installation logs under `/var/log/ticketflow/`, and scheduled tasks under `/etc/cron.d/ticketflow`.
+
+If something fails, inspect the selected systemd services (web server, database, and PHP-FPM if applicable) and the installation log. Never disclose secrets. Set up TLS and network access controls before Internet exposure. Do not rerun the installer on an existing or partially installed instance; see the [upgrade guide](upgrade.md).
