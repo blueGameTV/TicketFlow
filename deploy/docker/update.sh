@@ -62,6 +62,7 @@ exec 9>.ticketflow-backups/.update.lock
 flock -n 9 || die "Opération déjà en cours."
 backup="$(mktemp -d "$PWD/.ticketflow-backups/$(date +%Y%m%d-%H%M%S)-v$old.XXXXXX")"
 stopped=false; switched=false; success=false
+rollback_tags=()
 finish(){
  rc=$?
  trap - EXIT INT TERM
@@ -71,16 +72,24 @@ finish(){
   if "$switched"; then
    (umask 022; git reset --hard "$old_commit") || { echo "Reprise manuelle requise."; exit 1; }
    cp -p "$backup/compose.env" .env || { echo "Restauration manuelle de .env requise."; exit 1; }
-   for i in "${!old_ids[@]}"; do docker image tag "${old_ids[$i]}" "${old_tags[$i]}" || { echo "Restauration manuelle des images requise."; exit 1; }; done
+   for i in "${!rollback_tags[@]}"; do docker image tag "${rollback_tags[$i]}" "${old_tags[$i]}" || { echo "Restauration manuelle des images requise : ${rollback_tags[$i]}"; exit 1; }; done
   fi
   docker compose up -d --wait || { echo "Redémarrage manuel requis."; exit 1; }
  fi
+ for pin in "${rollback_tags[@]}"; do docker image rm "$pin" >/dev/null 2>&1 || true; done
  if ((rc)); then echo "[ERREUR] Sauvegarde : $backup" >&2; fi
  exit "$rc"
 }
 trap finish EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# Pin old images under extra local tags before a same-version rebuild can replace them.
+for i in "${!old_tags[@]}"; do
+  pin="ticketflow-rollback:$(basename "$backup")-$i"
+  [[ "$(docker image inspect --format '{{.Id}}' "${old_tags[$i]}")" == "${old_ids[$i]}" ]] || die "Image active différente du tag local : ${old_tags[$i]}"
+  docker image tag "${old_tags[$i]}" "$pin"
+  rollback_tags+=("$pin")
+done
 # Freeze application writes and make a logical backup using the CURRENT running image/configuration.
 stopped=true
 docker compose stop
