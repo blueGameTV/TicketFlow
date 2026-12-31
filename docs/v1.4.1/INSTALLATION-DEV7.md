@@ -1,5 +1,7 @@
 # TicketFlow V1.4.1 DEV7 — Docker Compose
 
+> Historique DEV7 : le guide d'installation Docker actuel, complet en français et anglais, est [docs/installation-docker.md](../installation-docker.md). Pour reproduire strictement la DEV7, utiliser le commit `ec3237fe36d22ea52172373247f70232e47f7e65`.
+
 ## Français
 
 Docker est une option, **pas une obligation**. L'installation native Debian/Ubuntu reste disponible. DEV7 automatise la création des conteneurs, du réseau privé, des volumes, des secrets, du schéma SQL et du worker de tâches planifiées.

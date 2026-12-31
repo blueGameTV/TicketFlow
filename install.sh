@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 — installateur de recette DEV6 (Debian 13, Ubuntu 24.04/26.04 LTS).
+# TicketFlow V1.4.1 — installateur natif de recette DEV8 (Debian 13, Ubuntu 24.04/26.04 LTS).
 # La branche de test est explicitement isolée de main ; ne pas utiliser en production.
 set -Eeuo pipefail
 
@@ -7,7 +7,7 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.1-dev.7"
+INSTALLER_BUILD="1.4.1-dev.8"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
 WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
 if [[ -z "$WEB_ENGINE" ]]; then
@@ -69,7 +69,7 @@ fi
 ARCHIVE_URL="https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/$BRANCH"
 
 # Read-only check for CI and test operators; no root or downloads required.
-if [[ "${1:-}" == "--source-info" ]]; then
+if [[ "${1:-}" == "--source-info" && $# == 1 ]]; then
   printf 'branch=%s\nversion=%s\nengine=%s\nweb=%s\narchive=%s\n' "$BRANCH" "$INSTALLER_BUILD" "$DB_ENGINE" "$WEB_ENGINE" "$ARCHIVE_URL"
   exit 0
 fi
@@ -165,7 +165,8 @@ printf '  Une installation existante ne sera jamais remplacée.\n'
 
 say "Vérification de la machine"
 [[ "$BRANCH" == "v1.4.1" ]] || fail "Source de distribution non prise en charge."
-[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; la mise à jour de recette sera traitée en DEV9."
+[[ ! -L "$APP_DIR" ]] || fail "Le chemin d’installation est un lien symbolique : aucun fichier ne sera remplacé."
+[[ ! -e "$APP_DIR" || ( -d "$APP_DIR" && -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ) ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; la mise à jour de recette sera traitée en DEV9."
 [[ "$APP_DIR" =~ ^/[a-zA-Z0-9_./-]+$ && "$APP_DIR" != *..* && "$APP_DIR" != / ]] || fail "Chemin d'installation invalide."
 command -v apt-get >/dev/null 2>&1 || fail "Debian ou Ubuntu avec apt-get est requis."
 command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]] || fail "Le système natif doit utiliser systemd."
@@ -209,7 +210,7 @@ ok "Machine compatible, aucun TicketFlow préexistant détecté."
 if [[ -t 0 && -t 1 ]]; then
   printf "\n  L'assistant prépare automatiquement $WEB_LABEL, $DB_LABEL et PHP.\n"
   read -r -p '  Démarrer l’installation ? [O/n] ' answer
-  [[ "$answer" != 'n' && "$answer" != 'N' && "$answer" != 'non' ]] || { printf 'Installation annulée.\n'; exit 0; }
+  case "${answer,,}" in ""|o|oui|y|yes) ;; *) printf 'Installation annulée.\n'; exit 0 ;; esac
 fi
 
 say "Préparation des composants nécessaires"
@@ -253,7 +254,7 @@ ok "$WEB_LABEL, $DB_LABEL et PHP sont disponibles."
 say "Téléchargement de TicketFlow"
 # Téléchargement HTTPS d'une archive de branche (pas de client Git).
 # Le nom de branche est explicite : aucun téléchargement de main ni de v1.4.0.
-[[ ! -e "$APP_DIR" || -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ]] \
+[[ ! -L "$APP_DIR" && ( ! -e "$APP_DIR" || ( -d "$APP_DIR" && -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ) ) ]] \
   || fail "Installation existante détectée. Aucune donnée ne sera remplacée."
 TMP_DIR="$(mktemp -d /tmp/ticketflow-setup.XXXXXXXX)"
 chmod 700 "$TMP_DIR"
@@ -282,20 +283,23 @@ DB_PASSWORD="$(openssl rand -hex 24)"
 say "Création de la base de données"
 if [[ "$DB_ENGINE" == "postgresql" ]]; then
   [[ -s "$APP_DIR/database/postgresql/schema.sql" ]] || fail "Schéma PostgreSQL absent."
-  pg_admin >>"$LOG_FILE" 2>&1 <<SQL
+  # Do not log SQL containing the generated password, including client errors.
+  if ! pg_admin >/dev/null 2>&1 <<SQL
 CREATE ROLE ${DB_USER} LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD '${DB_PASSWORD}';
 CREATE DATABASE ${DB_NAME} OWNER ${DB_USER} ENCODING 'UTF8' TEMPLATE template0;
 REVOKE ALL ON DATABASE ${DB_NAME} FROM PUBLIC;
 SQL
+  then fail "Impossible de créer le rôle ou la base PostgreSQL ; aucune information secrète n’a été journalisée."; fi
   PGPASSWORD="$DB_PASSWORD" psql -X -h 127.0.0.1 -p "$DB_PORT" -U "$DB_USER" -d "$DB_NAME" -v ON_ERROR_STOP=1 < "$APP_DIR/database/postgresql/schema.sql" >>"$LOG_FILE" 2>&1 \
     || fail "Impossible d'initialiser le schéma PostgreSQL."
 else
-mariadb --protocol=socket -uroot >>"$LOG_FILE" 2>&1 <<SQL
+if ! mariadb --protocol=socket -uroot >/dev/null 2>&1 <<SQL
 CREATE DATABASE \`${DB_NAME}\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER '${DB_USER}'@'localhost' IDENTIFIED BY '${DB_PASSWORD}';
 GRANT ALL PRIVILEGES ON \`${DB_NAME}\`.* TO '${DB_USER}'@'localhost';
 FLUSH PRIVILEGES;
 SQL
+then fail "Impossible de créer le compte ou la base MariaDB ; aucune information secrète n’a été journalisée."; fi
 
 if ! mariadb -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='roles'" | grep -qx '1'; then
   mariadb --protocol=socket -uroot "$DB_NAME" < "$APP_DIR/database/schema.sql" >>"$LOG_FILE" 2>&1
@@ -303,8 +307,8 @@ fi
 # Le schéma initial ne contient pas encore la table de récupération ajoutée en v1.3.0
 # La migration est idempotente (CREATE TABLE IF NOT EXISTS).
 MIGRATION_FILE="$APP_DIR/database/migrations/v130_dev6_password_recovery.sql"
+[[ -s "$MIGRATION_FILE" ]] || fail "Fichier de migration v1.3.1 absent ou vide : $MIGRATION_FILE"
 if [[ -s "$MIGRATION_FILE" ]]; then
-  [[ -s "$MIGRATION_FILE" ]] || fail "Fichier de migration v1.3.1 absent ou vide : $MIGRATION_FILE"
   mariadb --protocol=socket -uroot "$DB_NAME" < "$MIGRATION_FILE" >>"$LOG_FILE" 2>&1 \
     || fail "Impossible d'appliquer la migration v1.3.1."
   TABLE_PRESENT="$(mariadb -N -B --protocol=socket -uroot -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema='${DB_NAME}' AND table_name='password_recovery_requests'")"

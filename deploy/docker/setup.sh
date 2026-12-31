@@ -4,6 +4,7 @@ cd "$(dirname "$0")/../.."
 fail() { echo "[ERREUR] $*" >&2; exit 1; }
 command -v openssl >/dev/null || fail "OpenSSL requis."
 docker compose version >/dev/null 2>&1 || fail "Docker Compose v2 requis (docker compose version)."
+docker info >/dev/null 2>&1 || fail "Démon Docker inaccessible : aucun secret ni configuration ne sera créé."
 if [[ $# == 0 ]]; then
   read -rp 'Serveur web (apache2/nginx) : ' web
   read -rp 'Base de données (mariadb/postgresql) : ' db

@@ -65,7 +65,7 @@ jobs:
       - name: Test-only branch installer guard
         run: |
           bash install.sh --source-info | grep -Fx 'branch=v1.4.1'
-          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.7'
+          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.8'
           bash install.sh --source-info | grep -Fx 'engine=mariadb'
           bash install.sh --source-info | grep -Fx 'archive=https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/v1.4.1'
           if TICKETFLOW_BRANCH=main bash install.sh --source-info; then exit 1; fi

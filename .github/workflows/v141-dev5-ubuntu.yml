@@ -1,4 +1,4 @@
-name: TicketFlow — V1.4.1 DEV5 Ubuntu package matrix
+name: TicketFlow — V1.4.1 DEV5 / DEV8 native package matrix
 on:
   push:
     branches: [v1.4.1]
@@ -18,12 +18,13 @@ on:
 permissions:
   contents: read
 jobs:
-  ubuntu:
+  native:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
         distro:
+          - {image: 'debian:13', php: '8.4'}
           - {image: 'ubuntu:24.04', php: '8.3'}
           - {image: 'ubuntu:26.04', php: '8.5'}
         web: [apache2, nginx]
@@ -36,5 +37,7 @@ jobs:
       TF_EXPECTED_PHP: ${{ matrix.distro.php }}
     steps:
       - uses: actions/checkout@v4
+      - name: Installer preflight and independent package choices
+        run: bash tests/dev8/native-preflight.sh
       - name: Native packages, database schema, authenticated Dashboards and service restart
         run: bash tests/dev5/native-stack.sh

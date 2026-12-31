@@ -2,7 +2,7 @@
 ARG DEBIAN_IMAGE=debian:13-slim
 FROM ${DEBIAN_IMAGE} AS php-base
 ARG DEBIAN_FRONTEND=noninteractive
-ARG TICKETFLOW_VERSION=1.4.1-dev.7
+ARG TICKETFLOW_VERSION=1.4.1-dev.8
 LABEL org.opencontainers.image.title="TicketFlow" org.opencontainers.image.version="${TICKETFLOW_VERSION}" org.opencontainers.image.source="https://github.com/blueGameTV/TicketFlow"
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl php8.4-cli php8.4-mysql php8.4-pgsql php8.4-mbstring php8.4-xml php8.4-zip php8.4-curl \
@@ -60,7 +60,7 @@ CMD ["fpm"]
 
 FROM ${DEBIAN_IMAGE} AS nginx
 ARG DEBIAN_FRONTEND=noninteractive
-ARG TICKETFLOW_VERSION=1.4.1-dev.7
+ARG TICKETFLOW_VERSION=1.4.1-dev.8
 LABEL org.opencontainers.image.title="TicketFlow Nginx" org.opencontainers.image.version="${TICKETFLOW_VERSION}" org.opencontainers.image.source="https://github.com/blueGameTV/TicketFlow"
 RUN apt-get update && apt-get install -y --no-install-recommends nginx curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*

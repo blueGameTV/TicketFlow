@@ -1,6 +1,6 @@
 services:
   nginx:
-    image: ticketflow:1.4.1-dev.7-nginx
+    image: ticketflow:1.4.1-dev.8-nginx
     build:
       context: .
       target: nginx

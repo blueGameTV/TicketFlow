@@ -1,5 +1,7 @@
 # TicketFlow V1.4.1 DEV5 — Debian & Ubuntu LTS / recette
 
+> Historique DEV5 : voir le [guide d'installation natif à jour (FR/EN)](../installation.md).
+
 ## Français
 
 L'installateur natif sélectionne les paquets PHP versionnés des dépôts de la distribution, sans PPA ni dépôt tiers ajouté automatiquement.

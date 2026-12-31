@@ -3,17 +3,18 @@
 </p>
 
 <p align="center">
-  <strong>TicketFlow 1.4.0 — Security Update</strong><br>
+  <strong>TicketFlow 1.4.1 — Infrastructure &amp; Compatibility Update (DEV8)</strong><br>
   La plateforme de gestion des demandes informatiques pour les équipes, les entreprises et les organisations.
 </p>
 
 <p align="center">
-  <img alt="Version TicketFlow" src="https://img.shields.io/badge/version-1.4.0-3156d9">
-  <img alt="PHP 8.4 ou supérieur" src="https://img.shields.io/badge/PHP-8.4%2B-777BB4">
-  <img alt="Apache 2.4 ou supérieur" src="https://img.shields.io/badge/Apache-2.4%2B-D22128">
-  <img alt="MariaDB compatible" src="https://img.shields.io/badge/MariaDB-compatible-003545">
-  <img alt="Debian 13" src="https://img.shields.io/badge/Debian-13%20Trixie-A81D33">
-  <img alt="Statut prévu après publication sur main : stable" src="https://img.shields.io/badge/status-stable-16a34a">
+  <img alt="Version de recette 1.4.1-dev.8" src="https://img.shields.io/badge/version-1.4.1--dev.8-3156d9">
+  <img alt="PHP 8.3 ou supérieur" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4">
+  <img alt="Apache2 ou Nginx" src="https://img.shields.io/badge/web-Apache2%20%7C%20Nginx-D22128">
+  <img alt="MariaDB ou PostgreSQL" src="https://img.shields.io/badge/SQL-MariaDB%20%7C%20PostgreSQL-336791">
+  <img alt="Debian 13, Ubuntu 24.04 et 26.04" src="https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-A81D33">
+  <img alt="Docker facultatif" src="https://img.shields.io/badge/Docker-optionnel-2496ED">
+  <img alt="Développement" src="https://img.shields.io/badge/status-development-orange">
 </p>
 
 # Découvrir TicketFlow
@@ -58,91 +59,49 @@ La **MFA** est une seconde vérification lors de la connexion : après le mot de
 
 **Version précédente : 1.3.2.** Le détail des modifications figure dans [CHANGELOG.md](CHANGELOG.md).
 
-# Installer TicketFlow
+# Installer TicketFlow / Install TicketFlow
 
-> **Branche de développement v1.4.1 — DEV7 :** Docker Compose est désormais proposé en complément de l'installation native. Choisissez indépendamment Apache2/Nginx et MariaDB/PostgreSQL. Voir la [recette DEV7 Docker Compose](docs/v1.4.1/INSTALLATION-DEV7.md). Les instructions stables 1.4.0 ci-dessous restent inchangées.
+**Branche de développement `v1.4.1` — DEV8** : recette uniquement. La version publiée reste sur [main](https://github.com/blueGameTV/TicketFlow/tree/main).
 
-## Pour commencer : ce qu'il vous faut
+Deux méthodes indépendantes, sans imposer Docker ni modifier votre infrastructure existante :
 
-**Vous n'avez pas besoin de connaître Git, PHP ou MariaDB pour suivre l'assistant.** Prévoyez :
+| Installation | Serveur web | Base SQL | Guide FR / EN |
+|---|---|---|---|
+| Native Debian 13 / Ubuntu 24.04 ou 26.04 LTS | Apache2 ou Nginx | MariaDB ou PostgreSQL | [Installation native](docs/installation.md) |
+| Docker Compose v2 | Apache2 ou Nginx/PHP-FPM | MariaDB ou PostgreSQL | [Installation Docker](docs/installation-docker.md) |
 
-1. Une machine ou une machine virtuelle **Debian 13 (Trixie)**, recommandée pour TicketFlow 1.4.0.
-2. Un accès Internet, le programme `curl` et un compte autorisé à administrer le serveur.
-3. Une machine dédiée à TicketFlow : l'assistant évite de remplacer une installation ou un autre site existant.
+## Installation native
 
-> **Avant de copier les commandes :** ouvrez un terminal **Administrateur / root** sur le serveur Debian. Si vous utilisez un compte standard et connaissez le mot de passe root, tapez `su -` et saisissez le mot de passe demandé. Le mot de passe ne s'affiche pas : c'est normal. Sans accès administrateur, demandez à la personne responsable du serveur. L'installation de logiciels système nécessite ces droits, même si les commandes ci-dessous ne contiennent pas `sudo`.
-
-## 1. Installer les paquets nécessaires avec APT
-
-Sur **Debian 13**, copiez-collez ces commandes dans le terminal administrateur. Elles installent les logiciels nécessaires au fonctionnement de TicketFlow :
+Sur une VM vierge, dans un terminal root :
 
 ```bash
 apt update
-apt install -y apache2 mariadb-server mariadb-client curl tar openssl ca-certificates php php-cli libapache2-mod-php php-mysql php-mbstring php-xml php-zip php-curl
+apt install -y curl ca-certificates
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.1/install.sh -o install.sh
+bash install.sh
 ```
 
-- **Apache** : affiche l'application dans votre navigateur.
-- **MariaDB** : conserve les comptes, les groupes et les tickets.
-- **PHP et ses extensions** : exécutent TicketFlow.
-- **curl, tar, OpenSSL et les certificats** : téléchargent et préparent l'application.
+L'assistant propose les deux choix indépendants, installe les dépendances et crée le premier administrateur. Lire le [guide natif](docs/installation.md) avant l'installation.
 
-Le script d'installation vérifie également ces composants et peut installer ceux qui manquent. **Git n'est pas nécessaire.** Sur Debian 13, vérifiez que PHP **8.4 ou supérieur** est disponible.
+## Installation Docker (facultative)
 
-## 2. Installer TicketFlow
-
-Toujours dans le même terminal, copiez-collez :
+Avec Docker Engine, Docker Compose v2, Git et OpenSSL déjà installés :
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh | bash
+git clone --branch v1.4.1 --single-branch https://github.com/blueGameTV/TicketFlow.git
+cd TicketFlow
+bash deploy/docker/setup.sh
+docker compose up -d --build --wait
+docker compose exec -u 0:33 app php scripts/setup-admin.php
 ```
 
-L'assistant vérifie ensuite la machine, installe les dépendances, télécharge TicketFlow depuis une archive officielle, configure le serveur web et la base de données, applique les migrations et demande les informations du **premier Administrateur**. Il ouvre ensuite la console TFMC.
+L'assistant Docker est indépendant de `install.sh`. Voir le [guide Docker](docs/installation-docker.md) pour les prérequis, le port, la sauvegarde et la restauration.
 
-**Aucune commande Git n'est nécessaire.** La préparation APT ci-dessus est proposée pour que chacun sache exactement quels logiciels sont installés ; l'assistant vérifie également les dépendances. Pour une utilisation en entreprise, examinez le [script d'installation](install.sh) avant de l'exécuter : cette commande télécharge et exécute du code distant.
-
-> **Publication :** cette commande est celle de la branche stable `main`. Elle installera **1.4.0 uniquement lorsque cette version aura été fusionnée et publiée sur `main`**. Avant la publication, la branche `main` reste sur la version stable antérieure. Ne confondez pas la préparation de la documentation et la publication du logiciel.
-
-### Après l'installation
-
-L'assistant fournit une adresse comme :
-
-```text
-http://ADRESSE_IP_DU_SERVEUR/login.php
-```
-
-Connectez-vous avec le compte créé pendant l'installation. **Configurez HTTPS avant de donner accès à TicketFlow par Internet.** Une installation terminée n'implique pas que le serveur soit prêt à être exposé publiquement.
-
-Guide pas à pas : [Installer TicketFlow](docs/installation.md).
-
-## Pour comprendre les composants installés
-
-L'assistant utilise **APT**, le gestionnaire de paquets de Debian, pour préparer le serveur :
-
-| Catégorie | Paquets principaux |
-| --- | --- |
-| Serveur web | `apache2` |
-| Base de données | `mariadb-server`, `mariadb-client` |
-| PHP | `php`, `php-cli`, `libapache2-mod-php` |
-| Extensions PHP | `php-mysql`, `php-mbstring`, `php-xml`, `php-zip`, `php-curl` |
-| Utilitaires | `curl`, `tar`, `openssl`, `ca-certificates` |
-
-**PHP 8.4 ou plus récent** et les extensions indispensables (notamment PDO MySQL, mbstring et Sodium) doivent être disponibles. Sur un système incompatible, l'installation doit s'arrêter plutôt que forcer un remplacement de PHP.
-
-Le fonctionnement repose sur Apache, PHP et MariaDB. Les fichiers de l'application sont installés dans `/var/www/ticketflow` par défaut, et les informations sensibles restent dans les fichiers de configuration et de stockage protégés. Les journaux techniques d'installation sont placés sous `/var/log/ticketflow/`.
+**English:** This development branch offers two independent installation methods. Use the [native guide](docs/installation.md#english) for Debian/Ubuntu and the [Docker Compose guide](docs/installation-docker.md#english) for container-based deployment. Both support independent Apache2/Nginx and MariaDB/PostgreSQL choices. Docker is optional. Do not expose HTTP to the Internet without TLS; do not reinstall over existing data.
 
 # Mettre TicketFlow à jour
 
-**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour conserve les données et crée une sauvegarde avant les opérations.
-
-Depuis une **session administrateur du serveur**, lancez :
-
-```bash
-bash /var/www/ticketflow/update.sh
-```
-
-Les sauvegardes se trouvent normalement dans `/var/backups/ticketflow/`. Pour une machine en production, sauvegardez-la aussi au niveau de la VM, testez la restauration et vérifiez les migrations avant la mise à jour.
-
-L'outil gère les installations réalisées par archive et certaines installations historiques utilisant Git. Voir le [guide de mise à jour](docs/upgrade.md).
+**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour native et Docker vers v1.4.1 relève de DEV9. Conservez vos données, volumes, configuration et secrets ; n'utilisez pas la procédure stable pour mettre à jour une instance de recette. Pour les versions stables, consulter le [guide de mise à jour sur main](https://github.com/blueGameTV/TicketFlow/blob/main/docs/upgrade.md).
 
 # Utiliser TicketFlow au quotidien
 
@@ -154,7 +113,7 @@ L'outil gère les installations réalisées par archive et certaines installatio
 
 # Aide, sécurité et participation
 
-- [Installation détaillée](docs/installation.md) et [mise à jour](docs/upgrade.md).
+- [Installation native (FR/EN)](docs/installation.md) et [installation Docker (FR/EN)](docs/installation-docker.md).
 - [Rôles et permissions](docs/roles-permissions.md), [workflow des tickets](docs/ticket-workflow.md) et [import des utilisateurs](docs/user-import.md).
 - [CHANGELOG.md](CHANGELOG.md) : historique public des versions, dont 1.3.2 et 1.4.0.
 - [SECURITY.md](SECURITY.md) : conseils de sécurité et signalement **privé** d'une vulnérabilité.
