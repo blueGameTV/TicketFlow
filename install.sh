@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 — installateur natif de recette DEV8 (Debian 13, Ubuntu 24.04/26.04 LTS).
+# TicketFlow V1.4.1 — installateur natif de recette DEV10 (Debian 13, Ubuntu 24.04/26.04 LTS).
 # La branche de test est explicitement isolée de main ; ne pas utiliser en production.
 set -Eeuo pipefail
 
@@ -7,7 +7,7 @@ APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.1-dev.8"
+INSTALLER_BUILD="1.4.1-dev.10"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
 WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
 if [[ -z "$WEB_ENGINE" ]]; then

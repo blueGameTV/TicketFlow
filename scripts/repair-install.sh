@@ -13,7 +13,7 @@ ok() { printf '  [OK] %s\n' "$*"; }
 [[ -f "$APP_DIR/VERSION" && -f "$APP_DIR/public/index.php" && -f "$APP_DIR/scripts/tfmc.php" ]] \
   || fail "Installation TicketFlow introuvable dans $APP_DIR."
 
-printf '\nTICKETFLOW V1.4.0 - Configuration du serveur\n'
+printf '\nTICKETFLOW %s - Configuration du serveur\n' "$(cat "$APP_DIR/VERSION")"
 printf '%s\n' '----------------------------------------------'
 # Archives extracted under umask 077 may create non-traversable directories (HTTP 403).
 # Only application code is made web-server-readable. Secrets retain restricted permissions.

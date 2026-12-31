@@ -1,8 +1,8 @@
-# Installation Docker — TicketFlow V1.4.1 (DEV8)
+# Installation Docker — TicketFlow V1.4.1 (DEV10)
 
 [English](#english) · [Installation native](installation.md) · [README](../README.md)
 
-> Branche de développement `v1.4.1`, réservée aux tests. Ne pas lancer install.sh : Docker Compose est indépendant. Pour une instance DEV7 existante, conserver ses volumes et secrets et attendre DEV9 pour la mise à jour.
+> Branche de développement `v1.4.1`, réservée aux tests. Ne pas lancer install.sh : Docker Compose est indépendant. Pour une instance DEV7 existante, conserver ses volumes et secrets et suivre le [guide de mise à jour](upgrade.md).
 
 ## Français
 
@@ -103,11 +103,11 @@ La commande vérifie l'intégrité, le moteur, la version et l'absence d'utilisa
 
 ### 5. Recette automatisée
 
-Le workflow `v141-dev7-compose.yml` couvre les quatre combinaisons : initialisation SQL, dossiers persistants, contrôles de santé, dashboards des quatre rôles, absence de ports SQL/FPM publics, recréation, tâches cron, sauvegarde/restauration vers une autre instance et refus d'écrasement. Les images sont construites localement, pas publiées dans un registre. TLS et mise à jour/migration des installations existantes ne font pas partie de cette recette (DEV9).
+Le workflow `v141-dev7-compose.yml` couvre les quatre combinaisons : initialisation SQL, dossiers persistants, contrôles de santé, dashboards des quatre rôles, absence de ports SQL/FPM publics, recréation, tâches cron, sauvegarde/restauration vers une autre instance et refus d'écrasement. Les images sont construites localement, pas publiées dans un registre. TLS et migration inter-moteurs ne sont pas automatisés. Voir le [guide de mise à jour](upgrade.md) pour les installations existantes.
 
 ## English
 
-Docker is optional and uses its own installer; do not run the native `install.sh`. The development branch is for testing, not production. Keep the existing DEV7 instance and its volumes/secrets unchanged until DEV9 upgrades are ready.
+Docker is optional and uses its own installer; do not run the native `install.sh`. The development branch is for testing, not production. Keep existing DEV7/DEV8 volumes and secrets and follow the [upgrade guide](upgrade.md).
 
 ### 1. Prerequisites
 

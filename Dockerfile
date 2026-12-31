@@ -2,7 +2,7 @@
 ARG DEBIAN_IMAGE=debian:13-slim
 FROM ${DEBIAN_IMAGE} AS php-base
 ARG DEBIAN_FRONTEND=noninteractive
-ARG TICKETFLOW_VERSION=1.4.1-dev.8
+ARG TICKETFLOW_VERSION=1.4.1-dev.10
 LABEL org.opencontainers.image.title="TicketFlow" org.opencontainers.image.version="${TICKETFLOW_VERSION}" org.opencontainers.image.source="https://github.com/blueGameTV/TicketFlow"
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl php8.4-cli php8.4-mysql php8.4-pgsql php8.4-mbstring php8.4-xml php8.4-zip php8.4-curl \
@@ -18,6 +18,7 @@ COPY database/ database/
 COPY deploy/docker/config.php config/config.php
 COPY deploy/docker/php.ini /etc/php/8.4/cli/conf.d/99-ticketflow.ini
 COPY deploy/docker/entrypoint.sh /usr/local/bin/ticketflow-entrypoint
+COPY deploy/docker/tfmc /usr/local/bin/tfmc
 COPY deploy/docker/check-config.php /usr/local/lib/ticketflow-check-config.php
 RUN test "$(cat VERSION)" = "$TICKETFLOW_VERSION" \
     && mkdir -p storage/uploads/avatars storage/logs storage/cache storage/sessions \
@@ -26,12 +27,13 @@ RUN test "$(cat VERSION)" = "$TICKETFLOW_VERSION" \
     && chown root:www-data config config/config.php \
     && chmod 750 config && chmod 640 config/config.php \
     && ln -s /run/secrets/ticketflow_mfa_key config/mfa.key \
-    && chmod 755 /usr/local/bin/ticketflow-entrypoint \
+    && chmod 755 /usr/local/bin/ticketflow-entrypoint /usr/local/bin/tfmc \
     && php -r 'foreach (["pdo_mysql","pdo_pgsql","sodium","mbstring","xml","zip","curl","posix","fileinfo"] as $e) if (!extension_loaded($e)) exit(1);'
 VOLUME ["/var/www/ticketflow/storage"]
 ENTRYPOINT ["/usr/local/bin/ticketflow-entrypoint"]
 
 FROM php-base AS apache
+ENV TF_DEPLOYMENT=docker TF_WEB_SERVER=apache2
 RUN apt-get update && apt-get install -y --no-install-recommends apache2 libapache2-mod-php8.4 \
     && rm -rf /var/lib/apt/lists/* \
     && a2dissite 000-default && a2enmod rewrite headers \
@@ -47,6 +49,7 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=3 CMD curl
 CMD ["apache"]
 
 FROM php-base AS fpm
+ENV TF_DEPLOYMENT=docker TF_WEB_SERVER=nginx
 RUN apt-get update && apt-get install -y --no-install-recommends php8.4-fpm libfcgi-bin \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /run/php && chown www-data:www-data /run/php \
@@ -60,7 +63,7 @@ CMD ["fpm"]
 
 FROM ${DEBIAN_IMAGE} AS nginx
 ARG DEBIAN_FRONTEND=noninteractive
-ARG TICKETFLOW_VERSION=1.4.1-dev.8
+ARG TICKETFLOW_VERSION=1.4.1-dev.10
 LABEL org.opencontainers.image.title="TicketFlow Nginx" org.opencontainers.image.version="${TICKETFLOW_VERSION}" org.opencontainers.image.source="https://github.com/blueGameTV/TicketFlow"
 RUN apt-get update && apt-get install -y --no-install-recommends nginx curl ca-certificates \
     && rm -rf /var/lib/apt/lists/*

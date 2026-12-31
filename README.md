@@ -3,12 +3,12 @@
 </p>
 
 <p align="center">
-  <strong>TicketFlow 1.4.1 — Infrastructure &amp; Compatibility Update (DEV8)</strong><br>
+  <strong>TicketFlow 1.4.1 — Infrastructure &amp; Compatibility Update (DEV10)</strong><br>
   La plateforme de gestion des demandes informatiques pour les équipes, les entreprises et les organisations.
 </p>
 
 <p align="center">
-  <img alt="Version de recette 1.4.1-dev.8" src="https://img.shields.io/badge/version-1.4.1--dev.8-3156d9">
+  <img alt="Version de recette 1.4.1-dev.10" src="https://img.shields.io/badge/version-1.4.1--dev.10-3156d9">
   <img alt="PHP 8.3 ou supérieur" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4">
   <img alt="Apache2 ou Nginx" src="https://img.shields.io/badge/web-Apache2%20%7C%20Nginx-D22128">
   <img alt="MariaDB ou PostgreSQL" src="https://img.shields.io/badge/SQL-MariaDB%20%7C%20PostgreSQL-336791">
@@ -61,7 +61,7 @@ La **MFA** est une seconde vérification lors de la connexion : après le mot de
 
 # Installer TicketFlow / Install TicketFlow
 
-**Branche de développement `v1.4.1` — DEV8** : recette uniquement. La version publiée reste sur [main](https://github.com/blueGameTV/TicketFlow/tree/main).
+**Branche de développement `v1.4.1` — DEV10** : recette uniquement. La version publiée reste sur [main](https://github.com/blueGameTV/TicketFlow/tree/main).
 
 Deux méthodes indépendantes, sans imposer Docker ni modifier votre infrastructure existante :
 
@@ -101,7 +101,7 @@ L'assistant Docker est indépendant de `install.sh`. Voir le [guide Docker](docs
 
 # Mettre TicketFlow à jour
 
-**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour native et Docker vers v1.4.1 relève de DEV9. Conservez vos données, volumes, configuration et secrets ; n'utilisez pas la procédure stable pour mettre à jour une instance de recette. Pour les versions stables, consulter le [guide de mise à jour sur main](https://github.com/blueGameTV/TicketFlow/blob/main/docs/upgrade.md).
+**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour native et Docker vers la recette v1.4.1 fait l'objet du [guide de mise à jour FR/EN](docs/upgrade.md). Conservez les données, volumes, configuration et secrets. Ne pas relancer l'installateur ni effectuer un git pull avant la sauvegarde Docker. La version stable reste sur main.
 
 # Utiliser TicketFlow au quotidien
 

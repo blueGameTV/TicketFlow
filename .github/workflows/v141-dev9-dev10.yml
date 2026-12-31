@@ -1,0 +1,54 @@
+name: TicketFlow — V1.4.1 DEV9 upgrades and DEV10 TFMC
+on:
+  push:
+    branches: [v1.4.1]
+    paths:
+      - 'update.sh'
+      - 'scripts/**'
+      - 'deploy/**'
+      - 'compose*.yaml'
+      - 'Dockerfile'
+      - 'VERSION'
+      - 'tests/**'
+      - 'src/**'
+      - 'public/**'
+      - 'database/**'
+      - '.github/workflows/v141-dev9-dev10.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: ubuntu-latest
+    container: debian:13
+    strategy:
+      fail-fast: false
+      matrix:
+        web: [apache2, nginx]
+        db: [mariadb, postgresql]
+    env:
+      TICKETFLOW_WEB_SERVER: ${{ matrix.web }}
+      TICKETFLOW_DB_ENGINE: ${{ matrix.db }}
+      TF_EXPECTED_PHP: '8.4'
+    steps:
+      - name: Git prerequisites
+        run: apt-get update -qq && apt-get install -y -qq git ca-certificates procps
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Native upgrade and rollback with real SQL / TFMC
+        run: bash tests/dev9/native-update.sh
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        web: [apache2, nginx]
+        db: [mariadb, postgresql]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Compose update from DEV8 and TFMC
+        run: bash tests/dev9/docker-update.sh ${{ matrix.web }} ${{ matrix.db }}

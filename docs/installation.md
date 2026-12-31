@@ -1,4 +1,4 @@
-# Installation native — TicketFlow V1.4.1 (DEV8)
+# Installation native — TicketFlow V1.4.1 (DEV10)
 
 [English](#english) · [Installation Docker](installation-docker.md) · [README](../README.md)
 
@@ -85,7 +85,7 @@ tfmc
 
 En cas d'erreur, vérifier le journal et l'état du service choisi : `systemctl status apache2` ou `systemctl status nginx`, et `systemctl status mariadb` ou `systemctl status postgresql`. Pour Nginx, vérifier également `php8.4-fpm` (adapter à la version du système). Ne jamais publier les mots de passe, les fichiers de configuration ou la clé MFA.
 
-L'installation est destinée à la recette. Configurer TLS et les règles réseau avant toute exposition Internet. Ne pas relancer install.sh sur une installation existante, même après un échec partiel : diagnostiquer et conserver les données. La mise à jour des instances existantes relève de DEV9.
+L'installation est destinée à la recette. Configurer TLS et les règles réseau avant toute exposition Internet. Ne pas relancer install.sh sur une installation existante, même après un échec partiel : diagnostiquer et conserver les données. Pour les instances existantes, consulter le [guide de mise à jour](upgrade.md).
 
 ## English
 
@@ -114,4 +114,4 @@ Alternatively, set `TICKETFLOW_WEB_SERVER=apache2` or `nginx` and `TICKETFLOW_DB
 
 Open the displayed address, such as `http://192.168.1.35/login.php`. The native web server uses port 80. Set `TICKETFLOW_SERVER_NAME` before installation to specify a hostname. Run `php /var/www/ticketflow/scripts/healthcheck.php` for diagnostics and `tfmc` for the management console. Application files live under `/var/www/ticketflow` by default, protected SQL/MFA secrets under `config/`, data under `storage/`, installation logs under `/var/log/ticketflow/`, and scheduled tasks under `/etc/cron.d/ticketflow`.
 
-If something fails, inspect the selected systemd services (web server, database, and PHP-FPM if applicable) and the installation log. Never disclose secrets. Set up TLS and network access controls before Internet exposure. Do not rerun the installer on an existing or partially installed instance; upgrade support is planned for DEV9. This branch is for testing only; the stable release remains on main.
+If something fails, inspect the selected systemd services (web server, database, and PHP-FPM if applicable) and the installation log. Never disclose secrets. Set up TLS and network access controls before Internet exposure. Do not rerun the installer on an existing or partially installed instance; see the [upgrade guide](upgrade.md). This branch is for testing only; the stable release remains on main.
