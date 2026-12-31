@@ -15,7 +15,7 @@ case "$TICKETFLOW_WEB_SERVER/$TICKETFLOW_DB_ENGINE" in
  apache2/mariadb) oldref=fa3a9a628a58ce844f199d0eba82e14005683dce;;
  *) oldref=d19d9a67e560c7f523f50cad1e9d304deb6e750a;;
 esac
-git archive "$oldref" | tar -xf - -C "$legacy"
+git -c safe.directory="$root" archive "$oldref" | tar -xf - -C "$legacy"
 cp -a "$source_app/config/config.php" "$source_app/config/mfa.key" "$legacy/config/"
 rm -rf "$legacy/storage"
 cp -a "$source_app/storage" "$legacy/storage"
@@ -26,7 +26,7 @@ old_version="$(cat "$legacy/VERSION")"
 before="$(php "$root/tests/dev9/snapshot.php" "$source_app")"
 config_sha="$(sha256sum "$legacy/config/config.php" | cut -d' ' -f1)"
 key_sha="$(sha256sum "$legacy/config/mfa.key" | cut -d' ' -f1)"
-git archive --prefix=ticketflow/ HEAD | gzip > "$tmp/update.tar.gz"
+git -c safe.directory="$root" archive --prefix=ticketflow/ HEAD | gzip > "$tmp/update.tar.gz"
 export TICKETFLOW_DIR="$legacy" TICKETFLOW_BACKUP_DIR="$tmp/backups"
 # Simulate failure AFTER replacement, require automated rollback.
 if TF_CI_FAIL_AFTER_SWITCH=1 bash "$root/update.sh" --ci-offline --yes --archive "$tmp/update.tar.gz"; then exit 1; fi
