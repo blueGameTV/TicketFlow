@@ -1,10 +1,10 @@
-# Mise à jour TicketFlow V1.4.1 — DEV9 / DEV10
+# Mise à jour TicketFlow V1.4.1
 
 [English](#english) · [Installation native](installation.md) · [Docker](installation-docker.md)
 
 ## Français
 
-**Recette uniquement**, sur une VM de test dédiée. Avant toute intervention, réaliser aussi une sauvegarde indépendante ou un instantané de la VM. Ne jamais effectuer une réinstallation pour mettre à jour. Le serveur web, le moteur SQL, l'OS et le mode de déploiement ne sont pas changés automatiquement. La V1.4.1 ne convertit pas MariaDB en PostgreSQL et ne remplace pas Apache2 par Nginx.
+Avant toute intervention, réaliser une sauvegarde indépendante ou un instantané de la VM et valider sur une copie de test. Ne jamais effectuer une réinstallation pour mettre à jour. Le serveur web, le moteur SQL, l'OS et le mode de déploiement ne sont pas changés automatiquement. La V1.4.1 ne convertit pas MariaDB en PostgreSQL et ne remplace pas Apache2 par Nginx.
 
 ### 1. Installation native (V1.4.0 complète ou V1.4.1 DEV antérieure)
 
@@ -16,7 +16,7 @@ bash /tmp/ticketflow-update-v141.sh --status
 bash /tmp/ticketflow-update-v141.sh
 ```
 
-Le gestionnaire vérifie l'OS (Debian 13, Ubuntu 24.04/26.04), le moteur SQL réel et le serveur web choisi ; il refuse une version non prise en charge, une rétrogradation, ou un dépôt Git historique modifié/divergent. Le téléchargement est limité à la branche de recette. Pour Git historique, l'historique doit permettre une avance rapide ; les personnalisations non suivies ne sont pas migrées automatiquement. Sur une installation par archive, seules la configuration locale, la clé MFA et les données de storage sont reprises dans le nouveau code ; le code antérieur complet reste dans la sauvegarde. Examiner les personnalisations avant mise à jour.
+Le gestionnaire vérifie l'OS (Debian 13, Ubuntu 24.04/26.04), le moteur SQL réel et le serveur web choisi ; il refuse une version non prise en charge, une rétrogradation, ou un dépôt Git historique modifié/divergent. Le téléchargement est limité à la branche de version. Pour Git historique, l'historique doit permettre une avance rapide ; les personnalisations non suivies ne sont pas migrées automatiquement. Sur une installation par archive, seules la configuration locale, la clé MFA et les données de storage sont reprises dans le nouveau code ; le code antérieur complet reste dans la sauvegarde. Examiner les personnalisations avant mise à jour.
 
 L'opération arrête temporairement le serveur web sélectionné (et PHP-FPM si utilisé) et suspend la tâche cron TicketFlow ; la base reste disponible pour la sauvegarde. Le dump SQL et l'archive applicative sont contrôlés par SHA-256. Le schéma complet de V1.4.0/V1.4.1 est compatible : aucune destruction de tables ni migration inter-moteurs. Le diagnostic prévient si le schéma est incomplet. Le retour arrière du code et du stockage d'origine est tenté si le contrôle final échoue. La base n'est pas réimportée automatiquement car la mise à jour ne modifie pas son schéma ni ses données métier. En cas d'échec de redémarrage, ne pas réinstaller : consulter la sauvegarde et les journaux.
 
@@ -28,7 +28,7 @@ tfmc doctor
 
 Sauvegarde seule : `bash /tmp/ticketflow-update-v141.sh --backup-only`. Sauvegardes privées dans `/var/backups/ticketflow/` (configuration, clé MFA, stockage, code, SQL et sommes SHA-256). Vérifier `sha256sum -c SHA256SUMS` dans le dossier. Pour une restauration d'urgence, utiliser un environnement vierge du même moteur SQL et de la même version, avec le dump et l'archive, ou restaurer l'instantané VM. Ne jamais importer un dump sur une base en production sans avoir validé le plan de récupération.
 
-### 2. Docker Compose (DEV7/DEV8 → DEV10)
+### 2. Docker Compose (version de développement → 1.4.1 stable)
 
 Dans le clone existant, **ne pas lancer git pull ni setup.sh avant la sauvegarde**. Exécuter le nouveau gestionnaire sur l'hôte :
 
@@ -42,7 +42,7 @@ docker compose exec -u 0:33 app tfmc status
 
 Le gestionnaire refuse les modifications Git locales, vérifie la version active et le moteur, arrête les conteneurs, sauvegarde SQL, stockage et clé MFA, puis avance Git vers la cible et reconstruit les images. Il conserve `.env`, les secrets, les volumes et le nom de projet. Le code est contrôlé avant le démarrage final ; en cas d'échec, il tente de relancer l'ancien commit avec les anciennes images. La sauvegarde dans `.ticketflow-backups/` reste disponible. Ne jamais exécuter `docker compose down -v` ni régénérer les secrets. La [restauration](installation-docker.md) vers une instance vide nécessite toujours la même version et le même moteur SQL que la sauvegarde.
 
-### 3. TFMC DEV10
+### 3. TFMC
 
 | Action | Natif (root) | Docker (depuis l'hôte) |
 |---|---|---|
@@ -58,7 +58,7 @@ TFMC affiche le système, le mode de déploiement, le serveur web, PHP, le moteu
 
 ## English
 
-**Test branch only.** Take an independent VM snapshot or backup first; never reinstall to upgrade. Web server, database engine, OS and deployment method are preserved. No cross-engine migration or destructive schema change is performed.
+Validate on a test copy and take an independent VM snapshot or backup first; never reinstall to upgrade. Web server, database engine, OS and deployment method are preserved. No cross-engine migration or destructive schema change is performed.
 
 ### Native
 

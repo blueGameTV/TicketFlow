@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 — installateur natif de recette DEV10 (Debian 13, Ubuntu 24.04/26.04 LTS).
-# La branche de test est explicitement isolée de main ; ne pas utiliser en production.
+# TicketFlow V1.4.1 — installateur natif stable (Debian 13, Ubuntu 24.04/26.04 LTS).
+# La source est limitée à la branche de distribution v1.4.1.
 set -Eeuo pipefail
 
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 DB_NAME="ticketflow"
 DB_USER="ticketflow_user"
 APACHE_SITE="ticketflow.conf"
-INSTALLER_BUILD="1.4.1-dev.10"
+INSTALLER_BUILD="1.4.1"
 BRANCH="${TICKETFLOW_BRANCH:-v1.4.1}"
 WEB_ENGINE="${TICKETFLOW_WEB_SERVER:-}"
 if [[ -z "$WEB_ENGINE" ]]; then
@@ -43,7 +43,7 @@ if [[ -z "$DB_ENGINE" ]]; then
   fi
 fi
 if [[ "$BRANCH" != "v1.4.1" ]]; then
-  printf '%s\n' 'Installateur de recette : seule la branche v1.4.1 est autorisée.' >&2
+  printf '%s\n' 'Installateur de version : seule la branche v1.4.1 est autorisée.' >&2
   exit 1
 fi
 case "$DB_ENGINE" in
@@ -102,7 +102,7 @@ if [[ $# -ne 0 ]]; then
   exit 1
 fi
 if [[ "${EUID:-$(id -u)}" -ne 0 ]]; then
-  printf '%s\n' 'Ouvrez une session root (su -) et relancez le script de recette.' >&2
+  printf '%s\n' 'Ouvrez une session root (su -) et relancez le script d’installation.' >&2
   exit 1
 fi
 
@@ -157,8 +157,8 @@ chmod 600 "$LOG_FILE"
 printf '\n'
 paint '1;36' '  T I C K E T F L O W'
 printf '\n'
-printf '  Installation de recette TicketFlow · v%s\n' "$INSTALLER_BUILD"
-printf '  Branche : %s | %s / %s | TEST UNIQUEMENT\n' "$BRANCH" "$WEB_LABEL" "$DB_LABEL"
+printf '  Installation de TicketFlow · v%s\n' "$INSTALLER_BUILD"
+printf '  Branche : %s | %s / %s | VERSION STABLE\n' "$BRANCH" "$WEB_LABEL" "$DB_LABEL"
 printf '  ─────────────────────────────────────────────────────────\n'
 printf '  Assistant de configuration pour Debian / Ubuntu\n'
 printf '  Une installation existante ne sera jamais remplacée.\n'
@@ -166,11 +166,11 @@ printf '  Une installation existante ne sera jamais remplacée.\n'
 say "Vérification de la machine"
 [[ "$BRANCH" == "v1.4.1" ]] || fail "Source de distribution non prise en charge."
 [[ ! -L "$APP_DIR" ]] || fail "Le chemin d’installation est un lien symbolique : aucun fichier ne sera remplacé."
-[[ ! -e "$APP_DIR" || ( -d "$APP_DIR" && -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ) ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; la mise à jour de recette sera traitée en DEV9."
+[[ ! -e "$APP_DIR" || ( -d "$APP_DIR" && -z "$(ls -A "$APP_DIR" 2>/dev/null || true)" ) ]] || fail "Une installation existe déjà dans $APP_DIR. Ne relancez pas l'installation sur cette instance ; utilisez le gestionnaire de mise à jour."
 [[ "$APP_DIR" =~ ^/[a-zA-Z0-9_./-]+$ && "$APP_DIR" != *..* && "$APP_DIR" != / ]] || fail "Chemin d'installation invalide."
 command -v apt-get >/dev/null 2>&1 || fail "Debian ou Ubuntu avec apt-get est requis."
 command -v systemctl >/dev/null 2>&1 && [[ -d /run/systemd/system ]] || fail "Le système natif doit utiliser systemd."
-select_platform || fail "Distribution non qualifiée pour cette recette."
+select_platform || fail "Distribution non prise en charge."
 if command -v php >/dev/null 2>&1; then
   [[ "$(php -r 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;')" == "$PHP_SERIES" ]] || fail "Une autre version PHP est déjà configurée. Utilisez un serveur vierge ; aucune alternative PHP ne sera modifiée."
 fi
@@ -271,7 +271,7 @@ tar --no-same-owner --no-same-permissions -xzf "$ARCHIVE_FILE" \
    && -f "$APP_DIR/scripts/setup-admin.php" ]] \
   || fail "L'archive ne contient pas les fichiers attendus."
 [[ "$(tr -d '[:space:]' < "$APP_DIR/VERSION")" == "$INSTALLER_BUILD" ]] \
-  || fail "La version téléchargée ne correspond pas à la recette $INSTALLER_BUILD."
+  || fail "La version téléchargée ne correspond pas à la version $INSTALLER_BUILD."
 printf 'archive=github-codeload\nbranch=%s\nweb=%s\nos=%s\nos_version=%s\nphp=%s\n' "$BRANCH" "$WEB_ENGINE" "$OS_ID" "$OS_VERSION" "$PHP_SERIES" > "$APP_DIR/.ticketflow-source"
 chmod 600 "$APP_DIR/.ticketflow-source"
 rm -rf -- "$TMP_DIR"
@@ -452,8 +452,6 @@ if [[ -r /dev/tty ]]; then
   # Depuis curl | bash, stdin contient le script ; /dev/tty reste le clavier.
   php "$APP_DIR/scripts/setup-admin.php" < /dev/tty || fail "Compte Administrateur non créé. Reprenez avec : php $APP_DIR/scripts/setup-admin.php"
   ok "Premier compte Administrateur créé."
-  # En recette, conserver les sources SQL, la documentation et les tests hors du DocumentRoot.
-  ok "Sources et tests conservés pour la recette."
 else
   fail "Aucun terminal interactif disponible. Ouvrez la console de Debian et exécutez : php $APP_DIR/scripts/setup-admin.php"
 fi

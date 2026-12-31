@@ -41,8 +41,20 @@ final class ReleaseNoteService
         // Historique des versions, dont la version actuellement installée.
         return [
             [
+                'version' => '1.4.1',
+                'date' => 'Stable',
+                'title' => 'TicketFlow v1.4.1 — Infrastructure & Compatibility Update',
+                'items' => [
+                    'Apache2 ou Nginx avec PHP-FPM, MariaDB ou PostgreSQL : choix indépendants.',
+                    'Installation native Debian et Ubuntu ; Docker Compose facultatif.',
+                    'Mise à jour avec sauvegarde vérifiée et conservation des données et de l’infrastructure.',
+                    'TFMC adapté au déploiement, aux services et au moteur SQL, avec déconnexion.',
+                    'Tests automatisés de compatibilité, de mise à jour et de persistance.',
+                ],
+            ],
+            [
                 'version' => '1.4.0',
-                'date' => 'Version en validation',
+                'date' => 'Stable',
                 'title' => 'TicketFlow v1.4.0 — Security Update',
                 'items' => [
                     'MFA TOTP, codes de récupération et contrôles de connexion renforcés.',

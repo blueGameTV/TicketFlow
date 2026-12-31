@@ -1,5 +1,5 @@
 <?php
-/** TicketFlow Management Console - v1.4.1 DEV10 (local root CLI or container root). */
+/** TicketFlow Management Console - v1.4.1 (local root CLI or container root). */
 declare(strict_types=1);
 
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
@@ -101,7 +101,7 @@ function tf_logs(string $root): void {
     tf_out('Ne partagez pas les journaux sans retirer les données sensibles.');
 }
 function tf_help(): void {
-    tf_out('TicketFlow Management Console (TFMC) - DEV10');
+    tf_out('TicketFlow Management Console (TFMC)');
     tf_out('  sudo tfmc                       Menu interactif');
     tf_out('  sudo tfmc status                Informations système');
     tf_out('  sudo tfmc doctor                Diagnostics PHP / SQL / routes / sécurité');
@@ -115,7 +115,7 @@ function tf_help(): void {
     tf_out('  sudo tfmc maintenance on       Activer maintenance manuelle');
     tf_out('  sudo tfmc maintenance off      Désactiver maintenance manuelle');
     tf_out('  sudo tfmc config show          Paramètres autorisés');
-    tf_out('  sudo tfmc config session MIN   Expiration 5..480 min (DEV6)');
+    tf_out('  sudo tfmc config session MIN   Expiration 5..480 min');
     tf_out('  sudo tfmc update status        Etat et version');
     tf_out('  sudo tfmc update backup        Sauvegarde SQL, fichiers et configuration');
     tf_out('  sudo tfmc update --help       Aide de mise à jour');
@@ -221,12 +221,12 @@ function tf_run(string $cmd,string $sub,string $arg,string $root): void {
             if(!ctype_digit($arg)||(int)$arg<5||(int)$arg>480)tf_abort('Durée requise : entier de 5 à 480 minutes.');
             if(!tf_confirm("Modifier la durée d’inactivité à $arg minutes ?")){tf_out('Annulé.');return;}
             tf_set($pdo,['session_idle_minutes'=>(string)(int)$arg]);
-            tf_out('[OK] Durée modifiée (si DEV6 est active).');return;
+            tf_out('[OK] Durée modifiée.');return;
         }
     }
     tf_abort('Commande inconnue. Lancez : sudo tfmc help',2);
 }
-/** TFMC DEV9.3 — terminal UI. CLI operations remain unchanged. */
+/** TFMC — terminal UI. CLI operations remain unchanged. */
 function tf_ansi(string $text, string $code): string {
     if (!stream_isatty(STDOUT) || getenv('NO_COLOR') !== false || getenv('TERM') === 'dumb') return $text;
     return "\033[".$code."m".$text."\033[0m";
@@ -282,7 +282,7 @@ function tf_ips(): array {
     }
     return array_slice(array_unique($out),0,3);
 }
-/** TFMC DEV9.4 — logo contour fin, tableau de bord sans cadres. Les opérations CLI restent inchangées. */
+/** TFMC — logo contour fin, tableau de bord sans cadres. Les opérations CLI restent inchangées. */
 function tf_logo_lines(): array {
     return [
         '╭─────╮ ╭─────╮  ╭────╮ ╷    ╭╮ ╭─────╮ ╭─────╮ ╭─────╮ ╷        ╭───╮  ╷     ╷',
@@ -306,7 +306,7 @@ function tf_dashboard(string $root): void {
     echo PHP_EOL;
     foreach (tf_logo_lines() as $line) echo tf_ansi($line, '1;36'), PHP_EOL;
     echo tf_ansi('  TICKETFLOW MANAGEMENT CONSOLE', '1'), PHP_EOL;
-    echo tf_ansi('  Administration locale  /  DEV10', '2'), PHP_EOL;
+    echo tf_ansi('  Administration locale', '2'), PHP_EOL;
 
     $version = is_file($root.'/VERSION') ? trim((string)file_get_contents($root.'/VERSION')) : 'inconnue';
     [$mUsed, $mTotal] = tf_mem_info();

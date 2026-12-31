@@ -4,7 +4,7 @@ $config = require dirname(__DIR__) . '/config/config.php';
 $db = $config['database'];
 require_once dirname(__DIR__) . '/src/Database/Database.php';
 if (\App\Database\Database::engine($db) !== 'mariadb') {
-    fwrite(STDERR, "[ERREUR] Migration historique MariaDB uniquement ; schéma PostgreSQL prévu en DEV3.\n");
+    fwrite(STDERR, "[ERREUR] Migration historique MariaDB uniquement ; utilisez le schéma PostgreSQL dédié.\n");
     exit(1);
 }
 $pdo = (new \App\Database\Database($db))->pdo();

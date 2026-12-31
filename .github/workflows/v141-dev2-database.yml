@@ -1,8 +1,8 @@
-name: TicketFlow — V1.4.1 DEV2 / DEV3 / DEV4 / DEV5 infrastructure compatibility
+name: TicketFlow — V1.4.1 infrastructure compatibility
 
 on:
   push:
-    branches: [v1.4.1]
+    branches: [main, v1.4.1]
     paths:
       - 'src/**'
       - 'public/**'
@@ -62,10 +62,10 @@ jobs:
           bash -n update.sh
           bash -n scripts/update-archive.sh
           bash -n scripts/repair-install.sh
-      - name: Test-only branch installer guard
+      - name: Versioned installer source guard
         run: |
           bash install.sh --source-info | grep -Fx 'branch=v1.4.1'
-          bash install.sh --source-info | grep -Fx 'version=1.4.1-dev.10'
+          bash install.sh --source-info | grep -Fx 'version=1.4.1'
           bash install.sh --source-info | grep -Fx 'engine=mariadb'
           bash install.sh --source-info | grep -Fx 'archive=https://codeload.github.com/blueGameTV/TicketFlow/tar.gz/refs/heads/v1.4.1'
           if TICKETFLOW_BRANCH=main bash install.sh --source-info; then exit 1; fi

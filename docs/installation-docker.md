@@ -1,8 +1,8 @@
-# Installation Docker — TicketFlow V1.4.1 (DEV10)
+# Installation Docker — TicketFlow V1.4.1
 
 [English](#english) · [Installation native](installation.md) · [README](../README.md)
 
-> Branche de développement `v1.4.1`, réservée aux tests. Ne pas lancer install.sh : Docker Compose est indépendant. Pour une instance DEV7 existante, conserver ses volumes et secrets et suivre le [guide de mise à jour](upgrade.md).
+> Version stable `1.4.1`. Ne pas lancer install.sh : Docker Compose est indépendant. Pour une instance existante, conserver ses volumes et secrets et suivre le [guide de mise à jour](upgrade.md).
 
 ## Français
 
@@ -15,7 +15,7 @@ Docker est une option, **pas une obligation**. L'installation native Debian/Ubun
 | Nginx + PHP-FPM | MariaDB | nginx mariadb |
 | Nginx + PHP-FPM | PostgreSQL | nginx postgresql |
 
-### 1. Préparation sur une VM de test vierge
+### 1. Préparation sur une VM vierge
 
 Prérequis : Docker Engine, Docker Compose **v2** (commande `docker compose`), Git, OpenSSL, accès au démon Docker. Le port 8080 doit être libre. Sur Debian 13 avec les dépôts Debian, depuis une session root :
 
@@ -33,7 +33,7 @@ git clone --branch v1.4.1 --single-branch https://github.com/blueGameTV/TicketFl
 cd TicketFlow
 ```
 
-Si vous avez uniquement construit les images DEV6 (aucun déploiement, aucun volume, aucun secret) et que le dépôt ne contient aucune modification locale :
+Si vous avez uniquement construit les images Docker (aucun déploiement, aucun volume, aucun secret) et que le dépôt ne contient aucune modification locale :
 
 ```bash
 cd ~/TicketFlow
@@ -87,7 +87,7 @@ Ne pas lancer `docker compose down -v` sur une instance à conserver. Les volume
 La sauvegarde est **hors ligne pour le service web**, le SQL reste disponible pour un export logique cohérent. SQL, fichiers applicatifs, clé MFA et sommes SHA-256 sont conservés dans un répertoire privé. Les sessions/cache temporaires ne sont pas sauvegardés. La sauvegarde redémarre les services à la fin ; prévoir une interruption.
 
 ```bash
-bash deploy/docker/backup.sh .ticketflow-backups/recette-001
+bash deploy/docker/backup.sh .ticketflow-backups/sauvegarde-001
 ```
 
 Restaurer uniquement une sauvegarde de confiance vers un **nouveau projet vierge**, de même version et même moteur SQL. Exemple pour PostgreSQL vers une deuxième copie du dépôt :
@@ -96,18 +96,18 @@ Restaurer uniquement une sauvegarde de confiance vers un **nouveau projet vierge
 # Dans un NOUVEAU clone de la même version ; port et nom de projet distincts.
 COMPOSE_PROJECT_NAME=ticketflow-restauration TF_HTTP_PORT=8081 \
   bash deploy/docker/setup.sh nginx postgresql http://192.168.1.35:8081
-bash deploy/docker/restore.sh /chemin/vers/recette-001 --confirm-empty
+bash deploy/docker/restore.sh /chemin/vers/sauvegarde-001 --confirm-empty
 ```
 
 La commande vérifie l'intégrité, le moteur, la version et l'absence d'utilisateurs avant de restaurer. Les nouveaux secrets SQL sont conservés, mais la clé MFA est restaurée. En cas d'échec, ne pas redémarrer une instance partiellement restaurée ; diagnostiquer et recommencer sur un autre projet vierge. Les sommes SHA-256 détectent une corruption, pas une modification malveillante. Ne jamais partager les sauvegardes ni les secrets, et ne jamais utiliser une sauvegarde de provenance inconnue. Ce mécanisme n'est pas une migration inter-moteurs ni une mise à niveau de version.
 
-### 5. Recette automatisée
+### 5. Tests automatisés
 
 Le workflow `v141-dev7-compose.yml` couvre les quatre combinaisons : initialisation SQL, dossiers persistants, contrôles de santé, dashboards des quatre rôles, absence de ports SQL/FPM publics, recréation, tâches cron, sauvegarde/restauration vers une autre instance et refus d'écrasement. Les images sont construites localement, pas publiées dans un registre. TLS et migration inter-moteurs ne sont pas automatisés. Voir le [guide de mise à jour](upgrade.md) pour les installations existantes.
 
 ## English
 
-Docker is optional and uses its own installer; do not run the native `install.sh`. The development branch is for testing, not production. Keep existing DEV7/DEV8 volumes and secrets and follow the [upgrade guide](upgrade.md).
+Docker is optional and uses its own installer; do not run the native `install.sh`. Keep existing deployment volumes and secrets and follow the [upgrade guide](upgrade.md).
 
 ### 1. Prerequisites
 
@@ -122,11 +122,11 @@ git clone --branch v1.4.1 --single-branch https://github.com/blueGameTV/TicketFl
 cd TicketFlow
 ```
 
-On Ubuntu or with Docker Engine installed from another repository, use the matching Compose v2 package; do not mix Docker distributions. If you have only built DEV6 images and have no existing Compose deployment or secrets, you may fast-forward your clean repository instead.
+On Ubuntu or with Docker Engine installed from another repository, use the matching Compose v2 package; do not mix Docker distributions. If you have only built Docker images and have no existing Compose deployment or secrets, you may fast-forward your clean repository instead.
 
 ### 2. Select the independent web and database choices
 
-Run **one** of these commands, replacing the example IP with your test server's address:
+Run **one** of these commands, replacing the example IP with your server's address:
 
 ```bash
 bash deploy/docker/setup.sh apache2 mariadb http://192.168.1.35:8080

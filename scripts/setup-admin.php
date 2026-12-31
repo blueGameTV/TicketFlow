@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * TicketFlow DEV3 — initialisation locale du premier administrateur.
+ * TicketFlow — initialisation locale du premier administrateur.
  * NE PAS exposer ce script par HTTP. Exécution : sudo php scripts/setup-admin.php
  * Ce script ne peut PAS servir à ajouter un administrateur à une base existante.
  */

@@ -1,6 +1,6 @@
 # Selected overlays are set by deploy/docker/setup.sh in the local .env.
 x-app: &app
-  image: ticketflow:1.4.1-dev.10-${TF_APP_TARGET:?Run deploy/docker/setup.sh}
+  image: ticketflow:1.4.1-${TF_APP_TARGET:?Run deploy/docker/setup.sh}
   user: "33:33"
   init: true
   restart: unless-stopped

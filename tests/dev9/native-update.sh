@@ -10,10 +10,10 @@ php "$root/tests/dev9/seed.php" "$source_app"
 legacy="$tmp/legacy"
 mkdir "$legacy"
 chmod 755 "$tmp" "$legacy"
-# Main's published V1.4.0 is Debian/Apache/MariaDB. The other cases use the DEV8 code.
+# Main's published V1.4.0 is Debian/Apache/MariaDB. The other cases use the final development code.
 case "$TICKETFLOW_WEB_SERVER/$TICKETFLOW_DB_ENGINE" in
  apache2/mariadb) oldref=fa3a9a628a58ce844f199d0eba82e14005683dce;;
- *) oldref=d19d9a67e560c7f523f50cad1e9d304deb6e750a;;
+ *) oldref=8f110d809b5536d56cd0628159865501e6c6166a;;
 esac
 git -c safe.directory="$root" archive "$oldref" | tar -xf - -C "$legacy"
 cp -a "$source_app/config/config.php" "$source_app/config/mfa.key" "$legacy/config/"

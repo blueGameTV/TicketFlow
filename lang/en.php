@@ -68,7 +68,7 @@ return [
 'groups.export.csv' => 'Download CSV',
 'groups.export.xlsx' => 'Download Excel workbook',
 
-'about.release_branch' => 'V1.4.0 branch — validation in progress',
+'about.release_branch' => 'Stable release',
 'dashboard.lists.assigned_personal' => 'My tickets being handled',
 
 /* Services administration translations */

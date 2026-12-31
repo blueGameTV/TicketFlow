@@ -1,7 +1,7 @@
-name: TicketFlow — V1.4.1 DEV7 Compose
+name: TicketFlow — V1.4.1 Docker Compose
 on:
   push:
-    branches: [v1.4.1]
+    branches: [main, v1.4.1]
     paths:
       - 'compose*.yaml'
       - '.env.example'

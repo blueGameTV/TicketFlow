@@ -1,5 +1,31 @@
 # Changelog
 
+## [1.4.1] — Infrastructure & Compatibility Update
+
+**Version précédente :** V1.4.0 — **Type :** mise à jour de compatibilité et d'infrastructure.
+
+### Installation et infrastructure
+- Ajout de Nginx avec PHP-FPM comme alternative à Apache2.
+- Ajout de PostgreSQL comme alternative à MariaDB ; les choix du moteur SQL et du serveur web sont indépendants.
+- Prise en charge native de Debian 13, Ubuntu 24.04 LTS et Ubuntu 26.04 LTS.
+- Installation Docker Compose facultative, avec images versionnées, volumes persistants, secrets protégés et service de tâches planifiées.
+- Initialisation du premier administrateur par CLI dans les deux modes.
+
+### Mise à jour et exploitation
+- Mise à jour native depuis V1.4.0 ou une V1.4.1 de développement compatible.
+- Gestionnaire Docker séparé ; sauvegarde SQL et stockage, vérification SHA-256, conservation des volumes, secrets et configuration.
+- Détection et maintien du serveur web, du moteur SQL et du mode de déploiement ; aucune conversion inter-moteurs.
+- Retour arrière du code en cas d'échec et guide de restauration.
+- TFMC : informations système réorganisées, serveur web/PHP dans APPLICATION, moteur SQL dynamique, diagnostics adaptés et déconnexion via l'option 0.
+
+### Qualité et documentation
+- Matrices automatisées pour les quatre combinaisons web/SQL, installation native et Docker, conservation des données, sauvegarde/restauration et diagnostics TFMC.
+- Guides d'installation et mise à jour français/anglais, version stable et notes intégrées à la page À propos.
+
+**Version :** 1.4.1 — **Statut :** Stable.
+
+---
+
 ## [1.4.0] — Security Update
 
 **Version précédente :** V1.3.2 — **Branche :** `v1.4.0` — **Type :** Security Update.

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# TicketFlow V1.4.1 DEV9/DEV10 - native upgrade; download this script from v1.4.1.
+# TicketFlow V1.4.1 stable - native upgrade; download this script from v1.4.1.
 # Only complete, supported 1.4.0/1.4.1 installations. No cross-engine or destructive schema migration.
 set -Eeuo pipefail
 umask 077
 APP_DIR="${TICKETFLOW_DIR:-/var/www/ticketflow}"
 BACKUP_ROOT="${TICKETFLOW_BACKUP_DIR:-/var/backups/ticketflow}"
 BRANCH=v1.4.1
-TARGET=1.4.1-dev.10
+TARGET=1.4.1
 archive=""; yes=false; offline=false; backup_only=false; status=false
 die(){ printf '[ERREUR] %s\n' "$*" >&2; exit 1; }
 say(){ printf '[TicketFlow] %s\n' "$*"; }
@@ -30,7 +30,7 @@ APP_DIR="$(realpath "$APP_DIR")"
 old="$(tr -d '[:space:]' < "$APP_DIR/VERSION")"
 [[ "$old" =~ ^1\.4\.0$|^1\.4\.1-dev\.[0-9]+$|^1\.4\.1$ ]] || die "Version source non prise en charge : $old."
 . /etc/os-release
-case "${ID:-}:${VERSION_ID:-}" in debian:13|ubuntu:24.04|ubuntu:26.04) ;; *) die "Système hors périmètre de recette.";; esac
+case "${ID:-}:${VERSION_ID:-}" in debian:13|ubuntu:24.04|ubuntu:26.04) ;; *) die "Système non pris en charge.";; esac
 # Read local credentials without serializing them to logs or command-line arguments.
 mapfile -d '' -t db < <(php -d display_errors=0 -r '
 $c=require $argv[1];$d=$c["database"]??[];

@@ -3,7 +3,7 @@
 set -Eeuo pipefail
 umask 077
 die(){ echo "[ERREUR] $*" >&2; exit 1; }
-target_version=1.4.1-dev.10
+target_version=1.4.1
 yes=false; local_ref=""
 while (($#)); do
  case "$1" in
@@ -18,7 +18,7 @@ cd "$(git rev-parse --show-toplevel)" || die "Clone Git TicketFlow requis."
 [[ -f .env && -d .ticketflow-secrets && -f VERSION ]] || die "Instance Compose existante requise."
 [[ -z "$(git status --porcelain --untracked-files=normal)" ]] || die "Modifications locales : aucune modification effectuée."
 old="$(cat VERSION)"; old_commit="$(git rev-parse HEAD)"
-[[ "$old" =~ ^1\.4\.1-dev\.[0-9]+$ ]] || die "Version Docker source non prise en charge."
+[[ "$old" =~ ^1\.4\.1(-dev\.[0-9]+)?$ ]] || die "Version Docker source non prise en charge."
 if [[ -n "$local_ref" ]]; then
  target="$(git rev-parse "$local_ref^{commit}")"
 else

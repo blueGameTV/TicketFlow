@@ -6,15 +6,15 @@ Ce document est **public** afin que chacun comprenne les protections disponibles
 
 ## Versions et politique de mise à jour
 
-| Version | Situation après publication de 1.4.0 sur `main` |
+| Version | Recommandation |
 | --- | --- |
-| **1.4.0** | **Version stable recommandée** — Security Update |
-| **1.3.2** | Version stable précédente : mise à jour vers 1.4.0 recommandée après validation de la migration |
-| 1.3.1 / 1.3.0 | Versions anciennes : mise à jour recommandée |
+| **1.4.1** | Version stable recommandée dès sa publication — Infrastructure & Compatibility Update |
+| **1.4.0** | Version stable précédente — mise à jour vers 1.4.1 recommandée après sauvegarde et validation |
+| 1.3.x | Versions anciennes : migration à préparer et à tester |
 | 1.2.x / 1.1.x / 1.0.x | Versions anciennes : migration à préparer et à tester |
 | Versions de test / développement | À éviter en production |
 
-**Important :** ce tableau décrit la politique de la **future publication stable 1.4.0**. Tant que le code n'a pas été fusionné sur `main` et publié, la version stable disponible sur `main` reste la précédente. Ce document ne transforme pas à lui seul une branche de développement en version publiée.
+La distribution officielle est publiée via les [releases GitHub](https://github.com/blueGameTV/TicketFlow/releases). Une branche de préparation ne constitue pas à elle seule une release publiée.
 
 Avant toute mise à jour, effectuez une sauvegarde et vérifiez que vous êtes en mesure de la restaurer.
 
@@ -45,7 +45,7 @@ Aucun délai de réponse ou de correction n'est garanti par ce document. Les inf
 
 **Une personne du Support IT n'a pas besoin de connaître votre mot de passe ou votre code MFA** pour vous aider.
 
-## Mesures de protection de la version 1.4.0
+## Mesures de protection de la version 1.4.1
 
 TicketFlow utilise des mécanismes de sécurité tels que :
 
@@ -58,7 +58,7 @@ TicketFlow utilise des mécanismes de sécurité tels que :
 - Création du premier Administrateur depuis une console locale, sans lien de configuration à usage public.
 - Console d'administration locale **TFMC**.
 
-La MFA par **e-mail** n'est pas présentée comme une méthode stable de la version 1.4.0 ; le système de messagerie reste en évolution.
+La MFA par **e-mail** n'est pas présentée comme une méthode stable de la version 1.4.1 ; le système de messagerie reste en évolution.
 
 **Ces mécanismes réduisent les risques mais ne constituent pas une garantie d'absence de vulnérabilité ni une certification de conformité.** Leur efficacité dépend également de la configuration du serveur et des mises à jour.
 
@@ -66,7 +66,7 @@ La MFA par **e-mail** n'est pas présentée comme une méthode stable de la vers
 
 ### Serveur et réseau
 
-TicketFlow utilise Apache, PHP et MariaDB sur Debian/Ubuntu compatible. Le serveur doit être à jour, les accès administrateurs limités et les journaux surveillés.
+TicketFlow utilise PHP avec Apache2 ou Nginx et MariaDB ou PostgreSQL, sur Debian/Ubuntu compatible ou Docker Compose. Le serveur doit être à jour, les accès administrateurs limités et les journaux surveillés.
 
 **HTTPS** doit être configuré avant une exposition sur Internet. Une adresse commençant par `http://` ne fournit pas le chiffrement des échanges offert par HTTPS. L'installateur peut configurer le serveur web sans déployer automatiquement un certificat TLS public.
 
@@ -79,6 +79,7 @@ Ne publiez jamais les fichiers ni informations suivants :
 | Information | Pourquoi la protéger |
 | --- | --- |
 | `config/config.php` | Peut contenir les paramètres et identifiants de connexion de l'application |
+| `.ticketflow-secrets/` (Docker) | Identifiants SQL et clé MFA, à protéger hors des accès web |
 | `config/mfa.key` | Secret nécessaire à certaines opérations MFA |
 | Mots de passe et codes de récupération | Permettent potentiellement d'accéder à des comptes |
 | Cookies de session, jetons, clés API | Peuvent accorder un accès à des systèmes |
@@ -89,15 +90,11 @@ Les fichiers secrets doivent être lisibles uniquement par les comptes système 
 
 ### Sauvegardes et mises à jour
 
-Conservez des sauvegardes **chiffrées ou protégées** de la base MariaDB, des pièces jointes et des clés indispensables à la restauration. Testez régulièrement une restauration sur une machine isolée.
+Conservez des sauvegardes **chiffrées ou protégées** de la base MariaDB ou PostgreSQL, des pièces jointes et des clés indispensables à la restauration. Testez régulièrement une restauration sur une machine isolée.
 
 Le système de mise à jour prévoit une sauvegarde avant modification. Elle **ne remplace pas** un plan de sauvegarde indépendant, et une mise à jour doit être validée sur une copie de test avant d'être lancée en production.
 
-Depuis une session administrateur du serveur, la mise à jour d'une installation existante peut être lancée avec :
-
-```bash
-bash /var/www/ticketflow/update.sh
-```
+Pour une mise à jour, téléchargez le gestionnaire de la version cible et suivez le guide correspondant au mode natif ou Docker. Ne changez ni moteur SQL ni secrets pendant la mise à jour.
 
 Ne relancez pas l'installateur complet sur une instance existante. Consultez le [guide de mise à jour](docs/upgrade.md).
 

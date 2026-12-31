@@ -3,18 +3,18 @@
 </p>
 
 <p align="center">
-  <strong>TicketFlow 1.4.1 — Infrastructure &amp; Compatibility Update (DEV10)</strong><br>
+  <strong>TicketFlow 1.4.1 — Infrastructure &amp; Compatibility Update</strong><br>
   La plateforme de gestion des demandes informatiques pour les équipes, les entreprises et les organisations.
 </p>
 
 <p align="center">
-  <img alt="Version de recette 1.4.1-dev.10" src="https://img.shields.io/badge/version-1.4.1--dev.10-3156d9">
+  <img alt="Version 1.4.1" src="https://img.shields.io/badge/version-1.4.1-3156d9">
   <img alt="PHP 8.3 ou supérieur" src="https://img.shields.io/badge/PHP-8.3%2B-777BB4">
   <img alt="Apache2 ou Nginx" src="https://img.shields.io/badge/web-Apache2%20%7C%20Nginx-D22128">
   <img alt="MariaDB ou PostgreSQL" src="https://img.shields.io/badge/SQL-MariaDB%20%7C%20PostgreSQL-336791">
   <img alt="Debian 13, Ubuntu 24.04 et 26.04" src="https://img.shields.io/badge/Linux-Debian%20%7C%20Ubuntu-A81D33">
   <img alt="Docker facultatif" src="https://img.shields.io/badge/Docker-optionnel-2496ED">
-  <img alt="Développement" src="https://img.shields.io/badge/status-development-orange">
+  <img alt="Stable" src="https://img.shields.io/badge/status-stable-brightgreen">
 </p>
 
 # Découvrir TicketFlow
@@ -46,22 +46,22 @@ Les droits sont contrôlés par le serveur. Les données visibles dépendent du 
 
 La **MFA** est une seconde vérification lors de la connexion : après le mot de passe, l'utilisateur saisit un code généré par une application d'authentification.
 
-## Version 1.4.0 — nouveautés
+## Version 1.4.1 — nouveautés
 
-**Security Update** améliore la sécurité et la facilité d'exploitation :
+**Infrastructure & Compatibility Update** donne aux administrateurs le choix de leur environnement :
 
-- Installation guidée et configuration automatique des dépendances sur un serveur compatible, sans cloner GitHub.
-- Création sécurisée du premier compte Administrateur dans le terminal.
-- Mots de passe de 12 caractères minimum et politiques configurables.
-- MFA/TOTP obligatoire ou facultative selon les règles de l'organisation et les comptes.
-- Gestion des sessions, console TFMC et sauvegardes avant les mises à jour.
-- Dashboard modernisé, présence des personnes qui consultent un ticket et interface d'administration améliorée.
+- Apache2 ou Nginx avec PHP-FPM, indépendamment du moteur de base de données.
+- MariaDB ou PostgreSQL, sans conversion automatique des données.
+- Installation native sur Debian 13, Ubuntu 24.04 LTS ou Ubuntu 26.04 LTS.
+- Docker Compose v2 facultatif, avec sa propre procédure d'installation.
+- Mise à jour avec sauvegarde vérifiée, conservation de l'infrastructure et des données, et retour arrière applicatif en cas d'échec.
+- TFMC adapté aux infrastructures natives et Docker : informations système, diagnostics, services et déconnexion.
 
-**Version précédente : 1.3.2.** Le détail des modifications figure dans [CHANGELOG.md](CHANGELOG.md).
+**Version précédente : 1.4.0 (Security Update).** Le détail figure dans [CHANGELOG.md](CHANGELOG.md).
 
 # Installer TicketFlow / Install TicketFlow
 
-**Branche de développement `v1.4.1` — DEV10** : recette uniquement. La version publiée reste sur [main](https://github.com/blueGameTV/TicketFlow/tree/main).
+**Version 1.4.1 stable** — les commandes ci-dessous ciblent la branche de version `v1.4.1`.
 
 Deux méthodes indépendantes, sans imposer Docker ni modifier votre infrastructure existante :
 
@@ -97,11 +97,11 @@ docker compose exec -u 0:33 app php scripts/setup-admin.php
 
 L'assistant Docker est indépendant de `install.sh`. Voir le [guide Docker](docs/installation-docker.md) pour les prérequis, le port, la sauvegarde et la restauration.
 
-**English:** This development branch offers two independent installation methods. Use the [native guide](docs/installation.md#english) for Debian/Ubuntu and the [Docker Compose guide](docs/installation-docker.md#english) for container-based deployment. Both support independent Apache2/Nginx and MariaDB/PostgreSQL choices. Docker is optional. Do not expose HTTP to the Internet without TLS; do not reinstall over existing data.
+**English:** This stable version offers two independent installation methods. Use the [native guide](docs/installation.md#english) for Debian/Ubuntu and the [Docker Compose guide](docs/installation-docker.md#english) for container-based deployment. Both support independent Apache2/Nginx and MariaDB/PostgreSQL choices. Docker is optional. Do not expose HTTP to the Internet without TLS; do not reinstall over existing data.
 
 # Mettre TicketFlow à jour
 
-**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour native et Docker vers la recette v1.4.1 fait l'objet du [guide de mise à jour FR/EN](docs/upgrade.md). Conservez les données, volumes, configuration et secrets. Ne pas relancer l'installateur ni effectuer un git pull avant la sauvegarde Docker. La version stable reste sur main.
+**Vous avez déjà TicketFlow ? Ne relancez pas l'installateur.** La mise à jour native et Docker vers la V1.4.1 fait l'objet du [guide de mise à jour FR/EN](docs/upgrade.md). Conservez les données, volumes, configuration et secrets. Ne pas relancer l'installateur ni effectuer un git pull avant la sauvegarde Docker.
 
 # Utiliser TicketFlow au quotidien
 
@@ -115,7 +115,7 @@ L'assistant Docker est indépendant de `install.sh`. Voir le [guide Docker](docs
 
 - [Installation native (FR/EN)](docs/installation.md) et [installation Docker (FR/EN)](docs/installation-docker.md).
 - [Rôles et permissions](docs/roles-permissions.md), [workflow des tickets](docs/ticket-workflow.md) et [import des utilisateurs](docs/user-import.md).
-- [CHANGELOG.md](CHANGELOG.md) : historique public des versions, dont 1.3.2 et 1.4.0.
+- [CHANGELOG.md](CHANGELOG.md) : historique public des versions, dont 1.4.1 et 1.4.0.
 - [SECURITY.md](SECURITY.md) : conseils de sécurité et signalement **privé** d'une vulnérabilité.
 - [CONTRIBUTING.md](CONTRIBUTING.md) : comment signaler un bug, proposer une idée ou contribuer au code.
 

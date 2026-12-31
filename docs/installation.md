@@ -1,14 +1,14 @@
-# Installation native — TicketFlow V1.4.1 (DEV10)
+# Installation native — TicketFlow V1.4.1
 
 [English](#english) · [Installation Docker](installation-docker.md) · [README](../README.md)
 
-> Branche de développement `v1.4.1`, réservée aux tests. Pour la version publiée, consulter la [branche stable main](https://github.com/blueGameTV/TicketFlow/tree/main). Ne pas relancer l'installation sur une instance existante. Docker est une autre méthode, facultative.
+> Version stable `1.4.1`. Ne pas relancer l'installation sur une instance existante. Docker est une autre méthode, facultative.
 
 ## Français
 
 ### 1. Prérequis
 
-Utiliser une machine ou VM **vierge et dédiée**, avec systemd, une connexion Internet, APT et un accès root. Les distributions qualifiées en recette sont :
+Utiliser une machine ou VM **vierge et dédiée**, avec systemd, une connexion Internet, APT et un accès root. Les distributions prises en charge sont :
 
 | Système | PHP natif |
 |---|---|
@@ -47,7 +47,7 @@ bash install.sh
 
 Choisir le serveur web et le moteur SQL puis confirmer le récapitulatif. L'assistant installe uniquement les dépendances sélectionnées, télécharge une archive de la branche et prépare le schéma SQL. Il demande ensuite le premier administrateur dans le terminal. Git n'est pas nécessaire.
 
-Autre possibilité : sélectionner explicitement **une** configuration (sur une VM vierge par test) :
+Autre possibilité : sélectionner explicitement **une** configuration (sur un serveur vierge) :
 
 ```bash
 TICKETFLOW_WEB_SERVER=apache2 TICKETFLOW_DB_ENGINE=mariadb bash install.sh
@@ -85,13 +85,13 @@ tfmc
 
 En cas d'erreur, vérifier le journal et l'état du service choisi : `systemctl status apache2` ou `systemctl status nginx`, et `systemctl status mariadb` ou `systemctl status postgresql`. Pour Nginx, vérifier également `php8.4-fpm` (adapter à la version du système). Ne jamais publier les mots de passe, les fichiers de configuration ou la clé MFA.
 
-L'installation est destinée à la recette. Configurer TLS et les règles réseau avant toute exposition Internet. Ne pas relancer install.sh sur une installation existante, même après un échec partiel : diagnostiquer et conserver les données. Pour les instances existantes, consulter le [guide de mise à jour](upgrade.md).
+Configurer TLS et les règles réseau avant toute exposition Internet. Ne pas relancer install.sh sur une installation existante, même après un échec partiel : diagnostiquer et conserver les données. Pour les instances existantes, consulter le [guide de mise à jour](upgrade.md).
 
 ## English
 
 ### 1. Requirements
 
-Use a **fresh dedicated VM or server** with systemd, Internet access, APT and root privileges. Native test targets are Debian 13/PHP 8.4, Ubuntu 24.04 LTS/PHP 8.3 and Ubuntu 26.04 LTS/PHP 8.5. Packages come from distribution repositories; no external PPA is automatically added. The installer refuses an incompatible preconfigured PHP version or conflicting web server. Ensure required repositories are available.
+Use a **fresh dedicated VM or server** with systemd, Internet access, APT and root privileges. Supported native targets are Debian 13/PHP 8.4, Ubuntu 24.04 LTS/PHP 8.3 and Ubuntu 26.04 LTS/PHP 8.5. Packages come from distribution repositories; no external PPA is automatically added. The installer refuses an incompatible preconfigured PHP version or conflicting web server. Ensure required repositories are available.
 
 Choose Apache2 or Nginx/PHP-FPM independently of MariaDB or PostgreSQL. Docker is optional and has a [separate installation guide](installation-docker.md).
 
@@ -114,4 +114,4 @@ Alternatively, set `TICKETFLOW_WEB_SERVER=apache2` or `nginx` and `TICKETFLOW_DB
 
 Open the displayed address, such as `http://192.168.1.35/login.php`. The native web server uses port 80. Set `TICKETFLOW_SERVER_NAME` before installation to specify a hostname. Run `php /var/www/ticketflow/scripts/healthcheck.php` for diagnostics and `tfmc` for the management console. Application files live under `/var/www/ticketflow` by default, protected SQL/MFA secrets under `config/`, data under `storage/`, installation logs under `/var/log/ticketflow/`, and scheduled tasks under `/etc/cron.d/ticketflow`.
 
-If something fails, inspect the selected systemd services (web server, database, and PHP-FPM if applicable) and the installation log. Never disclose secrets. Set up TLS and network access controls before Internet exposure. Do not rerun the installer on an existing or partially installed instance; see the [upgrade guide](upgrade.md). This branch is for testing only; the stable release remains on main.
+If something fails, inspect the selected systemd services (web server, database, and PHP-FPM if applicable) and the installation log. Never disclose secrets. Set up TLS and network access controls before Internet exposure. Do not rerun the installer on an existing or partially installed instance; see the [upgrade guide](upgrade.md).

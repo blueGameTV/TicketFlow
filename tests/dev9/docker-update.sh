@@ -15,7 +15,7 @@ cleanup(){
  rm -rf "$tmp"
 }
 trap cleanup EXIT
-git worktree add --detach "$tmp/old" d19d9a67e560c7f523f50cad1e9d304deb6e750a
+git worktree add --detach "$tmp/old" 8f110d809b5536d56cd0628159865501e6c6166a
 cd "$tmp/old"
 TF_HTTP_BIND=127.0.0.1 bash deploy/docker/setup.sh "$web" "$db" http://127.0.0.1:8080
 docker compose up -d --build --wait --wait-timeout 240
@@ -43,4 +43,4 @@ docker compose exec -T -u 0:33 app tfmc users list | grep -q ciadmin
 docker compose exec -T -u 0:33 app tfmc update status
 docker compose exec -T -u 0:33 app tfmc logs
 TF_DASHBOARD_BASE_URL=http://127.0.0.1:8080 bash "$root/tests/dev3/dashboard-http.sh"
-echo "[OK] Docker upgrade from DEV8, persistent state and TFMC."
+echo "[OK] Docker upgrade from final development version, persistent state and TFMC."

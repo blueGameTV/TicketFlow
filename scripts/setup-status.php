@@ -19,7 +19,7 @@ try {
         fwrite(STDERR, "[ERREUR] Utilisateurs présents, aucun admin actif : intervention manuelle nécessaire.\n"); exit(3);
     }
     if ($users === 0) {
-        echo "[INFO] Base vierge : initialisation CLI possible après activation DEV2.\n";
+        echo "[INFO] Base vierge : initialisation CLI possible.\n";
     } else {
         echo "[OK] Base existante : le CLI refusera toute création de compte.\n";
     }

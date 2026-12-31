@@ -1,7 +1,7 @@
-name: TicketFlow — V1.4.1 DEV9 upgrades and DEV10 TFMC
+name: TicketFlow — V1.4.1 upgrades and TFMC
 on:
   push:
-    branches: [v1.4.1]
+    branches: [main, v1.4.1]
     paths:
       - 'update.sh'
       - 'scripts/**'
@@ -50,5 +50,5 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Compose update from DEV8 and TFMC
+      - name: Compose update from development version and TFMC
         run: bash tests/dev9/docker-update.sh ${{ matrix.web }} ${{ matrix.db }}
