@@ -77,7 +77,7 @@ Sur une VM vierge, dans un terminal root :
 ```bash
 apt update
 apt install -y curl ca-certificates
-curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/v1.4.1/install.sh -o install.sh
+curl -fsSL https://raw.githubusercontent.com/blueGameTV/TicketFlow/main/install.sh -o install.sh
 bash install.sh
 ```
 
